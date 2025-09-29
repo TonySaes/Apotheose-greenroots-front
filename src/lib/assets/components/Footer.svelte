@@ -1,3 +1,11 @@
+<script>
+    
+  import fbIcon from "$lib/assets/images/social/facebook-icon.webp";
+  import igIcon from "$lib/assets/images/social/instagram-icon.webp";
+  import tkIcon from "$lib/assets/images/social/tiktok-icon.webp";
+
+</script>
+
 <footer>
     <img src="/greenroots-logo-noir.webp" alt="GreenRoots Logo">
     <div class="footer-links">
@@ -7,10 +15,10 @@
         </ul>
         <p>© 2025 GreenRoots. Tous droits réservés.</p>
         <ul class="social-media-icons">
-            <li><a href="https://facebook.com"><img src="$lib/assets/images/social/facebook-icon.webp" alt="Facebook"></a></li>
-            <li><a href="https://instagram.com"><img src="$lib/assets/images/social/instagram-icon.webp" alt="Instagram"></a></li>
-            <li><a href="https://tiktok.com"><img src="$lib/assets/images/social/tiktok-icon.webp" alt="TikTok"></a></li>
-        </ul>
+  <li><a href="https://facebook.com"><img src={fbIcon} alt="Facebook"></a></li>
+  <li><a href="https://instagram.com"><img src={igIcon} alt="Instagram"></a></li>
+  <li><a href="https://tiktok.com"><img src={tkIcon} alt="TikTok"></a></li>
+</ul>
     </div>
 </footer>
 
