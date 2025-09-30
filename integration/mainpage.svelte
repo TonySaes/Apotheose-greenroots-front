@@ -1,17 +1,29 @@
-<!DOCTYPE html>
-<html lang="fr">
-    <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>GreenRoots</title>
-        <link rel="stylesheet" href="stylemainpage.css" />
-        <link rel="stylesheet" href="reset.css" />
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,                       
-100..900&family=Lora:ital,wght@0,400..700;1,400..700&family=Oswald:wght@200..700&display=swap" rel="stylesheet">
-    </head>
-    <body>
+
+   <script>
+const buttons = document.querySelectorAll(".btn");
+const slides = document.querySelectorAll(".slide");
+
+// Tableau d'image : [0, 1, 2]
+
+buttons.forEach((button) => {
+  button.addEventListener("click", (e) => {
+    const calcNextSlide = e.target.id === "next" ? 1 : -1;
+    const slideActive = document.querySelector(".active");
+
+    newIndex = calcNextSlide + [...slides].indexOf(slideActive);
+
+    if (newIndex < 0) newIndex = [...slides].length - 1;
+    if (newIndex >= [...slides].length) newIndex = 0;
+    slides[newIndex].classList.add("active");
+
+    slideActive.classList.remove("active");
+  });
+});
+
+
+   </script>
+   
+   <body>
 <header>
     <div class="carousel">
       <button class="btn" id="prev">&#10096;</button>
@@ -62,7 +74,7 @@ Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
   
 <section>
     <h1> Nos campagnes en cours</h1>
-    <div class="promotion-bar">
+    
     <ul>
         <li class="promotion-campaign">
             <p class = "promotion-country"> Espagne </p>
@@ -73,23 +85,38 @@ Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
         <p> barre de progression à intégrer </p>
    </div>
     </li>
-        <li class="promotion-campaign">
-          <img src="./img/acacia.jpg" alt="image carousel">
-        </li>
-        <li class="promotion-campaign">
-          <img src="./img/cerisier.jpg" alt="image carousel">
-        </li>
-        <li class="promotion-campaign">
-          <img src="./img/erable.jpg" alt="image carousel">
-        </li>
-        <li class="promotion-campaign">
-          <img src="./img/peuplier.jpg" alt="image carousel">
-        </li>
     
+        <li class="promotion-campaign">
+            <p class = "promotion-country"> Espagne </p>
+          <img src="./img/acacia.jpg" alt="image carousel">
+          <p> Objectif </p>
+        <p> 20 000 hêtres</p>
+        <p> barre de progression à intégrer </p>
+        </li>
+        <li class="promotion-campaign">
+            <p class = "promotion-country"> Espagne </p>
+          <img src="./img/cerisier.jpg" alt="image carousel">
+          <p> Objectif </p>
+        <p> 20 000 hêtres</p>
+        <p> barre de progression à intégrer </p>
+        </li>
+        <li class="promotion-campaign">
+            <p class = "promotion-country"> Espagne </p>
+          <img src="./img/erable.jpg" alt="image carousel">
+          <p> Objectif </p>
+        <p> 20 000 hêtres</p>
+        <p> barre de progression à intégrer </p>
+        </li>
+        <li class="promotion-campaign">
+        <p class = "promotion-country"> Espagne </p>
+          <img src="./img/peuplier.jpg" alt="image carousel">
+          <p> Objectif </p>
+        <p> 20 000 hêtres</p>
+        <p> barre de progression à intégrer </p>
+        </li>
     </ul>
-</div>
 </section>
 </body>
         
         
-        <script src="./mainpage.js"></script>
+        
