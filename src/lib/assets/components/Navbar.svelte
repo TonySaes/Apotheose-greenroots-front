@@ -28,6 +28,7 @@
 <style>
   nav {
     height : 60px;
+    width :100%;
     background-color: #9d9d9d9a;
     display: flex;
     justify-content: space-between;

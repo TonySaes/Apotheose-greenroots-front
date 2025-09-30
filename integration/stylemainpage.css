@@ -98,12 +98,13 @@ main {
 }
 
 section {
+    width : 100%;
     display : flex ;
     flex-direction: column;
     align-items: center;
 }
 
-.promotion-bar {
+ul{
     width : 100%;
     display : flex ;
     flex-direction: row;
@@ -111,13 +112,17 @@ section {
 }
 
 .promotion-campaign img {
- 
-    height : auto;
+  height : 300px;
+  width : 150px;
+  object-fit: cover;
 }
 .promotion-campaign {
-    width : 20%;
+    max-width: 25%;
     list-style: none;
     display : flex ;
     flex-direction: column;
+    flex: 1 1 auto;
+    position:relative;
     align-items: center;
 }
+
