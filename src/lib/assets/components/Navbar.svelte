@@ -4,7 +4,9 @@
 
 <nav> 
   <div class="logo">
+    <a href="/" aria-label="Retour à l’accueil">
     <img src="/greenroots-logo-blanc.webp" alt="logo GreenRoots blanc"/>
+    </a>
   </div>
 
   <div class="nav-links-pages">
