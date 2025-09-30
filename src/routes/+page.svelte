@@ -1,6 +1,7 @@
- 
 <script>
+  import { onMount } from 'svelte';
   let currentIndex = 0;
+  let campaigns = [];
 
   const slides = [
     { src: "/img-trees/carousel1.webp", text: ["Petits gestes", "Grandes forêts"] },
@@ -15,6 +16,27 @@
   function prev() {
     currentIndex = (currentIndex - 1 + slides.length) % slides.length;
   }
+
+  // Appel API
+  async function fetchCampaigns() {
+    try {
+      const response = await fetch('http://localhost:3000/api/campaigns/landing', {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      if (!response.ok) throw new Error("Erreur API : " + response.status);
+
+      campaigns = await response.json();
+      console.log("Campagnes reçues :", campaigns);
+    } catch (err) {
+      console.error("Erreur fetchCampaigns :", err);
+    }
+  }
+
+  // lancer au montage du composant
+  onMount(() => {
+    fetchCampaigns();
+  });
 </script>
 
 <header>
@@ -29,6 +51,8 @@
         {#each slide.text as line}
           <p>{line}</p>
         {/each}
+
+
       </div>
     </div>
   {/each}
@@ -55,48 +79,21 @@ Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
  </main>
   
 <section>
-    <h1> Nos campagnes en cours</h1>
-    
-    <ul>
-        <li class="promotion-campaign">
-            <p class = "promotion-country"> Espagne </p>
-          <img src="" alt="image carousel">
-          <div class="bottom-text-objectif">
-          <p> Objectif </p>
-        <p> 20 000 hêtres</p>
-        <p> barre de progression à intégrer </p>
-   </div>
-    </li>
-    
-        <li class="promotion-campaign">
-            <p class = "promotion-country"> Espagne </p>
-          <img src="" alt="image carousel">
-          <p> Objectif </p>
-        <p> 20 000 hêtres</p>
-        <p> barre de progression à intégrer </p>
-        </li>
-        <li class="promotion-campaign">
-            <p class = "promotion-country"> Espagne </p>
-          <img src="" alt="image carousel">
-          <p> Objectif </p>
-        <p> 20 000 hêtres</p>
-        <p> barre de progression à intégrer </p>
-        </li>
-        <li class="promotion-campaign">
-            <p class = "promotion-country"> Espagne </p>
-          <img src="" alt="image carousel">
-          <p> Objectif </p>
-        <p> 20 000 hêtres</p>
-        <p> barre de progression à intégrer </p>
-        </li>
-        <li class="promotion-campaign">
-        <p class = "promotion-country"> Espagne </p>
-          <img src="" alt="image carousel">
-          <p> Objectif </p>
-        <p> 20 000 hêtres</p>
-        <p> barre de progression à intégrer </p>
-        </li>
-    </ul>
+  <h1>Nos campagnes en cours</h1>
+
+  <ul>
+    {#each campaigns as campaign}
+      <li class="promotion-campaign">
+        <p class="promotion-country">{campaign.country.name}</p>
+        <img src="" alt={campaign.name} />
+        <div class="bottom-text-objectif">
+          <p>Objectif</p>
+          <p>{campaign.description}</p>
+          <p>barre de progression à intégrer</p>
+        </div>
+      </li>
+    {/each}
+  </ul>
 </section>
 
 <style>
@@ -119,15 +116,6 @@ Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
   }
 
   .carousel .prev {
-    left: 5px;
-  }
-  .carousel .next {
-    right: 5px;
-  }
-
-  .slide {
-    position: absolute;
-    height: 100%;
     width: 100%;
     opacity: 0;
     transition: 0.4s ease-in-out;
@@ -138,6 +126,28 @@ Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
   }
 
   .slide img {
+    left: 5px;
+    width: 100%;
+    opacity: 0;
+    transition: 0.4s ease-in-out;
+  }
+
+  .slide.active {
+    opacity: 1;
+  }
+
+  .slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .carousel .next {
+    right: 5px;
+  }
+
+  .slide {
+    position: absolute;
+    height: 100%;
     display: block;
     height: 100%;
     width: 100%;
@@ -152,6 +162,17 @@ Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
     font-size: 1.8rem;
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
   }
-
 </style>
         
+
+
+
+
+
+
+
+
+
+
+
+
