@@ -3,6 +3,7 @@
   import { treeProgress } from "$lib/utils/ProgressTree.js"
   export let params;
 
+
   let tree = [];
   const treeId = params.id;
   
@@ -14,6 +15,7 @@
         headers : { "Content-Type": "application/json" }
       });
       if (!response.ok) throw new Error ("Erreur API :" + response.status);
+
 
       const data = await response.json();
       tree= data.tree

@@ -4,6 +4,7 @@
 
   let trees = [];
 
+
   // Appel API
   async function fetchTrees() {
     try {
@@ -23,6 +24,7 @@
   onMount(()=> {
     fetchTrees()
   });
+
 </script>
 
 <h1>Nos Arbres</h1>

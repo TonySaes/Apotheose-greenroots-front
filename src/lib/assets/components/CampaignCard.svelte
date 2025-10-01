@@ -21,6 +21,7 @@ function formatDate(dateString) {
 <div class="campaign-card">
     <img src={image} alt={name} class="campaign-img" />
     <h2>{name}</h2>
+
     <div class="date-container">
       <p>Début: {formatDate(begin_date)}</p>
       <p>Fin: {formatDate(end_date)}</p>
@@ -30,10 +31,12 @@ function formatDate(dateString) {
     </div>
     <p>{campaignProgress(trees)}% de l'objectif atteint</p>
     
+
     <a href={`/campaigns/${id}`} class="btn">Voir détails</a>
 </div>
 
 <style>
+
   .campaign-card {
     display : flex;
     flex-direction: column;
@@ -44,6 +47,7 @@ function formatDate(dateString) {
     text-align: center;
     background: #fff;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
+    width : 100%
   }
 
   .campaign-card:hover {
@@ -57,25 +61,54 @@ function formatDate(dateString) {
     border-radius: 4px;
   }
 
-  h2 {
-    font-size: 1.2rem;
-    margin: 0.5rem 0;
+  .campaign-card h2 {
+  display: none;          /* invisible au départ */
+  transition: opacity 0.3s ease; 
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: #9d9d9d62;
+  color: white; 
+  padding: 5px 10px;
+  width: 100%;
+  border-radius: 5px;
+  pointer-events: none;
+  text-shadow: 2px 2px 4px rgba(0, 83, 25, 0.336);
+  }
+
+
+  .campaign-card:hover h2 {
+    display: block;          /* devient visible au hover */
   }
 
   
 
   .btn {
-    display: inline-block;
+    display: none;
     text-decoration: none;
     color: white;
-    background: #2e7d32;
+    background: white;
     padding: 0.5rem 1rem;
-    border-radius: 4px;
+    border-radius: 15px 0 15px 0;
+    border-bottom: 2px solid #000000bb;
     font-weight: bold;
   }
+  p{ 
+    display :none;
+    margin: 1rem 0;
+    font-weight: bold;
+    background: #9d9d9d62;
+  color: white; 
+  text-shadow: 2px 2px 4px rgba(0, 83, 25, 0.336);
+  }
 
-  .btn:hover {
-    background: #1b5e20;
+  .campaign-card:hover p {
+    display: block;
+  }
+
+  .campaign-card:hover .btn {
+    display:block;
+    background: linear-gradient(to right, #2e7d32, #2e7d32a6)
   }
   .date-container {
     display: flex;

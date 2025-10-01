@@ -61,8 +61,8 @@
 
 <header>
 <div class="carousel">
-  <button class="btn" on:click={prev}>&#10096;</button>
-  <button class="btn" on:click={next}>&#10097;</button>
+  <button class="prev" on:click={prev}>&#10096;</button>
+  <button class="next" on:click={next}>&#10097;</button>
 
   {#each slides as slide, index}
     <div class="slide" class:active={index === currentIndex}>
@@ -130,62 +130,102 @@ Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
 </section>
 
 <style>
+* {
+  margin: 0;     
+  padding: 0;
+  font-family: 'Inter', sans-serif;
+  box-sizing: border-box;
+}
+
 .carousel {
-    height: 70vh;
-    width: 100vw;
-    position: relative;
-  }
+  height: 80vh;
+  width: 100vw;
+  left : 0;
+  position: relative;
+  z-index: 1;
+  margin-bottom : 4rem;
+}
+.carousel button {
+  position: absolute;
+  background: none;
+  border: none;
+  outline: none;
+  font-size: 2.6rem;
+  z-index: 2;
+  cursor: pointer;
+  color: rgb(243, 241, 241);
+  transform: translateY(-50%);
+  top: 50%;
+}
+.prev {
+  left: 5px;
+}
+.next {
+  right: 5px;
+}
 
-  .carousel button {
-    position: absolute;
-    background: none;
-    border: none;
-    font-size: 2.6rem;
-    z-index: 2;
-    cursor: pointer;
-    color: rgb(243, 241, 241);
-    transform: translateY(-50%);
-    top: 50%;
-  }
+.slide {
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  opacity: 0;
+  transition: 0.4s ease-in-out;
+}
+.slide.active {
+  opacity: 1;
+}
+.slide img {
+  display: block;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
 
-  .carousel .prev {
-    width: 100%;
-    opacity: 0;
-    transition: 0.4s ease-in-out;
-  }
+.slide-text {
+  position: absolute;
+  bottom: 100px;
+  left: 100px;
+  color: white;
+  font-size: 2rem;
+  font-weight : bold;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+}
 
-  .slide.active {
-    opacity: 1;
-  }
+h1 {
+    font-size: 2.5rem;
+    background: linear-gradient(90deg, #246e15, #000000);
+  -webkit-background-clip: text; /* nécessaire pour Chrome, Safari */
+  -webkit-text-fill-color: transparent; /* rend le texte transparent pour laisser apparaître le bg */
+  background-clip: text; /* support expérimental sur Firefox */
+  color: transparent; /* fallback */
+  margin-bottom: 2rem;
+} 
 
-  .slide img {
-    left: 5px;
-    width: 100%;
-    opacity: 0;
-    transition: 0.4s ease-in-out;
-  }
+main {
+    display : flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-bottom : 10vh;
 
-  .slide.active {
-    opacity: 1;
-  }
+}
 
-  .slide img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .carousel .next {
-    right: 5px;
-  }
+.presentation-text {
+    display : flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    
+}
 
-  .slide {
-    position: absolute;
-    height: 100%;
-    display: block;
-    height: 100%;
-    width: 100%;
-    object-fit: cover;
-  }
+.presentation-text p {
+    width : 30%;
+    font-size: 1.2rem;
+    color: #000000;
+    line-height: 1.8;
+    margin-left: 2rem;
+    margin-right: 2rem;
+}
 
   .slide-text {
     position: absolute;
@@ -195,8 +235,20 @@ Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
     font-size: 1.8rem;
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
   }
+
+  section {
+    display : flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-bottom : 10vh;
+  }
+
   .campaign-container {
-    display : flex
+    height : 50vh;
+    width : 100vw;
+    display: flex; 
+    flex-direction: row;
   }
 </style>
         
