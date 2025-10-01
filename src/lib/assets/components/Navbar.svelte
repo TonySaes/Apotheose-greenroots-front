@@ -11,8 +11,8 @@
 
   <div class="nav-links-pages">
     <ul>
-      <li><a href="/campaigns">Nos Campagnes</a></li>
-      <li><a href="/trees">Nos arbres</a></li>
+      <li><a href="/campaigns">Campagnes</a></li>
+      <li><a href="/trees">Arbres</a></li>
     </ul>
   </div>
 
@@ -27,19 +27,22 @@
 
 <style>
   nav {
-    height : 60px;
+    height : 10vh;
     width :100%;
-    background-color: #9d9d9d9a;
+    background-color: #9d9d9d62;
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
-    padding: 0 1rem;
+    position: absolute;
+    z-index: 10;
   }
-
+  .nav-links-pages, .nav-links-log {
+    display: flex;
+    align-items: center;
+  }
+  
   ul {
     list-style-type: none;
-    margin: 0;
-    padding: 0;
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -50,10 +53,13 @@
     text-decoration: none;
     margin: 0 10px;
     color: rgb(255, 255, 255);
+    font-weight: bold;
   }
 
   li a:hover {
-    color: #000000;
+    color: #ffffff;
+    text-shadow: 0px 0px 12px rgb(255, 255, 255) ;
+
   }
 
   img {
