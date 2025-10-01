@@ -1,5 +1,6 @@
 <script>
   import { onMount } from 'svelte';
+  import CampaignCard from '../lib/assets/components/CampaignCard.svelte';
   let currentIndex = 0;
   let campaigns = [];
 
@@ -26,13 +27,14 @@
       });
       if (!response.ok) throw new Error("Erreur API : " + response.status);
 
-      campaigns = await response.json();
-      console.log("Campagnes reçues :", campaigns);
+      const data = await response.json();
+      console.log("Campagnes reçues :", data);
+      campaigns = data.campaigns
     } catch (err) {
       console.error("Erreur fetchCampaigns :", err);
     }
   }
-
+  console.log(campaigns);
   // lancer au montage du composant
   onMount(() => {
     fetchCampaigns();
@@ -81,23 +83,18 @@ Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
 <section>
   <h1>Nos campagnes en cours</h1>
 
-  <ul>
+  <div class="campaign-container">
     {#each campaigns as campaign}
-      <li class="promotion-campaign">
-        <p class="promotion-country">{campaign.country.name}</p>
-        <img src="" alt={campaign.name} />
-        <div class="bottom-text-objectif">
-          <p>Objectif</p>
-          <p>{campaign.description}</p>
-          <p>barre de progression à intégrer</p>
-        </div>
-      </li>
+      <CampaignCard
+      id = {campaign.id}
+      name = {campaign.name}
+      description = {campaign.description}
+      />
     {/each}
-  </ul>
+  </div>
 </section>
 
 <style>
-
 * {
   margin: 0;     
   padding: 0;
@@ -195,34 +192,29 @@ main {
     margin-right: 2rem;
 }
 
-section {
-    width : 100%;
-    display : flex ;
+  .slide-text {
+    position: absolute;
+    bottom: 50px;
+    left: 50px;
+    color: white;
+    font-size: 1.8rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+  }
+
+  section {
+    display : flex;
     flex-direction: column;
     align-items: center;
-}
-
-ul{
-    width : 100%;
-    display : flex ;
-    flex-direction: row;
     justify-content: center;
-}
+    padding-bottom : 10vh;
+  }
 
-.promotion-campaign img {
-  height : 300px;
-  width : 150px;
-  object-fit: cover;
-}
-.promotion-campaign {
-    max-width: 25%;
-    list-style: none;
-    display : flex ;
-    flex-direction: column;
-    flex: 1 1 auto;
-    position:relative;
-    align-items: center;
-}
+  .campaign-container {
+    height : 50vh;
+    width : 100vw;
+    display: flex; 
+    flex-direction: row;
+  }
 </style>
         
 

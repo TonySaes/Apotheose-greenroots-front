@@ -7,7 +7,7 @@
 </script>
 
 <footer>
-    <img src="/greenroots-logo-noir.webp" alt="GreenRoots Logo">
+    <img src="/greenroots-logo-noir.webp" alt="GreenRoots Logo" class="logo-footer"/>
     <div class="footer-links">
         <ul>
             <li><a href="/legal">Mentions Légales</a></li>
@@ -62,9 +62,19 @@
         font-weight: bold;      
     }
 
+    ul li a:hover {
+        color: #e8ff68;
+    }
+
     footer > img {
         height: 50px;
         margin-right: 20px;
+    }
+
+    .logo-footer:hover {
+        height: 50px;
+        margin-right: 20px;
+        filter : hue-rotate(45deg);
     }
 
     .social-media-icons {
@@ -78,6 +88,11 @@
         object-fit: contain;
         margin-left: 10px;
 
+    }
+
+    .social-media-icons img:hover {
+        transform: scale(1.3);
+        transition: transform 0.3s ease;
     }
 
     p {

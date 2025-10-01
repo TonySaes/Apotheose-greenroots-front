@@ -57,8 +57,9 @@
   }
 
   li a:hover {
-    color: #000000;
-    text-shadow: 2px 2px 4px rgb(143, 255, 171) ;
+    color: #ffffff;
+    text-shadow: 0px 0px 12px rgb(255, 255, 255) ;
+
   }
 
   img {
