@@ -2,18 +2,19 @@
     export let id;
     export let name;
     export let image;
-    export let description;
 </script>
 
 <div class="campaign-card">
     <img src={image} alt={name} class="campaign-img" />
     <h2>{name}</h2>
-    <p>{description}</p>
     <a href={`/campaigns/${id}`} class="btn">Voir détails</a>
 </div>
 
 <style>
   .campaign-card {
+    display : flex;
+    flex-direction: column;
+    justify-content : space-between;
     border: 1px solid #ddd;
     border-radius: 8px;
     padding: 1rem;
@@ -38,11 +39,7 @@
     margin: 0.5rem 0;
   }
 
-  p {
-    font-size: 0.9rem;
-    color: #555;
-    margin-bottom: 0.5rem;
-  }
+  
 
   .btn {
     display: inline-block;

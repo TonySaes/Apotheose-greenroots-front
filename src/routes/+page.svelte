@@ -1,5 +1,6 @@
 <script>
   import { onMount } from 'svelte';
+  import CampaignCard from '../lib/assets/components/CampaignCard.svelte';
   let currentIndex = 0;
   let campaigns = [];
 
@@ -26,13 +27,14 @@
       });
       if (!response.ok) throw new Error("Erreur API : " + response.status);
 
-      campaigns = await response.json();
-      console.log("Campagnes reçues :", campaigns);
+      const data = await response.json();
+      console.log("Campagnes reçues :", data);
+      campaigns = data.campaigns
     } catch (err) {
       console.error("Erreur fetchCampaigns :", err);
     }
   }
-
+  console.log(campaigns);
   // lancer au montage du composant
   onMount(() => {
     fetchCampaigns();
@@ -81,19 +83,15 @@ Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
 <section>
   <h1>Nos campagnes en cours</h1>
 
-  <ul>
+  <div class="campaign-container">
     {#each campaigns as campaign}
-      <li class="promotion-campaign">
-        <p class="promotion-country">{campaign.country.name}</p>
-        <img src="" alt={campaign.name} />
-        <div class="bottom-text-objectif">
-          <p>Objectif</p>
-          <p>{campaign.description}</p>
-          <p>barre de progression à intégrer</p>
-        </div>
-      </li>
+      <CampaignCard
+      id = {campaign.id}
+      name = {campaign.name}
+      description = {campaign.description}
+      />
     {/each}
-  </ul>
+  </div>
 </section>
 
 <style>
@@ -161,6 +159,9 @@ Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
     color: white;
     font-size: 1.8rem;
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+  }
+  .campaign-container {
+    display : flex
   }
 </style>
         
