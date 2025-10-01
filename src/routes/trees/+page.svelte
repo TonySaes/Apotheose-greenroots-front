@@ -5,6 +5,8 @@
     { id: 1, name: "Chêne", price: 10, image: "" },
     { id: 2, name: "Baobab", price: 25, image: "" },
     { id: 3, name: "Manguier", price: 15, image: "" },
+    { id: 4, name: "Manguier", price: 15, image: "" },
+    
   ];
 </script>
 
