@@ -34,6 +34,7 @@
         description={campaign.description}
         begin_date={campaign.begin_date}
         end_date={campaign.end_date} 
+        trees={campaign?.trees}
     />
      {/each}
      </div>

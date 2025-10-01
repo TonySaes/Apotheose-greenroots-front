@@ -36,6 +36,8 @@
       name={tree.name}
       price={tree.price}
       image={tree.image}
+      stock={tree.stock}
+      quantity={tree.quantity}
     />
   {/each}
 </div>
