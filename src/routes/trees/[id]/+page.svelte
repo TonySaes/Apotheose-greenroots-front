@@ -1,5 +1,6 @@
 <script>
   import { onMount } from "svelte";
+  import { treeProgress } from "$lib/utils/ProgressTree.js"
   export let params;
 
 
@@ -35,7 +36,28 @@
   </hgroup>
   <img src={tree.image} alt={tree.name} width="400" />
   <p>{tree?.specie?.description}</p>
+  <a href="/campaigns/{tree.campaign_id}">{tree?.campaign?.name}</a>
+  <p>{treeProgress(tree.stock, tree.quantity)}% de l'objectif atteint</p>
+  <div class="progress-bar">
+    <div class="progress" style="width: {treeProgress(tree.stock, tree.quantity)}%"></div>
+  </div>
   <p><strong>{tree.price/100} €</strong></p>
 {:else}
   <p>Arbre introuvable 🚫</p>
 {/if}
+
+<style>
+    .progress-bar {
+    width: 100%;
+    height: 15px;
+    background: #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 0.5rem 0;
+  }
+  .progress {
+    height: 100%;
+    background: #2e7d32;
+    transition: width 0.3s ease;
+  }
+</style>

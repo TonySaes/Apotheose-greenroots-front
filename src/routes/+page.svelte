@@ -1,8 +1,10 @@
 <script>
   import { onMount } from 'svelte';
   import CampaignCard from '../lib/assets/components/CampaignCard.svelte';
+  import TreeCard from '../lib/assets/components/TreeCard.svelte';
   let currentIndex = 0;
   let campaigns = [];
+  let trees = [];
 
   const slides = [
     { src: "/img-trees/carousel1.webp", text: ["Petits gestes", "Grandes forêts"] },
@@ -34,10 +36,26 @@
       console.error("Erreur fetchCampaigns :", err);
     }
   }
-  console.log(campaigns);
+
+  async function fetchTrees() {
+   try {
+      const response = await fetch('http://localhost:3000/api/trees/landing', {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      if (!response.ok) throw new Error("Erreur API : " + response.status);
+
+      const data = await response.json();
+      console.log("Arbres reçues :", data);
+      trees = data.trees
+    } catch (err) {
+      console.error("Erreur fetchTrees :", err);
+    }
+  }
   // lancer au montage du composant
   onMount(() => {
     fetchCampaigns();
+    fetchTrees();
   });
 </script>
 
@@ -62,7 +80,7 @@
   
 </header>
 
-  <main>
+<main>
 <h1> GreenRoots, c'est quoi ?</h1>
  <div class="presentation-text">
     <p> Lorem ipsum dolor sit amet, consectetur adipiscing elit.
@@ -81,7 +99,7 @@ Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
  </main>
   
 <section>
-  <h1>Nos campagnes en cours</h1>
+  <h2>Nos campagnes en cours</h2>
 
   <div class="campaign-container">
     {#each campaigns as campaign}
@@ -89,7 +107,24 @@ Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
       id = {campaign.id}
       name = {campaign.name}
       description = {campaign.description}
+      begin_date= {campaign.begin_date}
+      end_date= {campaign.end_date}
+      trees= {campaign?.trees}
       />
+    {/each}
+  </div>
+</section>
+<section>
+  <h2>Nos Arbres</h2>
+  <div class="campaign-container">
+    {#each trees as tree}
+    <TreeCard
+    id= {tree.id}
+    name = {tree.name}
+    price = {tree.price}
+    stock = {tree.stock}
+    quantity = {tree.quantity}
+    />
     {/each}
   </div>
 </section>
