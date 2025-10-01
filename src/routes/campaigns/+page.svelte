@@ -1,13 +1,25 @@
 <script>
-	
+    import { onMount } from "svelte";
     import CampaignCard from "../../lib/assets/components/CampaignCard.svelte";
+    let campaigns = [];
+   
+   async function fetchCampaigns() {
+    try {
+        const response = await fetch('http://localhost:3000/api/campaigns', {
+            method: 'GET',
+            headers: {"Content-Type":"application/json"}
+        });
+        if (!response.ok) throw new Error ("Erreur API :" + response.status );
 
-    const campaigns = [
-        {id: 1, name:"Amazonie", image: "", description: "Participez à la sauvegarde de l'amazonie" },
-        {id: 2, name:"Bresil", image: "", description: "Participez à la sauvegarde du Bresil" },
-        {id: 3, name:"Afrique du sud", image: "", description: "Participez à la sauvegarde de l'afrique du sud" },
-    ]
-    
+        const data= await response.json();
+        campaigns = data.campaigns
+    } catch (err) {
+        console.error( "Erreur fetchCampaigns :", err)
+    }
+   }
+   onMount (()=> {
+    fetchCampaigns()
+   });
 </script>
 
 
@@ -15,7 +27,14 @@
 
 <div class="grid">
     {#each campaigns as campaign }
-    <CampaignCard id ={campaign.id} name={campaign.name} image={campaign.image} description={campaign.description} />
+    <CampaignCard 
+        id ={campaign.id} 
+        name={campaign.name} 
+        image={campaign.image} 
+        description={campaign.description}
+        begin_date={campaign.begin_date}
+        end_date={campaign.end_date} 
+    />
      {/each}
      </div>
 

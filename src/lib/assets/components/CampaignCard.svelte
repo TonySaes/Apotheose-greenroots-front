@@ -2,11 +2,28 @@
     export let id;
     export let name;
     export let image;
+    export let begin_date;
+    export let end_date;
+
+
+function formatDate(dateString) {
+    if (!dateString) return "";
+    return new Date(dateString).toLocaleDateString("fr-FR", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric"
+    });
+  }
+  
 </script>
 
 <div class="campaign-card">
     <img src={image} alt={name} class="campaign-img" />
     <h2>{name}</h2>
+    <div class="date-container">
+      <p>Début: {formatDate(begin_date)}</p>
+      <p>Fin: {formatDate(end_date)}</p>
+    </div>
     <a href={`/campaigns/${id}`} class="btn">Voir détails</a>
 </div>
 
@@ -53,5 +70,9 @@
 
   .btn:hover {
     background: #1b5e20;
+  }
+  .date-container {
+    display: flex;
+    justify-content: space-between;
   }
 </style>
