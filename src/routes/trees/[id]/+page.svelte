@@ -34,6 +34,7 @@
   </hgroup>
   <img src={tree.image} alt={tree.name} width="400" />
   <p>{tree?.specie?.description}</p>
+  <a href="/campaigns/{tree.campaign_id}">{tree?.campaign?.name}</a>
   <p>{treeProgress(tree.stock, tree.quantity)}% de l'objectif atteint</p>
   <div class="progress-bar">
     <div class="progress" style="width: {treeProgress(tree.stock, tree.quantity)}%"></div>

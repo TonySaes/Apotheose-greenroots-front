@@ -43,7 +43,7 @@
   <div>
     <p>Objectif</p>
     {#each campaign.trees as tree}
-    <p>{tree.stock} {tree.name}</p>
+    <p>{tree.stock} <a href="/trees/{tree.id}">{tree.name}</a></p>
     {/each}
      <div class="progress-bar">  
       <div class="progress" style="width: {campaignProgress(campaign.trees)}%;"></div>
