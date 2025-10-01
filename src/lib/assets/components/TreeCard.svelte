@@ -10,6 +10,7 @@
   <h2>{name}</h2>
   <p>{price} €</p>
   <a href={`/trees/${id}`} class="btn">Voir détails</a>
+  <button type="button" class="btn">Ajouter au panier</button>
 </div>
 
 <style>

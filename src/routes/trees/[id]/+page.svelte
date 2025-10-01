@@ -1,22 +1,41 @@
 <script>
+  import { onMount } from "svelte";
   export let params;
 
-  const trees = [
-    { id: "1", name: "Chêne", price: 10, image: "", description: "Un grand arbre solide." },
-    { id: "2", name: "Baobab", price: 25, image: "", description: "Symbole d’Afrique." },
-    { id: "3", name: "Manguier", price: 15, image: "", description: "Produit des mangues délicieuses." },
-    { id: "4", name: "baobab", price: 15, image: "", description: "Produit des mangues délicieuses." },
-    
-  ];
 
-  const tree = trees.find((t) => t.id === params.id);
+  let tree = [];
+  const treeId = params.id;
+  
+  // Appel API
+  async function fetchTree() {
+    try {
+      const response = await fetch (`http://localhost:3000/api/trees/${treeId}`, {
+        method: "GET",
+        headers : { "Content-Type": "application/json" }
+      });
+      if (!response.ok) throw new Error ("Erreur API :" + response.status);
+
+
+      const data = await response.json();
+      tree= data.tree
+    } catch(err) {
+      console.error( "Erreur fetchTree :", err)
+    }
+  }
+
+   onMount(() => {
+    fetchTree();
+  });
 </script>
 
 {#if tree}
-  <h1>{tree.name}</h1>
+  <hgroup>
+    <h1>{tree.name}</h1>
+    <h2>{tree.latin_name}</h2>
+  </hgroup>
   <img src={tree.image} alt={tree.name} width="400" />
-  <p>{tree.description}</p>
-  <p><strong>{tree.price} €</strong></p>
+  <p>{tree?.specie?.description}</p>
+  <p><strong>{tree.price/100} €</strong></p>
 {:else}
   <p>Arbre introuvable 🚫</p>
 {/if}

@@ -1,13 +1,29 @@
 <script>
+  import { onMount } from "svelte";
   import TreeCard from "../../lib/assets/components/TreeCard.svelte";
+  let trees = [];
 
-  const trees = [
-    { id: 1, name: "Chêne", price: 10, image: "" },
-    { id: 2, name: "Baobab", price: 25, image: "" },
-    { id: 3, name: "Manguier", price: 15, image: "" },
-    { id: 4, name: "Manguier", price: 15, image: "" },
-    
-  ];
+
+  // Appel API
+  async function fetchTrees() {
+    try {
+      const response = await fetch('http://localhost:3000/api/trees', {
+        method: 'GET',
+        headers: { "Content-Type": "application/json" }
+      });
+      if (!response.ok) throw new Error ("Erreur API :" + response.status);
+      
+      const data = await response.json();
+      trees = data.trees
+    } catch (err) {
+      console.error( "Erreur fetchTrees :", err)
+    }
+  }
+  
+  onMount(()=> {
+    fetchTrees()
+  });
+
 </script>
 
 <h1>Nos Arbres</h1>
