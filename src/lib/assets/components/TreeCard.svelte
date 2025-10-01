@@ -1,18 +1,11 @@
 <script>
+  import { treeProgress } from "../../utils/ProgressTree.js"
   export let id;
   export let name;
   export let image;
   export let price;
   export let stock;
-  export let quantity;
-
-  function treeProgress(stock, quantity) {
-    if (typeof stock !== "number" || typeof quantity !== "number" || stock <= 0) {
-      return 0;
-    }
-    const sold = stock - quantity;
-    return Math.max(0, Math.round((sold / stock) * 100));
-  }
+  export let quantity; 
 </script>
 
 <div class="tree-card">
