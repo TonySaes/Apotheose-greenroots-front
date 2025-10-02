@@ -15,9 +15,9 @@
         </ul>
         <p>© 2025 GreenRoots. Tous droits réservés.</p>
         <ul class="social-media-icons">
-  <li><a href="https://facebook.com"><img src={fbIcon} alt="Facebook"></a></li>
-  <li><a href="https://instagram.com"><img src={igIcon} alt="Instagram"></a></li>
-  <li><a href="https://tiktok.com"><img src={tkIcon} alt="TikTok"></a></li>
+  <li><a href="https://facebook.com" target="_blank"><img src={fbIcon} alt="Facebook"></a></li>
+  <li><a href="https://instagram.com" target="_blank"><img src={igIcon} alt="Instagram"></a></li>
+  <li><a href="https://tiktok.com" target="_blank"><img src={tkIcon} alt="TikTok"></a></li>
 </ul>
     </div>
 </footer>

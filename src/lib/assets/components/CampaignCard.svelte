@@ -18,113 +18,164 @@ function formatDate(dateString) {
 
 </script>
 
-<div class="campaign-card">
-    <img src={image} alt={name} class="campaign-img" />
+<div class="campaign-card" aria-label={`Infos sur ${name}`}>
+  <img src={image} alt={name} class="campaign-img" />
+  <div class="overlay">
     <h2>{name}</h2>
-
     <div class="date-container">
       <p>Début: {formatDate(begin_date)}</p>
       <p>Fin: {formatDate(end_date)}</p>
     </div>
-    <div class="progress-bar">  
+    <div class="progress-bar">
       <div class="progress" style="width: {campaignProgress(trees)}%;"></div>
     </div>
-    <p>{campaignProgress(trees)}% de l'objectif atteint</p>
-    
-
+    <p class="progress-text">{campaignProgress(trees)}% de l'objectif atteint</p>
     <a href={`/campaigns/${id}`} class="btn">Voir détails</a>
+  </div>
 </div>
 
 <style>
-
   .campaign-card {
-    display : flex;
-    flex-direction: column;
-    justify-content : space-between;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    padding: 1rem;
-    text-align: center;
-    background: #fff;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    width : 100%
+    position: relative;
+    overflow: hidden;                
+    background-color: #fff;
+    transition: transform .2s ease, box-shadow .2s ease;
+    width: 20vw;                     
+    aspect-ratio: 4 / 3;
+    padding-bottom: 0.5rem;
+    --overlay-top: clamp(48px, 12%, 80px);
   }
 
   .campaign-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    transform: translateY(-5px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
   }
 
   .campaign-img {
-    max-width: 100%;
-    height: auto;
-    border-radius: 4px;
-  }
-
-  .campaign-card h2 {
-  display: none;          /* invisible au départ */
-  transition: opacity 0.3s ease; 
-  position: absolute;
-  top: 0;
-  left: 0;
-  background: #9d9d9d62;
-  color: white; 
-  padding: 5px 10px;
-  width: 100%;
-  border-radius: 5px;
-  pointer-events: none;
-  text-shadow: 2px 2px 4px rgba(0, 83, 25, 0.336);
-  }
-
-
-  .campaign-card:hover h2 {
-    display: block;          /* devient visible au hover */
-  }
-
-  
-
-  .btn {
-    display: none;
-    text-decoration: none;
-    color: white;
-    background: white;
-    padding: 0.5rem 1rem;
-    border-radius: 15px 0 15px 0;
-    border-bottom: 2px solid #000000bb;
-    font-weight: bold;
-  }
-  p{ 
-    display :none;
-    margin: 1rem 0;
-    font-weight: bold;
-    background: #9d9d9d62;
-  color: white; 
-  text-shadow: 2px 2px 4px rgba(0, 83, 25, 0.336);
-  }
-
-  .campaign-card:hover p {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;        
     display: block;
+    transform: scale(1);
+    transition: transform .35s ease; 
+    z-index: 0;
+  }
+  .campaign-card:hover .campaign-img,
+  .campaign-card:focus-within .campaign-img {
+    transform: scale(1.02);          
   }
 
-  .campaign-card:hover .btn {
-    display:block;
-    background: linear-gradient(to right, #2e7d32, #2e7d32a6)
+  /* === OVERLAY === */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    padding: 0.5rem;
+    padding-top: var(--overlay-top);
+    display: grid;
+    grid-template-rows: 1fr auto auto  auto auto; 
+    gap: 0.5rem;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .24s ease, transform .24s ease;
+
+    /* allow hover and let click on .btn */
+    pointer-events: none;
+    z-index: 1;
   }
+
+  /* dark overlay for readability */
+  .overlay::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, rgba(0,0,0,.55) 0%, rgba(0,0,0,.25) 45%, rgba(0,0,0,0) 100%);
+    opacity: 0;
+    transition: opacity .24s ease;
+    z-index: -1;
+  }
+
+  .campaign-card:hover .overlay,
+  .campaign-card:focus-within .overlay {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .campaign-card:hover .overlay::before,
+  .campaign-card:focus-within .overlay::before {
+    opacity: 1;
+  }
+
+  /* Texte et blocs dans l’overlay */
+  .overlay h2,
+  .overlay p,
+  .overlay .btn {
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,.35);
+  }
+
+  .overlay h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    background: rgba(0,0,0,.25);
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    position: absolute;
+    top: 0;
+    left: 0;
+    text-align: center;
+    width: 100%;
+  }
+
   .date-container {
     display: flex;
     justify-content: space-between;
+    gap: 0.5rem;
+    font-weight: 600;
+    grid-row: 2;
+    align-self: end;
   }
-    .progress-bar {
+  .date-container p {
+    background: transparent;
+  }
+
+  .progress-bar {
+    align-self: end;
     width: 100%;
-    height: 20px;
-    background: #ddd;
-    border-radius: 10px;
+    height: 14px;
+    background: rgba(255,255,255,.35);
+    border-radius: 999px;
     overflow: hidden;
-    margin: 1rem 0;
+    margin-top: 4px;
+    grid-row: 3;
   }
   .progress {
     height: 100%;
     background: #2e7d32;
-    transition: width 0.4s ease;
+    transition: width .4s ease;
   }
+
+  .progress-text {
+    font-weight: 700;
+    justify-self: center;
+    grid-row: 4;
+  }
+
+  .btn {
+    pointer-events: auto;            
+    justify-self: start;
+    text-decoration: none;
+    background: linear-gradient(to right, #2e7d32, #2e7d32a6);
+    color: #fff;
+    padding: .5rem 1rem;
+    border-radius: 15px 0 15px 0;
+    border-bottom: 2px solid #000000bb;
+    font-weight: bold;
+    grid-row: 5;
+    align-self: end;
+    justify-self: center;
+    position: static;
+  }
+
 </style>

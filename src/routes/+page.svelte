@@ -59,63 +59,63 @@
 </script>
 
 <header>
-<div class="carousel">
-  <button class="prev" on:click={prev}>&#10096;</button>
-  <button class="next" on:click={next}>&#10097;</button>
+  <div class="carousel">
+    <button class="prev" on:click={prev}>&#10096;</button>
+    <button class="next" on:click={next}>&#10097;</button>
 
-  {#each slides as slide, index}
-    <div class="slide" class:active={index === currentIndex}>
-      <img src={slide.src} alt={slide.text[0]} />
-      <div class="slide-text">
-        {#each slide.text as line}
-          <p>{line}</p>
-        {/each}
-
-
+    {#each slides as slide, index}
+      <div class="slide" class:active={index === currentIndex}>
+        <img src={slide.src} alt={slide.text[0]} />
+        <div class="slide-text">
+          {#each slide.text as line}
+            <p>{line}</p>
+          {/each}
+        </div>
       </div>
-    </div>
-  {/each}
-</div>
-  
+    {/each}
+  </div>
 </header>
 
-<main>
+
 <h1> GreenRoots, c'est quoi ?</h1>
- <div class="presentation-text">
-    <p> Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-Integer nec odio. Praesent libero. Sed cursus ante dapibus diam.
-Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
-
-    <p> Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-Integer nec odio. Praesent libero. Sed cursus ante dapibus diam.
-Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
-
-    <p> Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-Integer nec odio. Praesent libero. Sed cursus ante dapibus diam.
-Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
-</div>
-
- </main>
-  
+<section>
+  <div class="presentation-text">
+      <p> 
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+        Integer nec odio. Praesent libero. Sed cursus ante dapibus diam.
+        Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum 
+      </p>
+      <p> 
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+        Integer nec odio. Praesent libero. Sed cursus ante dapibus diam.
+        Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum 
+      </p>
+      <p> 
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+        Integer nec odio. Praesent libero. Sed cursus ante dapibus diam.
+        Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum 
+      </p>
+  </div>
+</section>
 <section>
   <h2>Nos campagnes en cours</h2>
-
-  <div class="campaign-container">
+  <div class="card-container">
     {#each campaigns as campaign}
-      <CampaignCard
-      id = {campaign.id}
-      name = {campaign.name}
-      description = {campaign.description}
-      begin_date= {campaign.begin_date}
-      end_date= {campaign.end_date}
-      trees= {campaign?.trees}
-      />
+    <CampaignCard
+    id = {campaign.id}
+    name = {campaign.name}
+    description = {campaign.description}
+    begin_date= {campaign.begin_date}
+    end_date= {campaign.end_date}
+    trees= {campaign?.trees}
+    image= {campaign.image}
+    />
     {/each}
   </div>
 </section>
 <section>
   <h2>Nos Arbres</h2>
-  <div class="campaign-container">
+  <div class="card-container">
     {#each trees as tree}
     <TreeCard tree={tree} />
     {/each}
@@ -185,22 +185,25 @@ Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
 }
 
 h1 {
-    font-size: 2.5rem;
-    background: linear-gradient(90deg, #246e15, #000000);
-  -webkit-background-clip: text; /* nécessaire pour Chrome, Safari */
-  -webkit-text-fill-color: transparent; /* rend le texte transparent pour laisser apparaître le bg */
-  background-clip: text; /* support expérimental sur Firefox */
+  font-size: 2.5rem;
+  background: linear-gradient(90deg, #246e15, #000000);
+  -webkit-background-clip: text; /* Chrome, Safari need */
+  -webkit-text-fill-color: transparent; /* make text transparent for background */
+  background-clip: text; /* experimental support on Firefox */
   color: transparent; /* fallback */
   margin-bottom: 2rem;
+  text-align: center;
 } 
 
-main {
-    display : flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding-bottom : 10vh;
-
+h2 {
+  font-size: 1.5rem;
+  background: linear-gradient(90deg, #246e15, #000000);
+  -webkit-background-clip: text; /* Chrome, Safari need */
+  -webkit-text-fill-color: transparent; /* make text transparent for background */
+  background-clip: text; /* experimental support on Firefox */
+  color: transparent; /* fallback */
+  margin-bottom: 1rem;
+  text-align: center;
 }
 
 .presentation-text {
@@ -234,14 +237,17 @@ main {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding-bottom : 10vh;
+    margin-bottom: 5rem;
   }
 
-  .campaign-container {
-    height : 50vh;
-    width : 100vw;
+  .card-container {
+    margin-top : 2rem;
+    height: 40vh;
+    width : 100%;
     display: flex; 
     flex-direction: row;
+    align-items: stretch;
+    flex-wrap: wrap;
   }
 </style>
         

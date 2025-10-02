@@ -63,7 +63,7 @@
     .contact {
         background-color: blanchedalmond;
         max-width: 720px;
-        margin: 4rem auto;
+        margin-top: 9rem;
         padding: 2rem;
         text-align: center;
         border-radius: 12px;
