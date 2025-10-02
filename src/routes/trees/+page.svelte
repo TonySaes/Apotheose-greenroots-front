@@ -30,14 +30,7 @@
 <h1 class="tree-catalog-title">Nos Arbres</h1>
 <div class="tree-catalog-container">
   {#each trees as tree}
-    <TreeCard 
-      id={tree.id}
-      name={tree.name}
-      price={tree.price}
-      image={tree.image}
-      stock={tree.stock}
-      quantity={tree.quantity}
-    />
+    <TreeCard tree={tree}/>
   {/each}
 </div>
 

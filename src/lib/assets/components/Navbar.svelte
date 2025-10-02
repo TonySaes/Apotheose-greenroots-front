@@ -1,4 +1,5 @@
 <script>
+  import { cart } from "$lib/stores/cart";
   import Icon from "@iconify/svelte";
 </script>
 
@@ -16,11 +17,19 @@
         <li><a href="/trees">Arbres</a></li>
       </ul>
     </div>
+
     <div class="nav-links-log">
       <ul>
         <li><a href="/auth/login">Connexion</a></li>
-        <li><a href="/auth/signup">Inscription</a></li>
-        <li><a href="/orders" aria-label="Voir mon panier"><Icon icon="mdi:cart" width="24" height="24"/></a></li>
+        <li><a href="/auth/signup">Inscription</a></li>    
+        <li class="cart-wrapper"><a href="/cart" class="cart-link">
+          <Icon icon="mdi:cart" width="24" height="24" />
+          {#if $cart.length > 0}
+            <span class="cart-count">
+              {$cart.reduce((sum, item) => sum + item.quantity, 0)}
+            </span>
+          {/if}
+        </a></li>
       </ul>
     </div>
   </div>
@@ -78,4 +87,21 @@
   img {
     width: 20%;
   }
+
+  .cart-wrapper {
+  position: relative;
+}
+
+.cart-count {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  background: red;
+  color: white;
+  border-radius: 50%;
+  padding: 2px 6px;
+  font-size: 0.7rem;
+  font-weight: bold;
+  line-height: 1;
+}
 </style>

@@ -1,4 +1,5 @@
 <script>
+  
   import { onMount } from 'svelte';
   import CampaignCard from '../lib/assets/components/CampaignCard.svelte';
   import TreeCard from '../lib/assets/components/TreeCard.svelte';
@@ -116,14 +117,7 @@
   <h2>Nos Arbres</h2>
   <div class="card-container">
     {#each trees as tree}
-    <TreeCard
-    id= {tree.id}
-    name = {tree.name}
-    price = {tree.price}
-    stock = {tree.stock}
-    quantity = {tree.quantity}
-    image = {tree.image}
-    />
+    <TreeCard tree={tree} />
     {/each}
   </div>
 </section>

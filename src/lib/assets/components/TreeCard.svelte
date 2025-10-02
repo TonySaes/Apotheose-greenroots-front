@@ -1,24 +1,21 @@
 <script>
   import { treeProgress } from "../../utils/ProgressTree.js"
-  export let id;
-  export let name;
-  export let image;
-  export let price;
-  export let stock;
-  export let quantity; 
+  import { addToCart } from "$lib/stores/cart.js"
+  export let tree;
+  let { id, name, image, price, stock, quantity } = tree;
 </script>
 
 <div class="tree-card">
   <img class="tree-img" src={image} alt={"Photo de " + name} />
   <h2 class="tree-name">{name}</h2>
-  <p class="tree-price">Prix unitaire : {price/100} €</p>
   <p>{treeProgress(stock, quantity)}% de l'objectif atteint</p>
   <div class="progress-bar">
     <div class="progress" style="width: {treeProgress(stock, quantity)}%"></div>
   </div>
+  <p class="tree-price">Prix unitaire : {price/100} €</p>
   <div class="btn-container">
     <a href={`/trees/${id}`} class="btn">Voir détails</a>
-    <button type="button" class="btn">Ajouter au panier</button>
+    <button on:click={() => addToCart(tree)} type="button" class="btn">Ajouter au panier</button>
   </div>
 </div>
 
