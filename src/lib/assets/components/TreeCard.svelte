@@ -16,8 +16,10 @@
     <div class="progress" style="width: {treeProgress(stock, quantity)}%"></div>
   </div>
   <p>{price/100} €</p>
+  <div class="button-container">
   <a href={`/trees/${id}`} class="btn">Voir détails</a>
   <button type="button" class="btn">Ajouter au panier</button>
+  </div>
 </div>
 
 
@@ -28,6 +30,7 @@
     border-radius: 8px;
     text-align: center;
     background: #fff;
+    width:100%; 
   }
 
   .tree-img {
@@ -37,18 +40,28 @@
   }
 
   .btn {
-    display: inline-block;
-    text-decoration: none;
-    color: white;
-    background: #2e7d32;
-    padding: 0.5rem 1rem;
-    border-radius: 4px;
-    font-weight: bold;
+    display: none;
   }
 
-  .btn:hover {
-    background: #1b5e20;
+.button-container {
+    display: flex;
+    margin-top: 1rem;
   }
+
+  .tree-card:hover .btn {
+    all : unset;
+    cursor : pointer;
+    display:inline-block;
+    text-decoration: none;
+    width: 40%;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 15px 0 15px 0;
+    border-bottom: 2px solid #000000bb;
+    font-weight: bold;
+    background: linear-gradient(to right, #2e7d32, #2e7d32a6)
+  }
+
    .progress-bar {
     width: 100%;
     height: 15px;

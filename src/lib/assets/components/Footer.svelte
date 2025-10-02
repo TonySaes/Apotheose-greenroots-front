@@ -63,7 +63,7 @@
     }
 
     ul li a:hover {
-        color: #e8ff68;
+        text-decoration: underline;
     }
 
     footer > img {

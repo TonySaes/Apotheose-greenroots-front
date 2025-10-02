@@ -20,6 +20,11 @@
     currentIndex = (currentIndex - 1 + slides.length) % slides.length;
   }
 
+  // Changement automatique toutes les 5 secondes
+  setInterval(() => {
+    next();
+  }, 5000);
+
   // Appel API
   async function fetchCampaigns() {
     try {
@@ -61,8 +66,6 @@
 
 <header>
 <div class="carousel">
-  <button class="prev" on:click={prev}>&#10096;</button>
-  <button class="next" on:click={next}>&#10097;</button>
 
   {#each slides as slide, index}
     <div class="slide" class:active={index === currentIndex}>
@@ -136,7 +139,6 @@ Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
   font-family: 'Inter', sans-serif;
   box-sizing: border-box;
 }
-
 .carousel {
   height: 80vh;
   width: 100vw;
@@ -145,32 +147,16 @@ Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
   z-index: 1;
   margin-bottom : 4rem;
 }
-.carousel button {
-  position: absolute;
-  background: none;
-  border: none;
-  outline: none;
-  font-size: 2.6rem;
-  z-index: 2;
-  cursor: pointer;
-  color: rgb(243, 241, 241);
-  transform: translateY(-50%);
-  top: 50%;
-}
-.prev {
-  left: 5px;
-}
-.next {
-  right: 5px;
-}
 
 .slide {
   position: absolute;
   height: 100%;
   width: 100%;
   opacity: 0;
-  transition: 0.4s ease-in-out;
+  transition: 0.7s ease-in-out;
 }
+
+
 .slide.active {
   opacity: 1;
 }
@@ -250,6 +236,7 @@ main {
     display: flex; 
     flex-direction: row;
   }
+
 </style>
         
 
