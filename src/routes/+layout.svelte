@@ -22,6 +22,7 @@
 
 <style>
   main {
+    padding: 2rem;
     padding-bottom: 80vh; /*Espace pour le footer fixe*/
     
   }
