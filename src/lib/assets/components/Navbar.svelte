@@ -33,7 +33,10 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    position: absolute;
+    /* position: absolute; */
+    position: fixed;
+    top: 0;
+    left: 0;
     z-index: 10;
   }
   .nav-links-pages, .nav-links-log {
