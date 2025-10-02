@@ -20,7 +20,7 @@ function removeLocalStorage (key) {
 
 // --- Initial state from localStorage ---
 const initialToken = getLocalStorage("token");
-const initialEmail = getLocalStorage("email");
+const initialMail = getLocalStorage("mail");
 
 // jwtDecode will throw if token is invalid/expired
 function validateToken(token) {
@@ -35,11 +35,11 @@ function validateToken(token) {
 function createAuthStore() {
   const { subscribe, set, update } = writable({
     token: initialToken || null,
-    email: initialEmail ? JSON.parse(initialEmail) : null,
+    mail: initialMail ? JSON.parse(initialMail) : null,
     payload : validateToken(initialToken),
   });
 
-  // time to live for token (e.g., 1 hour) with auto logout
+  // time to live for token (1 hour) with auto logout
   let logoutTimer;
   function scheduleAutoLogout(payload) {
     clearTimeout(logoutTimer);
@@ -58,8 +58,8 @@ function createAuthStore() {
     if (state.token) setLocalStorage("token", state.token);
     else removeLocalStorage("token");
 
-    if (state.email) setLocalStorage("email", JSON.stringify(state.email));
-    else removeLocalStorage("email");
+    if (state.mail) setLocalStorage("mail", JSON.stringify(state.mail));
+    else removeLocalStorage("mail");
 
     state.payload = validateToken(state.token);
     scheduleAutoLogout(state.payload);
@@ -71,13 +71,13 @@ function createAuthStore() {
     update((state) => ({ ...state, token, payload }));
   };
 
-  function setEmail(email) {
-    update((state) => ({ ...state, email }));
+  function setMail(mail) {
+    update((state) => ({ ...state, mail }));
   };
 
   function clear() {
     clearTimeout(logoutTimer);
-    set({ token: null, email: null, payload: null });
+    set({ token: null, mail: null, payload: null });
   };
 
   function get() {
@@ -87,7 +87,7 @@ function createAuthStore() {
   return {
     subscribe,
     setToken,
-    setEmail,
+    setMail,
     clear,
     get,
   };
@@ -95,9 +95,9 @@ function createAuthStore() {
 
 export const auth = createAuthStore();
 
-export function login({ token, email } = {}) {
+export function login({ token, mail } = {}) {
   if (token) auth.setToken(token);
-  if (email) auth.setEmail(email);
+  if (mail) auth.setMail(mail);
 }
 
 export function logout() {
