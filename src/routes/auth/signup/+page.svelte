@@ -17,6 +17,9 @@
                 • 1 caractère spécial
             </div>
         </label>
+        <label for="confirmPassword">Confirmer le mot de passe
+            <input id="confirmPassword" name="confirmPassword" type="password">
+        </label>
         <button type="submit">Créer un compte</button>
     </form>
 </section>

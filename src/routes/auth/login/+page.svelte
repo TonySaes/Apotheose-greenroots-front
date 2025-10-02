@@ -1,11 +1,50 @@
+<script>
+    import { onMount } from 'svelte';
+    import { setToken, setEmail } from '$lib/stores/auth.js';
+
+    let formData = {
+        email: '',
+        password: ''
+    };
+    const initialData = { ...formData };
+
+    // API call for form login
+    async function login() {
+        try {
+            const response = await fetch('http://localhost:3000/api/auth/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            });
+            if (!response.ok) throw new Error('Erreur API :' + response.status);
+            const data = await response.json();
+            setToken(data.token);
+            setEmail(formData.email);
+
+            // Optionally reset form fields
+            formData = { ...initialData };
+        } catch (err) {
+            console.error('Erreur login :', err);
+        }
+    }
+    onMount(() => {
+        document.title = "Connexion - Mon Application";
+    });
+</script>
+
 <section class="form">
     <h1>Connexion</h1>
-    <form method="POST">
+    <form on:submit={event => {
+        event.preventDefault();
+        login();
+    }}>
         <label for="email">Email
-            <input id="email" name="email" type="email">
+            <input id="email" name="email" type="email" required bind:value={formData.email}>
         </label>
         <label class="password-field" for="password">Mot de passe
-            <input id="password" name="password" type="password">
+            <input id="password" name="password" type="password" required bind:value={formData.password}>
             <div class="password-tooltip">
                 <strong>Exigences du mot de passe :</strong><br>
                 • 6 caractères minimum<br>
@@ -14,9 +53,6 @@
                 • 1 chiffre<br>
                 • 1 caractère spécial
             </div>
-        </label>
-        <label for="confirmPassword">Confirmer le mot de passe
-            <input id="confirmPassword" name="confirmPassword" type="password">
         </label>
         <button>Se connecter</button>
     </form>
