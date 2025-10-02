@@ -25,7 +25,7 @@
     .legalNotice {
         max-width: 1000px;
         /* margin: 0 auto; */
-        margin-top: 5em;
+        margin-top: 9rem;
         margin-left: auto;
         margin-right: auto;
         margin-bottom: .1em;

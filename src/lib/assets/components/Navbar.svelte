@@ -9,19 +9,20 @@
     </a>
   </div>
 
-  <div class="nav-links-pages">
-    <ul>
-      <li><a href="/campaigns">Campagnes</a></li>
-      <li><a href="/trees">Arbres</a></li>
-    </ul>
-  </div>
-
-  <div class="nav-links-log">
-    <ul>
-      <li><a href="/auth/login">Connexion</a></li>
-      <li><a href="/auth/signup">Inscription</a></li>    
-      <li><a href="/orders"><Icon icon="mdi:cart" width="24" height="24" /></a></li>
-    </ul>
+  <div class="nav-links">
+    <div class="nav-links-pages">
+      <ul>
+        <li><a href="/campaigns">Campagnes</a></li>
+        <li><a href="/trees">Arbres</a></li>
+      </ul>
+    </div>
+    <div class="nav-links-log">
+      <ul>
+        <li><a href="/auth/login">Connexion</a></li>
+        <li><a href="/auth/signup">Inscription</a></li>
+        <li><a href="/orders" aria-label="Voir mon panier"><Icon icon="mdi:cart" width="24" height="24"/></a></li>
+      </ul>
+    </div>
   </div>
 </nav>
 
@@ -31,8 +32,9 @@
     width :100%;
     background-color: #9d9d9d62;
     display: flex;
-    justify-content: center;
+    justify-content: space-between;
     align-items: center;
+    padding: 0 2rem;
     /* position: absolute; */
     position: fixed;
     top: 0;
@@ -43,12 +45,20 @@
     display: flex;
     align-items: center;
   }
+  .nav-links {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    width: 50%;
+  }
   
   ul {
     list-style-type: none;
     display: flex;
     flex-direction: row;
     align-items: center;
+    padding: 0;
   }
 
   .nav-links-pages li a,
