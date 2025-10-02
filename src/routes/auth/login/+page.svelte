@@ -1,11 +1,55 @@
+<script>
+    import { onMount } from 'svelte';
+    import { login, auth, logout } from '$lib/stores/auth.js';
+
+    let formData = {
+        mail: '',
+        password: ''
+    };
+    const initialData = { ...formData };
+
+    // API call for form login
+    async function loginFetch() {
+        const { token } = auth.get();
+        try {
+            const response = await fetch('http://localhost:3000/api/auth/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                
+                body: JSON.stringify(formData)
+            });
+            if (!response.ok) throw new Error('Erreur API :' + response.status);
+            if (response.status === 401) {
+                logout();
+                throw new Error('Unauthorized');
+            }
+            const data = await response.json();
+            login({ token: data.token, mail: formData.mail });
+
+            // Optionally reset form fields
+            formData = { ...initialData };
+        } catch (err) {
+            console.error('Erreur login :', err);
+        }
+    }
+    onMount(() => {
+        document.title = "Connexion - Mon Application";
+    });
+</script>
+
 <section class="form">
     <h1>Connexion</h1>
-    <form method="POST">
-        <label for="email">Email
-            <input id="email" name="email" type="email">
+    <form on:submit={event => {
+        event.preventDefault();
+        loginFetch();
+    }}>
+        <label for="mail">Email
+            <input id="mail" name="mail" type="email" required bind:value={formData.mail}>
         </label>
         <label class="password-field" for="password">Mot de passe
-            <input id="password" name="password" type="password">
+            <input id="password" name="password" type="password" required bind:value={formData.password}>
             <div class="password-tooltip">
                 <strong>Exigences du mot de passe :</strong><br>
                 • 6 caractères minimum<br>
@@ -14,9 +58,6 @@
                 • 1 chiffre<br>
                 • 1 caractère spécial
             </div>
-        </label>
-        <label for="confirmPassword">Confirmer le mot de passe
-            <input id="confirmPassword" name="confirmPassword" type="password">
         </label>
         <button>Se connecter</button>
     </form>

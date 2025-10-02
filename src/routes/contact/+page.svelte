@@ -38,7 +38,7 @@
 
     <form on:submit={event => {
         event.preventDefault();
-        submitForm(formData);
+        submitForm();
     }}>
         <div>
             <label for="name">Nom</label>
