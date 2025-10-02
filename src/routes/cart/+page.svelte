@@ -33,7 +33,7 @@
   </ul>
 
   <h2>Total : {total.toFixed(2)} €</h2>
-  <a href="/checkout" class="btn">On plante !</a>
+  <a href="/orders" class="btn">Facturation</a>
 {:else}
   <p>Votre panier est vide 🛒</p>
 {/if}
