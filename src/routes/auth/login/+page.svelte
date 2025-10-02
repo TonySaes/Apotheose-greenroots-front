@@ -1,4 +1,9 @@
-<section class="form">
+<script>
+ 
+</script>
+
+
+		<section class="form">
     <h1>Connexion</h1>
     <form method="POST">
         <label>
@@ -17,13 +22,12 @@
                 • 1 caractère spécial
             </div>
         </label>
-        <label>
-            Confirmer le mot de passe
-            <input name="confirmPassword" type="password">
-        </label>
+        
         <button>Se connecter</button>
     </form>
-</section>  
+</section>
+
+  
 
 <style>
     .form{

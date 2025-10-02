@@ -20,10 +20,7 @@
                 • 1 caractère spécial
             </div>
         </label>
-        <label>
-            Confirmer le mot de passe
-            <input name="confirmPassword" type="password">
-        </label>
+        
         <button>Créer un compte</button>
     </form>
 </section>

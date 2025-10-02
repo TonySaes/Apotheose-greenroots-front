@@ -1,5 +1,15 @@
 <script>
   import Icon from "@iconify/svelte";
+     
+  let isConnexionModalOpen=$state(false); 
+  const toggleModal = () => {
+    isConnexionModalOpen = !isConnexionModalOpen;
+  };
+  const handleLoginForm = async (event) => {
+    const infosLogin = new FormData(event.target);
+    
+  };
+ 
 </script>
 
 <nav> 
@@ -18,12 +28,42 @@
 
   <div class="nav-links-log">
     <ul>
-      <li><a href="/auth/login">Connexion</a></li>
+      <li>        
+        <li><a href="#" onclick={(event) => {event.preventDefault(); toggleModal()}}>Connexion</a></li>
       <li><a href="/auth/signup">Inscription</a></li>    
       <li><a href="/orders"><Icon icon="mdi:cart" width="24" height="24" /></a></li>
     </ul>
   </div>
 </nav>
+{#if isConnexionModalOpen}
+  <div class="modal-backdrop" onclick={() => isConnexionModalOpen = false}>
+    <form method="POST" onsubmit={handleLoginForm} onclick={(event) => event.stopPropagation()}>
+       <label>
+            Email
+            <input name="email" type="email">
+        </label>
+        <label class="password-field">
+            Mot de passe
+            <input name="password" type="password">
+            <div class="password-tooltip">
+                <strong>Exigences du mot de passe :</strong><br>
+                • 6 caractères minimum<br>
+                • 1 majuscule<br>
+                • 1 minuscule<br>
+                • 1 chiffre<br>
+                • 1 caractère spécial
+            </div>
+        </label>
+        
+        <button type="submit">Se connecter</button>
+        
+        <p class="signup-link">
+            Pas encore de compte ? 
+            <a href="/auth/signup" onclick={() => isConnexionModalOpen = false}>S'inscrire</a>
+        </p>
+    </form>
+  </div>
+{/if}
 
 <style>
   nav {
@@ -64,5 +104,114 @@
 
   img {
     width: 20%;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000; /* Plus élevé que la navbar (10) */
+  }
+
+  .modal-backdrop form {
+    background: white;
+    padding: 2rem;
+    border-radius: 8px;
+    max-width: 400px;
+    width: 90%;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  .modal-backdrop label {
+    display: block;
+    margin-bottom: 1rem;
+    font-weight: bold;
+  }
+
+  .modal-backdrop input {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    margin-top: 0.25rem;
+    box-sizing: border-box;
+  }
+
+  .modal-backdrop button {
+    width: 100%;
+    padding: 0.75rem;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-top: 1rem;
+  }
+
+  .modal-backdrop button:hover {
+    background-color: #45a049;
+  }
+
+  .signup-link {
+    text-align: center;
+    margin-top: 1rem;
+    color: #666;
+    font-size: 0.9rem;
+  }
+
+  .signup-link a {
+    color: #4CAF50;
+    text-decoration: none;
+    font-weight: bold;
+  }
+
+  .signup-link a:hover {
+    text-decoration: underline;
+  }
+
+  .password-field {
+    position: relative;
+  }
+
+  .password-tooltip {
+    visibility: hidden;
+    opacity: 0;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background-color: #333;
+    color: white;
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+    z-index: 1001;
+    transform: translateY(5px);
+    transition: opacity 0.3s, visibility 0.3s, transform 0.3s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    font-weight: normal;
+  }
+
+  .password-tooltip::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: 20px;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-bottom: 5px solid #333;
+  }
+
+  .password-field:hover .password-tooltip {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
   }
 </style>
