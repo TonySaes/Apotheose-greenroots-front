@@ -5,8 +5,6 @@ const storedCart =
     typeof localStorage !== "undefined" && localStorage.getItem("cart");
 
 
-
-
 export const cart = writable(storedCart ? JSON.parse(storedCart) : []);
 cart.subscribe((value) => {
     if (typeof localStorage !== "undefined") {
