@@ -1,7 +1,9 @@
 <script>
   import { onMount } from "svelte";
   import TreeCard from "../../lib/assets/components/TreeCard.svelte";
+
   let trees = [];
+
 
   // Appel API
   async function fetchTrees() {
@@ -22,18 +24,14 @@
   onMount(()=> {
     fetchTrees()
   });
+
 </script>
 
 <h1>Nos Arbres</h1>
 
 <div class="grid">
   {#each trees as tree}
-    <TreeCard 
-      id={tree.id}
-      name={tree.name}
-      price={tree.price}
-      image={tree.image}
-    />
+    <TreeCard tree={tree}/>
   {/each}
 </div>
 
