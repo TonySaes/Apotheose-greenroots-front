@@ -1,26 +1,62 @@
 <script>
-    export let form;
+    import { onMount } from "svelte";
+
+    let formData = {
+        name: "",
+        email: "",
+        message: ""
+    };
+
+    // API call for form submission
+    async function submitForm(formData) {
+        try {
+            const response = await fetch("http://localhost:3000/api/contact", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(formData)
+            });
+            if (!response.ok) throw new Error("Erreur API :" + response.status);
+            const data = await response.json();
+            console.log("Form submitted successfully:", data);
+
+            // Optionally reset form fields
+            formData = {
+                name: "",
+                email: "",
+                message: ""
+            };
+        } catch (err) {
+            console.error("Erreur submitForm :", err);
+        }
+    }
+
+    onMount(() => {
+        document.title = "Contactez-nous";
+    });
 </script>
 
 <section class="contact">
     <h1>Contactez-nous</h1>
 
-    <form method="POST">
+    <form on:submit={event => {
+        event.preventDefault();
+        submitForm(formData);
+    }}>
         <div>
             <label for="name">Nom</label>
-            <input id="name" name="name" required/>
+            <input id="name" name="name" required bind:value={formData.name}/>
         </div>
 
         <div>
-            <label>
-                Email
-                <input name="email" type="email">
-            </label>
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" required bind:value={formData.email}/>
         </div>
 
         <div>
             <label for="message">Écrivez votre message ici</label>
-            <textarea id="message" name="message" rows="10" required></textarea>
+            <textarea id="message" name="message" rows="10" required bind:value={formData.message}></textarea>
         </div>
         <button type="submit">Envoyez</button>
 

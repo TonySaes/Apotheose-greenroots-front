@@ -11,7 +11,7 @@
     <div class="footer-links">
         <ul>
             <li><a href="/legal">Mentions Légales</a></li>
-            <li><a href="/cart/contact">Contact</a></li>
+            <li><a href="/contact">Contact</a></li>
         </ul>
         <p>© 2025 GreenRoots. Tous droits réservés.</p>
         <ul class="social-media-icons">
