@@ -22,7 +22,11 @@
 
 <style>
   main {
-    padding-bottom: 80vh; /*Espace pour le footer fixe*/
-    
+    min-height: 90vh; /* ensure footer at bottom */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 5vh; /* to offset fixed footer height */
   }
 </style>

@@ -30,7 +30,7 @@
     border-radius: 8px;
     text-align: center;
     height: auto;
-    max-width: 20%;
+    max-width: 25%;
     background-color: #fff;
     display: flex;
     flex-direction: column;
