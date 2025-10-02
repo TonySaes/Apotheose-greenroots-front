@@ -79,15 +79,21 @@
 <h1> GreenRoots, c'est quoi ?</h1>
 <section>
   <div class="presentation-text">
-      <p> Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-  Integer nec odio. Praesent libero. Sed cursus ante dapibus diam.
-  Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
-      <p> Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-  Integer nec odio. Praesent libero. Sed cursus ante dapibus diam.
-  Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
-      <p> Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-  Integer nec odio. Praesent libero. Sed cursus ante dapibus diam.
-  Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
+      <p> 
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+        Integer nec odio. Praesent libero. Sed cursus ante dapibus diam.
+        Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum 
+      </p>
+      <p> 
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+        Integer nec odio. Praesent libero. Sed cursus ante dapibus diam.
+        Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum 
+      </p>
+      <p> 
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+        Integer nec odio. Praesent libero. Sed cursus ante dapibus diam.
+        Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum 
+      </p>
   </div>
 </section>
 <section>
@@ -248,7 +254,6 @@ h2 {
     flex-direction: row;
     align-items: stretch;
     flex-wrap: wrap;
-
   }
 </style>
         

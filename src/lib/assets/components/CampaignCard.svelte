@@ -20,21 +20,16 @@ function formatDate(dateString) {
 
 <div class="campaign-card" aria-label={`Infos sur ${name}`}>
   <img src={image} alt={name} class="campaign-img" />
-
   <div class="overlay">
     <h2>{name}</h2>
-
     <div class="date-container">
       <p>Début: {formatDate(begin_date)}</p>
       <p>Fin: {formatDate(end_date)}</p>
     </div>
-
     <div class="progress-bar">
       <div class="progress" style="width: {campaignProgress(trees)}%;"></div>
     </div>
-
     <p class="progress-text">{campaignProgress(trees)}% de l'objectif atteint</p>
-
     <a href={`/campaigns/${id}`} class="btn">Voir détails</a>
   </div>
 </div>
@@ -46,7 +41,9 @@ function formatDate(dateString) {
     background-color: #fff;
     transition: transform .2s ease, box-shadow .2s ease;
     width: 20vw;                     
-    aspect-ratio: 4 / 3;         
+    aspect-ratio: 4 / 3;
+    padding-bottom: 0.5rem;
+    --overlay-top: clamp(48px, 12%, 80px);
   }
 
   .campaign-card:hover {
@@ -74,12 +71,11 @@ function formatDate(dateString) {
   .overlay {
     position: absolute;
     inset: 0;
-    padding-top: 18rem;
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
+    padding: 0.5rem;
+    padding-top: var(--overlay-top);
     display: grid;
-    grid-template-rows: auto auto 1fr auto auto; 
-    gap: 8px;
+    grid-template-rows: 1fr auto auto  auto auto; 
+    gap: 0.5rem;
     opacity: 0;
     transform: translateY(8px);
     transition: opacity .24s ease, transform .24s ease;
@@ -123,8 +119,8 @@ function formatDate(dateString) {
     font-size: 1.1rem;
     font-weight: 700;
     background: rgba(0,0,0,.25);
-    max-width: 100%;
-    padding: 0.7rem 1rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
     position: absolute;
     top: 0;
     left: 0;
@@ -135,8 +131,10 @@ function formatDate(dateString) {
   .date-container {
     display: flex;
     justify-content: space-between;
-    gap: 8px;
+    gap: 0.5rem;
     font-weight: 600;
+    grid-row: 2;
+    align-self: end;
   }
   .date-container p {
     background: transparent;
@@ -150,6 +148,7 @@ function formatDate(dateString) {
     border-radius: 999px;
     overflow: hidden;
     margin-top: 4px;
+    grid-row: 3;
   }
   .progress {
     height: 100%;
@@ -160,6 +159,7 @@ function formatDate(dateString) {
   .progress-text {
     font-weight: 700;
     justify-self: center;
+    grid-row: 4;
   }
 
   .btn {
@@ -172,8 +172,10 @@ function formatDate(dateString) {
     border-radius: 15px 0 15px 0;
     border-bottom: 2px solid #000000bb;
     font-weight: bold;
+    grid-row: 5;
+    align-self: end;
     justify-self: center;
-    align-self: center;
+    position: static;
   }
 
 </style>

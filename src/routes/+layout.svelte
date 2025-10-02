@@ -28,5 +28,6 @@
     align-items: center;
     justify-content: center;
     padding-bottom: 5vh; /* to offset fixed footer height */
+    margin-bottom: 3vh;
   }
 </style>
