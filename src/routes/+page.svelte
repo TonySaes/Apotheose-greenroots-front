@@ -247,9 +247,11 @@ main {
   .campaign-container {
     margin-top : 2rem;
     height: 40vh;
-    width : 100vw;
+    width : 100%;
     display: flex; 
     flex-direction: row;
+    align-items: stretch;
+
   }
 </style>
         

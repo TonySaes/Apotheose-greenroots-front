@@ -25,9 +25,11 @@
 
 <style>
   .tree-card {
+    flex: 1 1 0%;
     border: 1px solid #ccc;
     border-radius: 8px;
     text-align: center;
+    height: auto;
     background-color: #fff;
     display: flex;
     flex-direction: column;
@@ -44,7 +46,8 @@
   }
   .tree-img {
     width: 100%;
-    height: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
     object-fit: cover;
     border-top-left-radius: 8px;
     border-top-right-radius: 8px;
@@ -59,11 +62,13 @@
     width: 100%;
     height: 10%;
     color: white;
-    /* position: absolute; */
     position: absolute;
     top: 0;
     left: 0;
     z-index: 10;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .tree-price {
     font-size: 1.2rem;
