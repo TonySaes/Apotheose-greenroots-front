@@ -6,9 +6,10 @@
         email: "",
         message: ""
     };
+    const initialData = { ...formData };
 
     // API call for form submission
-    async function submitForm(formData) {
+    async function submitForm() {
         try {
             const response = await fetch("http://localhost:3000/api/contact", {
                 method: "POST",
@@ -22,11 +23,7 @@
             console.log("Form submitted successfully:", data);
 
             // Optionally reset form fields
-            formData = {
-                name: "",
-                email: "",
-                message: ""
-            };
+            formData = { ...initialData };
         } catch (err) {
             console.error("Erreur submitForm :", err);
         }
