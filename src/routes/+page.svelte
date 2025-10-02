@@ -99,7 +99,7 @@ Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
 <section>
   <h2>Nos campagnes en cours</h2>
 
-  <div class="campaign-container">
+  <div class="card-container">
     {#each campaigns as campaign}
       <CampaignCard
       id = {campaign.id}
@@ -115,7 +115,7 @@ Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
 </section>
 <section>
   <h2>Nos Arbres</h2>
-  <div class="campaign-container">
+  <div class="card-container">
     {#each trees as tree}
     <TreeCard
     id= {tree.id}
@@ -244,13 +244,14 @@ main {
     padding-bottom : 10vh;
   }
 
-  .campaign-container {
+  .card-container {
     margin-top : 2rem;
     height: 40vh;
     width : 100%;
     display: flex; 
     flex-direction: row;
     align-items: stretch;
+    flex-wrap: wrap;
 
   }
 </style>
