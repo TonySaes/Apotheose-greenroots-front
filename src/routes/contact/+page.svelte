@@ -20,7 +20,6 @@
             });
             if (!response.ok) throw new Error("Erreur API :" + response.status);
             const data = await response.json();
-            console.log("Form submitted successfully:", data);
 
             // Optionally reset form fields
             formData = { ...initialData };

@@ -30,7 +30,6 @@
       if (!response.ok) throw new Error("Erreur API : " + response.status);
 
       const data = await response.json();
-      console.log("Campagnes reçues :", data);
       campaigns = data.campaigns
     } catch (err) {
       console.error("Erreur fetchCampaigns :", err);
@@ -46,7 +45,6 @@
       if (!response.ok) throw new Error("Erreur API : " + response.status);
 
       const data = await response.json();
-      console.log("Arbres reçues :", data);
       trees = data.trees
     } catch (err) {
       console.error("Erreur fetchTrees :", err);
