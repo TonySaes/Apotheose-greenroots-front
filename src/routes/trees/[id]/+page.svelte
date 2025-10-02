@@ -1,5 +1,7 @@
 <script>
+
   import { onMount } from "svelte";
+  import { addToCart } from "$lib/stores/cart.js"
   import { treeProgress } from "$lib/utils/ProgressTree.js"
   export let params;
 
@@ -42,6 +44,7 @@
     <div class="progress" style="width: {treeProgress(tree.stock, tree.quantity)}%"></div>
   </div>
   <p><strong>{tree.price/100} €</strong></p>
+  <button on:click={() => addToCart(tree)}>Ajouter au panier</button>
 {:else}
   <p>Arbre introuvable 🚫</p>
 {/if}
