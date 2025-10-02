@@ -1,6 +1,5 @@
 import { writable, derived, get as getStore } from "svelte/store";
 import { jwtDecode } from "jwt-decode";
-import { get } from "http";
 
 
 // localStorage access safe for SSR

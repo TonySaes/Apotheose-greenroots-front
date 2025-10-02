@@ -1,27 +1,32 @@
 <script>
     import { onMount } from 'svelte';
-    import { setToken, setEmail } from '$lib/stores/auth.js';
+    import { login, auth, logout } from '$lib/stores/auth.js';
 
     let formData = {
-        email: '',
+        mail: '',
         password: ''
     };
     const initialData = { ...formData };
 
     // API call for form login
-    async function login() {
+    async function loginFetch() {
+        const { token } = auth.get();
         try {
             const response = await fetch('http://localhost:3000/api/auth/login', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
                 },
+                
                 body: JSON.stringify(formData)
             });
             if (!response.ok) throw new Error('Erreur API :' + response.status);
+            if (response.status === 401) {
+                logout();
+                throw new Error('Unauthorized');
+            }
             const data = await response.json();
-            setToken(data.token);
-            setEmail(formData.email);
+            login({ token: data.token, mail: formData.mail });
 
             // Optionally reset form fields
             formData = { ...initialData };
@@ -38,10 +43,10 @@
     <h1>Connexion</h1>
     <form on:submit={event => {
         event.preventDefault();
-        login();
+        loginFetch();
     }}>
-        <label for="email">Email
-            <input id="email" name="email" type="email" required bind:value={formData.email}>
+        <label for="mail">Email
+            <input id="mail" name="mail" type="email" required bind:value={formData.mail}>
         </label>
         <label class="password-field" for="password">Mot de passe
             <input id="password" name="password" type="password" required bind:value={formData.password}>
