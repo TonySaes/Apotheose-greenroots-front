@@ -1,5 +1,4 @@
 <script>
-  import { cart } from "$lib/stores/cart";
   import Icon from "@iconify/svelte";
 </script>
 
@@ -12,8 +11,8 @@
 
   <div class="nav-links-pages">
     <ul>
-      <li><a href="/campaigns">Campagnes</a></li>
-      <li><a href="/trees">Arbres</a></li>
+      <li><a href="/campaigns">Nos Campagnes</a></li>
+      <li><a href="/trees">Nos arbres</a></li>
     </ul>
   </div>
 
@@ -21,36 +20,26 @@
     <ul>
       <li><a href="/auth/login">Connexion</a></li>
       <li><a href="/auth/signup">Inscription</a></li>    
-      <li class="cart-wrapper"><a href="/cart" class="cart-link">
-        <Icon icon="mdi:cart" width="24" height="24" />
-        {#if $cart.length > 0}
-          <span class="cart-count">
-            {$cart.reduce((sum, item) => sum + item.quantity, 0)}
-          </span>
-        {/if}
-      </a></li>
+      <li><a href="/orders"><Icon icon="mdi:cart" width="24" height="24" /></a></li>
     </ul>
   </div>
 </nav>
 
 <style>
   nav {
-    height : 10vh;
+    height : 60px;
     width :100%;
-    background-color: #9d9d9d62;
+    background-color: #9d9d9d9a;
     display: flex;
-    justify-content: center;
+    justify-content: space-between;
     align-items: center;
-    position: absolute;
-    z-index: 10;
+    padding: 0 1rem;
   }
-  .nav-links-pages, .nav-links-log {
-    display: flex;
-    align-items: center;
-  }
-  
+
   ul {
     list-style-type: none;
+    margin: 0;
+    padding: 0;
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -61,33 +50,13 @@
     text-decoration: none;
     margin: 0 10px;
     color: rgb(255, 255, 255);
-    font-weight: bold;
   }
 
   li a:hover {
-    color: #ffffff;
-    text-shadow: 0px 0px 12px rgb(255, 255, 255) ;
-
+    color: #000000;
   }
 
   img {
     width: 20%;
   }
-
-  .cart-wrapper {
-  position: relative;
-}
-
-.cart-count {
-  position: absolute;
-  top: -6px;
-  right: -10px;
-  background: red;
-  color: white;
-  border-radius: 50%;
-  padding: 2px 6px;
-  font-size: 0.7rem;
-  font-weight: bold;
-  line-height: 1;
-}
 </style>

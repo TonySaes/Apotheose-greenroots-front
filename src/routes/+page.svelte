@@ -1,11 +1,8 @@
 <script>
-  
   import { onMount } from 'svelte';
   import CampaignCard from '../lib/assets/components/CampaignCard.svelte';
-  import TreeCard from '../lib/assets/components/TreeCard.svelte';
   let currentIndex = 0;
   let campaigns = [];
-  let trees = [];
 
   const slides = [
     { src: "/img-trees/carousel1.webp", text: ["Petits gestes", "Grandes forêts"] },
@@ -37,33 +34,17 @@
       console.error("Erreur fetchCampaigns :", err);
     }
   }
-
-  async function fetchTrees() {
-   try {
-      const response = await fetch('http://localhost:3000/api/trees/landing', {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' }
-      });
-      if (!response.ok) throw new Error("Erreur API : " + response.status);
-
-      const data = await response.json();
-      console.log("Arbres reçues :", data);
-      trees = data.trees
-    } catch (err) {
-      console.error("Erreur fetchTrees :", err);
-    }
-  }
+  console.log(campaigns);
   // lancer au montage du composant
   onMount(() => {
     fetchCampaigns();
-    fetchTrees();
   });
 </script>
 
 <header>
 <div class="carousel">
-  <button class="prev" on:click={prev}>&#10096;</button>
-  <button class="next" on:click={next}>&#10097;</button>
+  <button class="btn" on:click={prev}>&#10096;</button>
+  <button class="btn" on:click={next}>&#10097;</button>
 
   {#each slides as slide, index}
     <div class="slide" class:active={index === currentIndex}>
@@ -81,7 +62,7 @@
   
 </header>
 
-<main>
+  <main>
 <h1> GreenRoots, c'est quoi ?</h1>
  <div class="presentation-text">
     <p> Lorem ipsum dolor sit amet, consectetur adipiscing elit.
@@ -100,7 +81,7 @@ Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
  </main>
   
 <section>
-  <h2>Nos campagnes en cours</h2>
+  <h1>Nos campagnes en cours</h1>
 
   <div class="campaign-container">
     {#each campaigns as campaign}
@@ -108,119 +89,68 @@ Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
       id = {campaign.id}
       name = {campaign.name}
       description = {campaign.description}
-      begin_date= {campaign.begin_date}
-      end_date= {campaign.end_date}
-      trees= {campaign?.trees}
       />
-    {/each}
-  </div>
-</section>
-<section>
-  <h2>Nos Arbres</h2>
-  <div class="campaign-container">
-    {#each trees as tree}
-    <TreeCard tree={tree} />
     {/each}
   </div>
 </section>
 
 <style>
-* {
-  margin: 0;     
-  padding: 0;
-  font-family: 'Inter', sans-serif;
-  box-sizing: border-box;
-}
-
 .carousel {
-  height: 80vh;
-  width: 100vw;
-  left : 0;
-  position: relative;
-  z-index: 1;
-  margin-bottom : 4rem;
-}
-.carousel button {
-  position: absolute;
-  background: none;
-  border: none;
-  outline: none;
-  font-size: 2.6rem;
-  z-index: 2;
-  cursor: pointer;
-  color: rgb(243, 241, 241);
-  transform: translateY(-50%);
-  top: 50%;
-}
-.prev {
-  left: 5px;
-}
-.next {
-  right: 5px;
-}
+    height: 70vh;
+    width: 100vw;
+    position: relative;
+  }
 
-.slide {
-  position: absolute;
-  height: 100%;
-  width: 100%;
-  opacity: 0;
-  transition: 0.4s ease-in-out;
-}
-.slide.active {
-  opacity: 1;
-}
-.slide img {
-  display: block;
-  height: 100%;
-  width: 100%;
-  object-fit: cover;
-}
+  .carousel button {
+    position: absolute;
+    background: none;
+    border: none;
+    font-size: 2.6rem;
+    z-index: 2;
+    cursor: pointer;
+    color: rgb(243, 241, 241);
+    transform: translateY(-50%);
+    top: 50%;
+  }
 
-.slide-text {
-  position: absolute;
-  bottom: 100px;
-  left: 100px;
-  color: white;
-  font-size: 2rem;
-  font-weight : bold;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
-}
+  .carousel .prev {
+    width: 100%;
+    opacity: 0;
+    transition: 0.4s ease-in-out;
+  }
 
-h1 {
-    font-size: 2.5rem;
-    background: linear-gradient(90deg, #246e15, #000000);
-  -webkit-background-clip: text; /* nécessaire pour Chrome, Safari */
-  -webkit-text-fill-color: transparent; /* rend le texte transparent pour laisser apparaître le bg */
-  background-clip: text; /* support expérimental sur Firefox */
-  color: transparent; /* fallback */
-  margin-bottom: 2rem;
-} 
+  .slide.active {
+    opacity: 1;
+  }
 
-main {
-    display : flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding-bottom : 10vh;
+  .slide img {
+    left: 5px;
+    width: 100%;
+    opacity: 0;
+    transition: 0.4s ease-in-out;
+  }
 
-}
+  .slide.active {
+    opacity: 1;
+  }
 
-.presentation-text {
-    display : flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    
-}
+  .slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .carousel .next {
+    right: 5px;
+  }
 
-.presentation-text p {
-    width : 30%;
-    font-size: 1.2rem;
-    color: #000000;
-    line-height: 1.8;
-    margin-left: 2rem;
-    margin-right: 2rem;
-}
+  .slide {
+    position: absolute;
+    height: 100%;
+    display: block;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+  }
 
   .slide-text {
     position: absolute;
@@ -230,20 +160,8 @@ main {
     font-size: 1.8rem;
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
   }
-
-  section {
-    display : flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding-bottom : 10vh;
-  }
-
   .campaign-container {
-    height : 50vh;
-    width : 100vw;
-    display: flex; 
-    flex-direction: row;
+    display : flex
   }
 </style>
         

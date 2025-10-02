@@ -7,7 +7,7 @@
 </script>
 
 <footer>
-    <img src="/greenroots-logo-noir.webp" alt="GreenRoots Logo" class="logo-footer"/>
+    <img src="/greenroots-logo-noir.webp" alt="GreenRoots Logo">
     <div class="footer-links">
         <ul>
             <li><a href="/legal">Mentions Légales</a></li>
@@ -25,13 +25,15 @@
 <style>
     footer {
         height: 80px;
-        background-color: #9d9d9d;
+        background-color: #9d9d9d9a;
         display: flex;
         flex-direction: row;
         align-items: center;
+        position: fixed;
         bottom: 0;
         left: 0;
         width: 100%;
+        z-index: 1000;
         padding: 0 20px;
     }
 
@@ -41,29 +43,25 @@
         justify-content: space-between;
         align-items: center;
         width: 100%;
-        margin-left: 2rem;
-        bottom : 3rem;
-    }
-    .footer-links li {
-        margin-right: 1.5rem;
     }
 
     ul {
+        list-style-type: none;
         list-style: none;
         display: flex;
         flex-direction: row;
         align-items: center;
+        margin: 0;
+        padding: 0;
+    }
 
+    ul li {
+        margin: 0 1rem;
     }
 
     ul li a {
         text-decoration: none;
-        color: rgb(0, 0, 0);  
-        font-weight: bold;      
-    }
-
-    ul li a:hover {
-        color: #e8ff68;
+        color: rgb(0, 0, 0);
     }
 
     footer > img {
@@ -71,33 +69,18 @@
         margin-right: 20px;
     }
 
-    .logo-footer:hover {
-        height: 50px;
-        margin-right: 20px;
-        filter : hue-rotate(45deg);
-    }
-
     .social-media-icons {
         display: flex;
-        align-items: center;
+        gap: 10px;
     }
 
     .social-media-icons img {
-        height: 3vh;
-        width: 3vh;
-        object-fit: contain;
-        margin-left: 10px;
-
-    }
-
-    .social-media-icons img:hover {
-        transform: scale(1.3);
-        transition: transform 0.3s ease;
+        height: 24px;
+        width: 24px;
     }
 
     p {
         margin: 0;
         font-size: 14px;
-        font-weight: bold;
     }
 </style>
