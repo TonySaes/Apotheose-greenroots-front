@@ -1,4 +1,4 @@
-import { writable, derived } from "svelte/store";
+import { writable, derived, get as getStore } from "svelte/store";
 import { jwtDecode } from "jwt-decode";
 import { get } from "http";
 
@@ -40,54 +40,84 @@ function createAuthStore() {
     payload : validateToken(initialToken),
   });
 
-
-export const auth = writable({
-  token: initialToken,
-  email: initialEmail ? JSON.parse(initialEmail) : null,
-});
-
-// --- Helpers to manage store ---
-export function setToken(token) {
-  auth.update((state) => {
-    if (token) {
-      localStorage.setItem("token", token);
-    } else {
-      localStorage.removeItem("token");
+  // time to live for token (e.g., 1 hour) with auto logout
+  let logoutTimer;
+  function scheduleAutoLogout(payload) {
+    clearTimeout(logoutTimer);
+    const expiresIn = payload?.exp ? payload.exp * 1000 : null;
+    if (!expiresIn) return;
+    const delay = expiresIn - Date.now();
+    if (delay > 0) {
+      logoutTimer = setTimeout(() => {
+        logout();
+      }, delay);
     }
-    return { ...state, token };
-  });
-}
+  }
 
-export function setEmail(email) {
-  auth.update((state) => {
-    if (email) {
-      localStorage.setItem("email", JSON.stringify(email));
-    } else {
-      localStorage.removeItem("email");
-    }
-    return { ...state, email };
+  // persist token and email to localStorage + refresh payload
+  subscribe((state) => {
+    if (state.token) setLocalStorage("token", state.token);
+    else removeLocalStorage("token");
+
+    if (state.email) setLocalStorage("email", JSON.stringify(state.email));
+    else removeLocalStorage("email");
+
+    state.payload = validateToken(state.token);
+    scheduleAutoLogout(state.payload);
   });
+
+  // Store methods
+  function setToken(token) {
+    const payload = validateToken(token);
+    update((state) => ({ ...state, token, payload }));
+  };
+
+  function setEmail(email) {
+    update((state) => ({ ...state, email }));
+  };
+
+  function clear() {
+    clearTimeout(logoutTimer);
+    set({ token: null, email: null, payload: null });
+  };
+
+  function get() {
+    return getStore({ subscribe });
+  }
+
+  return {
+    subscribe,
+    setToken,
+    setEmail,
+    clear,
+    get,
+  };
+};
+
+export const auth = createAuthStore();
+
+export function login({ token, email } = {}) {
+  if (token) auth.setToken(token);
+  if (email) auth.setEmail(email);
 }
 
 export function logout() {
-  setToken(null);
-  setEmail(null);
+  auth.clear();
 }
 
-// --- Derived store: isAuthed ---
-export const isAuthed = derived(auth, ($auth) => {
-  if (!$auth.token) return false;
+// Derived store to check if user is authenticated
 
-  const { exp } = jwtDecode($auth.token);
-  if (exp * 1000 < Date.now()) {
-    logout();
-    return;
-  }
-
-  return true;
+export const isAuthenticated = derived(auth, ($auth) => {
+  const isValidToken = Boolean($auth.token);
+  const isNotExpired = $auth.payload ? ($auth.payload.exp * 1000 > Date.now()) : false;
+  return isValidToken && isNotExpired;
 });
 
-// --- Derived store: isAdmin ---
 export const isAdmin = derived(auth, ($auth) => {
-  return $auth.email?.role.name === "admin";
+  const roleFromUser = $auth.user?.role?.name;
+  if (roleFromUser) {
+    return roleFromUser === "admin";
+  }
+  const roleFromToken = $auth.payload?.role;
+  return roleFromToken === "admin";
 });
