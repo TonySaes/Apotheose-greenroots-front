@@ -1,13 +1,10 @@
 <section class="form">
     <h1>Connexion</h1>
     <form method="POST">
-        <label>
-            Email
-            <input name="email" type="email">
-        </label>
-        <label class="password-field">
-            Mot de passe
-            <input name="password" type="password">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email">
+        <label class="password-field" for="password">Mot de passe</label>
+            <input id="password" name="password" type="password">
             <div class="password-tooltip">
                 <strong>Exigences du mot de passe :</strong><br>
                 • 6 caractères minimum<br>
@@ -16,11 +13,8 @@
                 • 1 chiffre<br>
                 • 1 caractère spécial
             </div>
-        </label>
-        <label>
-            Confirmer le mot de passe
-            <input name="confirmPassword" type="password">
-        </label>
+        <label for="confirmPassword">Confirmer le mot de passe</label>
+        <input id="confirmPassword" name="confirmPassword" type="password">
         <button>Se connecter</button>
     </form>
 </section>  
