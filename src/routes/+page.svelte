@@ -108,6 +108,7 @@ Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
       begin_date= {campaign.begin_date}
       end_date= {campaign.end_date}
       trees= {campaign?.trees}
+      image= {campaign.image}
       />
     {/each}
   </div>
@@ -122,6 +123,7 @@ Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum </p>
     price = {tree.price}
     stock = {tree.stock}
     quantity = {tree.quantity}
+    image = {tree.image}
     />
     {/each}
   </div>
@@ -243,7 +245,8 @@ main {
   }
 
   .campaign-container {
-    height : 50vh;
+    margin-top : 2rem;
+    height: 40vh;
     width : 100vw;
     display: flex; 
     flex-direction: row;
