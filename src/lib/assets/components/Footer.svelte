@@ -75,6 +75,8 @@
         height: 50px;
         margin-right: 20px;
         filter : hue-rotate(45deg);
+        filter : saturate(500%);
+        transition : ease-in-out 1s;
     }
 
     .social-media-icons {
@@ -91,7 +93,7 @@
     }
 
     .social-media-icons img:hover {
-        transform: scale(1.3);
+        transform: scale(1.2);
         transition: transform 0.3s ease;
     }
 

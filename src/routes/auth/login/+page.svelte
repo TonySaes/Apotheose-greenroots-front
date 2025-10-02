@@ -36,11 +36,15 @@
         box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
         border: 1px solid rgba(255, 255, 255, 0.2);
     }
+        h1 {
+    font-size: 2.5rem;
+    background: linear-gradient(90deg, #246e15, #000000);
+  -webkit-background-clip: text; /* nécessaire pour Chrome, Safari */
+  -webkit-text-fill-color: transparent; /* rend le texte transparent pour laisser apparaître le bg */
+  background-clip: text; /* support expérimental sur Firefox */
+  color: transparent; /* fallback */
+}
 
-    .form h1 {
-        margin-bottom: 2rem;
-        color: #333;
-    }
 
     .form form {
         display: flex;

@@ -5,7 +5,7 @@
 <nav> 
   <div class="logo">
     <a href="/" aria-label="Retour à l’accueil">
-    <img src="/greenroots-logo-blanc.webp" alt="logo GreenRoots blanc"/>
+    <img src="/greenroots-logo-blanc.webp" alt="logo GreenRoots blanc" class="logo-navbar"/>
     </a>
   </div>
 
@@ -55,6 +55,12 @@
     color: rgb(255, 255, 255);
     font-weight: bold;
   }
+
+  .logo-navbar:hover {
+        filter : hue-rotate(90deg);
+        filter : saturate(500%);
+        transition : ease-in-out 1s;
+    }
 
   li a:hover {
     color: #ffffff;
