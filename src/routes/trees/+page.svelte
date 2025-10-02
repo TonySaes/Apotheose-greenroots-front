@@ -31,14 +31,7 @@
 
 <div class="grid">
   {#each trees as tree}
-    <TreeCard 
-      id={tree.id}
-      name={tree.name}
-      price={tree.price}
-      image={tree.image}
-      stock={tree.stock}
-      quantity={tree.quantity}
-    />
+    <TreeCard tree={tree}/>
   {/each}
 </div>
 

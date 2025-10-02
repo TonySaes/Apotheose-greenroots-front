@@ -20,7 +20,7 @@
     <ul>
       <li><a href="/auth/login">Connexion</a></li>
       <li><a href="/auth/signup">Inscription</a></li>    
-      <li><a href="/orders"><Icon icon="mdi:cart" width="24" height="24" /></a></li>
+      <li><a href="/cart"><Icon icon="mdi:cart" width="24" height="24" /></a></li>
     </ul>
   </div>
 </nav>
