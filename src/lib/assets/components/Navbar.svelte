@@ -132,7 +132,6 @@
     width: 20%;
   }
 
-<<<<<<< HEAD
   .modal-backdrop {
     position: fixed;
     top: 0;
@@ -241,7 +240,6 @@
     opacity: 1;
     transform: translateY(0);
   }
-=======
   .cart-wrapper {
   position: relative;
 }
@@ -258,5 +256,4 @@
   font-weight: bold;
   line-height: 1;
 }
->>>>>>> dev
 </style>
