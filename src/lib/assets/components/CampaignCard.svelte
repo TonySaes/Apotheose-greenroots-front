@@ -1,40 +1,68 @@
 <script>
-    import { campaignProgress } from "../../utils/ProgressCampaign.js"
-    export let id;
-    export let name;
-    export let image;
-    export let begin_date;
-    export let end_date;
-    export let trees = [];
+  import { campaignProgress } from "../../utils/ProgressCampaign.js";
+  import { formatDateToDisplay, formatDateToIso } from "../../utils/DateFormatter.js";
 
-function formatDate(dateString) {
-    if (!dateString) return "";
-    return new Date(dateString).toLocaleDateString("fr-FR", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric"
-    });
-  }
+  export let id;
+  export let name;
+  export let image;
+  export let begin_date;
+  export let end_date;
+  export let trees = [];
 
+  // Ensure dates are in ISO format for metadata
+  const beginIso = formatDateToIso(begin_date);
+  const endIso = formatDateToIso(end_date);
+
+  // Date in local format for display
+  const beginDisplay = formatDateToDisplay(begin_date);
+  const endDisplay = formatDateToDisplay(end_date);
+
+  // Progress percentage
+  $: progress = campaignProgress(trees);
 </script>
 
-<div class="campaign-card" aria-label={`Infos sur ${name}`}>
-  <img src={image} alt={name} class="campaign-img" />
+<article 
+  class="campaign-card" 
+  aria-labelledby={`title-${id}`} 
+  itemscope 
+  itemtype="http://schema.org/Event"
+>
+  <!-- Metadata of the event -->
+  <meta itemprop="name" content={name}>
+  <meta itemprop="image" content={image}>
+  <meta itemprop="startDate" content={begin_date}>
+  <meta itemprop="endDate" content={end_date}>
+  <meta itemprop="url" content={`/campaigns/${id}`}>
+
+  <img 
+    src={image} 
+    alt={`Campagne ${name}`} 
+    class="campaign-img" 
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    itemprop="image"
+  />
   <div class="overlay">
-    <h2>{name}</h2>
+    <h3 class="card-title" id={`title-${id}`} itemprop="name">{name}</h3>
     <div class="date-container">
-      <p>Début: {formatDate(begin_date)}</p>
-      <p>Fin: {formatDate(end_date)}</p>
+      <p class="date">
+        Début: 
+        <time datetime={beginIso}></time>{beginDisplay}</p>
+      <p class="date">
+        Fin: 
+        <time datetime={endIso}></time>{endDisplay}</p>
     </div>
-    <div class="progress-bar">
-      <div class="progress" style="width: {campaignProgress(trees)}%;"></div>
+    <div class="progress-bar" role="progressbar" aria-valuenow={progress} aria-valuemin="0" aria-valuemax="100" aria-label="Progression de la campagne">
+      <div class="progress" style="width: {progress}%;"></div>
     </div>
-    <p class="progress-text">{campaignProgress(trees)}% de l'objectif atteint</p>
+    <p class="progress-text">{progress}% de l'objectif atteint</p>
     <a href={`/campaigns/${id}`} class="btn">Voir détails</a>
   </div>
-</div>
+</article>
 
 <style>
+  /* === CAMPAIGN CARD === */
   .campaign-card {
     position: relative;
     overflow: hidden;
@@ -45,12 +73,10 @@ function formatDate(dateString) {
     padding-bottom: 0.5rem;
     --overlay-top: clamp(48px, 12%, 80px);
   }
-
   .campaign-card:hover {
     transform: translateY(-5px);
     box-shadow: 0 8px 24px rgba(0,0,0,0.12);
   }
-
   .campaign-img {
     position: absolute;
     inset: 0;
@@ -65,6 +91,21 @@ function formatDate(dateString) {
   .campaign-card:hover .campaign-img,
   .campaign-card:focus-within .campaign-img {
     transform: scale(1.02);
+  }
+  .btn {
+    pointer-events: auto;            
+    justify-self: start;
+    text-decoration: none;
+    background: linear-gradient(to right, #2e7d32, #2e7d32a6);
+    color: #fff;
+    padding: .5rem 1rem;
+    border-radius: 15px 0 15px 0;
+    border-bottom: 2px solid #000000bb;
+    font-weight: bold;
+    grid-row: 5;
+    align-self: end;
+    justify-self: center;
+    position: static;
   }
 
   /* === OVERLAY === */
@@ -96,7 +137,6 @@ function formatDate(dateString) {
     transition: opacity .24s ease;
     z-index: -1;
   }
-
   .campaign-card:hover .overlay,
   .campaign-card:focus-within .overlay {
     opacity: 1;
@@ -107,15 +147,14 @@ function formatDate(dateString) {
     opacity: 1;
   }
 
-  /* Texte et blocs dans l’overlay */
-  .overlay h2,
+  /* Block and text styles in overlay */
+  .overlay .card-title,
   .overlay p,
   .overlay .btn {
     color: #fff;
     text-shadow: 0 1px 2px rgba(0,0,0,.35);
   }
-
-  .overlay h2 {
+  .overlay .card-title {
     font-size: 1.1rem;
     font-weight: 700;
     background: rgba(0,0,0,.25);
@@ -127,7 +166,6 @@ function formatDate(dateString) {
     text-align: center;
     width: 100%;
   }
-
   .date-container {
     display: flex;
     justify-content: space-between;
@@ -136,10 +174,11 @@ function formatDate(dateString) {
     grid-row: 2;
     align-self: end;
   }
-  .date-container p {
+  .date-container .date {
     background: transparent;
   }
 
+  /* === Progress Bar Styles === */
   .progress-bar {
     align-self: end;
     width: 100%;
@@ -155,27 +194,9 @@ function formatDate(dateString) {
     background: #2e7d32;
     transition: width .4s ease;
   }
-
   .progress-text {
     font-weight: 700;
     justify-self: center;
     grid-row: 4;
   }
-
-  .btn {
-    pointer-events: auto;            
-    justify-self: start;
-    text-decoration: none;
-    background: linear-gradient(to right, #2e7d32, #2e7d32a6);
-    color: #fff;
-    padding: .5rem 1rem;
-    border-radius: 15px 0 15px 0;
-    border-bottom: 2px solid #000000bb;
-    font-weight: bold;
-    grid-row: 5;
-    align-self: end;
-    justify-self: center;
-    position: static;
-  }
-
 </style>

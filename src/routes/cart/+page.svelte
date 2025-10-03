@@ -1,5 +1,6 @@
 <script>
   import { cart, removeFromCart, updateQuantity, clearCart } from "$lib/stores/cart";
+	import { onMount } from "svelte";
   import { get } from "svelte/store";
 
   // 🛒 TEST DE COMMANDE - Pour voir le design en action
@@ -36,9 +37,12 @@
     (sum, item) => sum + (item.price / 100) * item.quantity,
     0
   );
+  onMount(() => {
+    document.title = "Mon Panier - GreenRoots";
+  });
 </script>
 
-<div class="cart-cisAdminontainer">
+<div class="cart-container">
   <h1>Mon panier</h1>
 
   {#if cartItems.length > 0}

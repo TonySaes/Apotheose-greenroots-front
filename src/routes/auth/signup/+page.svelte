@@ -1,8 +1,13 @@
 <script>
+  import { onMount } from "svelte";
+  
+   onMount(() => {
+    document.title = "Créer un compte - GreenRoots";
+   }); 
 </script>
-<section class="form">
-<h1>Créer un compte</h1>
-<form method="POST">
+<h1 class="signup-title">Créer un compte</h1>
+<section class="signup-form">
+    <form method="POST">
         <label for="email">Email
             <input id="email" name="email" type="email">
         </label>
@@ -23,9 +28,16 @@
         <button type="submit">Créer un compte</button>
     </form>
 </section>
-
 <style>
-    .form{
+    .signup-title {
+        font-size: 2.5rem;
+        background: linear-gradient(90deg, #246e15, #000000);
+        -webkit-background-clip: text; /* nécessaire pour Chrome, Safari */
+        -webkit-text-fill-color: transparent;
+        background-clip: text; /* support expérimental sur Firefox */
+        color: transparent; /* fallback */
+    }
+    .signup-form {
         background-color: blanchedalmond;
         max-width: 500px;
         margin: 4rem auto;
@@ -35,24 +47,13 @@
         box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
         border: 1px solid rgba(255, 255, 255, 0.2);
     }
-
-        h1 {
-    font-size: 2.5rem;
-    background: linear-gradient(90deg, #246e15, #000000);
-  -webkit-background-clip: text; /* nécessaire pour Chrome, Safari */
-  -webkit-text-fill-color: transparent;
-  background-clip: text; /* support expérimental sur Firefox */
-  color: transparent; /* fallback */
-}
-
-    .form form {
+    .signup-form form {
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 1.5rem;
     }
-
-    .form label {
+    .signup-form label {
         width: 100%;
         max-width: 350px;
         text-align: left;
@@ -60,8 +61,7 @@
         font-weight: bold;
         margin-bottom: 0.5rem;
     }
-
-    .form input {
+    .signup-form input {
         width: 100%;
         padding: 0.75rem;
         border: 1px solid #ccc;
@@ -70,8 +70,7 @@
         margin-top: 0.5rem;
         box-sizing: border-box;
     }
-
-    .form button {
+    .signup-form button {
         padding: 0.75rem 2rem;
         background-color: #4CAF50;
         color: white;
@@ -82,17 +81,14 @@
         transition: background-color 0.3s;
         margin-top: 1rem;
     }
-
-    .form button:hover {
+    .signup-form button:hover {
         background-color: #45a049;
     }
-
     .password-field {
         position: relative;
         display: block;
         width: 100%;
     }
-
     .password-tooltip {
         visibility: hidden;
         opacity: 0;
@@ -110,7 +106,6 @@
         transition: opacity 0.3s, visibility 0.3s, transform 0.3s;
         box-shadow: 0 2px 8px rgba(0,0,0,0.2);
     }
-
     .password-tooltip::before {
         content: "";
         position: absolute;
@@ -120,7 +115,6 @@
         border-right: 5px solid transparent;
         border-bottom: 5px solid #333;
     }
-
     .password-field:hover .password-tooltip {
         visibility: visible;
         opacity: 1;

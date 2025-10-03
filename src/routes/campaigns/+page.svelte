@@ -19,6 +19,7 @@
    }
    onMount (()=> {
     fetchCampaigns()
+    document.title = "Nos Campagnes";
    });
 </script>
 
@@ -47,13 +48,11 @@
         margin: 2rem 0;
         padding: 0 2rem;
     }
-
     /* Override in catalog */
     :global(.campaign-catalog-container .campaign-card) {
         max-width: none;
         width: 100%;
     }
-
     .campaign-catalog-title {
         font-size: 2.5rem;
         background: linear-gradient(90deg, #246e15, #000000);

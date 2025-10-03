@@ -32,6 +32,7 @@
 
    onMount(() => {
     fetchCampaign();
+    document.title = campaign ? campaign.name : "Détails de la campagne";
   });
 </script>
 

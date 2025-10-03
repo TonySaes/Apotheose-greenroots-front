@@ -1,3 +1,9 @@
+<script>
+    import { onMount } from "svelte";
+    onMount(() => {
+        document.title = "Mentions Légales - GreenRoots";
+    });
+</script>
 <section class="legal-notice">
     <h1>Mentions légales</h1>
     <p><strong>Nom de l’association :</strong> GreenRoots</p>
@@ -47,16 +53,13 @@
         margin-bottom: 20px;
         text-align: center;
     }
-    
     p {
         margin-bottom: 15px;
         line-height: 1.6;
     }
-    
     strong {
         color: #27ae60;
     }
-    
     em {
         font-style: italic;
     }
