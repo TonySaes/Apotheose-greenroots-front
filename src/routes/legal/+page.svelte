@@ -1,4 +1,4 @@
-<section class="legalNotice">
+<section class="legal-notice">
     <h1>Mentions légales</h1>
     <p><strong>Nom de l’association :</strong> GreenRoots</p>
     <p><strong>Statut juridique :</strong> Association loi 1901 à but non lucratif</p>
@@ -22,7 +22,7 @@
 </section>
 
 <style>
-    .legalNotice {
+    .legal-notice {
         max-width: 1000px;
         /* margin: 0 auto; */
         margin-top: 9rem;
@@ -32,9 +32,15 @@
         padding: 20px;
         font-family: Arial, sans-serif;
         color: #34495e;
-        background-color: blanchedalmond;
+        background-color: #E8EAE7;
         border-radius: 8px;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .legal-notice:hover {
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        transform: translateY(-5px);
+        transition: all 0.3s ease;
+        background: linear-gradient(135deg, #E8EAE7, #DBFEDC);
     }
     h1 {
         color: #2c3e50;

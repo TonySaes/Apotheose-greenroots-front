@@ -37,10 +37,10 @@ function formatDate(dateString) {
 <style>
   .campaign-card {
     position: relative;
-    overflow: hidden;                
+    overflow: hidden;
     background-color: #fff;
     transition: transform .2s ease, box-shadow .2s ease;
-    width: 20vw;                     
+    width: 19vw;
     aspect-ratio: 4 / 3;
     padding-bottom: 0.5rem;
     --overlay-top: clamp(48px, 12%, 80px);
@@ -56,15 +56,15 @@ function formatDate(dateString) {
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;        
+    object-fit: cover;
     display: block;
     transform: scale(1);
-    transition: transform .35s ease; 
+    transition: transform .35s ease;
     z-index: 0;
   }
   .campaign-card:hover .campaign-img,
   .campaign-card:focus-within .campaign-img {
-    transform: scale(1.02);          
+    transform: scale(1.02);
   }
 
   /* === OVERLAY === */
@@ -74,7 +74,7 @@ function formatDate(dateString) {
     padding: 0.5rem;
     padding-top: var(--overlay-top);
     display: grid;
-    grid-template-rows: 1fr auto auto  auto auto; 
+    grid-template-rows: 1fr auto auto  auto auto;
     gap: 0.5rem;
     opacity: 0;
     transform: translateY(8px);

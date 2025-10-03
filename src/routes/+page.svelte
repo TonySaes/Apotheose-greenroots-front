@@ -55,6 +55,9 @@
   onMount(() => {
     fetchCampaigns();
     fetchTrees();
+    // test automatisation carousel
+    const interval = setInterval(next, 5000); // Change slide every 5 seconds
+    return () => clearInterval(interval);
   });
 </script>
 
@@ -81,19 +84,17 @@
 <section>
   <div class="presentation-text">
       <p> 
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-        Integer nec odio. Praesent libero. Sed cursus ante dapibus diam.
-        Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum 
+        GreenRoots est une association à but non lucratif dédiée à la reforestation et à la protection de la biodiversité.
+        Notre mission est simple : planter des arbres et encourager chacun à devenir acteur de la transition écologique. 
       </p>
       <p> 
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-        Integer nec odio. Praesent libero. Sed cursus ante dapibus diam.
-        Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum 
+        Concrètement, nous organisons des campagnes de plantation en partenariat avec des communes, des écoles et des entreprises, 
+        afin de restaurer les forêts, protéger les sols et améliorer la qualité de l’air.
+        Avec GreenRoots, chaque contribution compte : que vous soyez particulier, entreprise ou collectivité, 
+        vous pouvez soutenir la plantation d’arbres en ligne et suivre l’impact réel de votre engagement.
       </p>
       <p> 
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-        Integer nec odio. Praesent libero. Sed cursus ante dapibus diam.
-        Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum 
+        Notre vision : un monde plus vert, plus juste et plus durable, où la solidarité et la nature vont de pair 🌍💚. 
       </p>
   </div>
 </section>
@@ -117,7 +118,7 @@
   <h2>Nos Arbres</h2>
   <div class="card-container">
     {#each trees as tree}
-    <TreeCard tree={tree} />
+      <TreeCard tree={tree} />
     {/each}
   </div>
 </section>
