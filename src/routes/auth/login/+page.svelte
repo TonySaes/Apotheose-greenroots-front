@@ -49,7 +49,7 @@
 
 <section class="form">
     <h1>Connexion</h1>
-    <form onsubmit={event => {
+    <form on:submit={event => {
         event.preventDefault();
         loginFetch();
     }}>
