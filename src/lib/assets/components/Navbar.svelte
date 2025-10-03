@@ -1,16 +1,59 @@
 <script>
-  import { onMount } from 'svelte';
   import { login, auth, logout } from '$lib/stores/auth.js';
   import { cart } from "$lib/stores/cart";
   import Icon from "@iconify/svelte";
      
+  let dialogElt;
   let isConnexionModalOpen=$state(false); 
   const toggleModal = () => {
     isConnexionModalOpen = !isConnexionModalOpen;
   };
-  const handleLoginForm = async (event) => {
-    const infosLogin = new FormData(event.target); 
-  };
+  function closeOnBackdrop(e) {
+    if (e.target === e.currentTarget) {
+      isConnexionModalOpen = false;
+    }
+  }
+   let formData = $state({
+        mail: '',
+        password: ''
+    });
+    let errorMsg = '';
+    let successMsg = '';
+
+    // API call for form login
+    async function loginFetch() {
+        const { token } = auth.get();
+        try {
+            const response = await fetch('http://localhost:3000/api/auth/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            });
+            if (!response.ok) throw new Error('Erreur API :' + response.status);
+            if (response.status === 401) {
+                logout();
+                throw new Error('Unauthorized');
+            }
+            const data = await response.json();
+            login({ token: data.token, mail: formData.mail });
+
+            // Optionally reset form fields
+            formData = { mail: '', password: '' };
+            successMsg = 'Connexion réussie !';
+
+            // Clear success message after 3 seconds
+            setTimeout(() => { successMsg = ''; }, 3000);
+            isConnexionModalOpen = false;
+        } catch (err) {
+            console.error('Erreur login :', err);
+            errorMsg = 'Erreur de connexion. Veuillez réessayer.';
+            // Clear error message after 5 seconds
+            setTimeout(() => { errorMsg = ''; }, 5000);
+        }
+    }
+
 </script>
 
 <nav> 
@@ -53,19 +96,23 @@
   </div>
 </nav>
 {#if isConnexionModalOpen}
-  <div class="modal-backdrop" aria-label="Connexion" onclick={() => isConnexionModalOpen = false}>
-    <form method="POST" onsubmit={event => {
+  <div class="modal-backdrop" aria-label="Connexion" role="dialog" aria-modal="true" tabindex="-1" onclick={closeOnBackdrop} >
+    <form 
+    method="POST" 
+    onsubmit={event => {
         event.preventDefault();
         event.stopPropagation();
-        handleLoginForm(event);
-      }}>
+        loginFetch();
+    }}
+    onclick={stopPropagation}
+    >
        <label>
             Email
-            <input name="email" type="email">
+            <input id="mail" name="mail" type="email" bind:value={formData.mail} required>
         </label>
         <label class="password-field">
             Mot de passe
-            <input name="password" type="password">
+            <input id="password" name="password" type="password" bind:value={formData.password} required>
             <div class="password-tooltip">
                 <strong>Exigences du mot de passe :</strong><br>
                 • 6 caractères minimum<br>
