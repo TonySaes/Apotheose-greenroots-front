@@ -2,133 +2,431 @@
   import { cart } from "$lib/stores/cart";
   import { get } from "svelte/store";
 
-  let cartItems = get(cart);
-  let total = cartItems.reduce((sum, item) => sum + (item.price / 100) * item.quantity, 0);
+  // 🛒 TEST - Utilise les même données que le panier pour cohérence
+  let cartItems = [
+    {
+      id: 1,
+      name: "Chêne Royal Premium",
+      price: 3250, // 32.50€
+      quantity: 2,
+      image: "/img-trees/acacia.jpg"
+    },
+    {
+      id: 2,
+      name: "Érable du Canada", 
+      price: 2400, // 24.00€
+      quantity: 1,
+      image: "/img-trees/erable.jpg"
+    },
+    {
+      id: 3,
+      name: "Hêtre Centenaire Bio",
+      price: 2800, // 28.00€
+      quantity: 1,
+      image: "/img-trees/hetre_commun.jpg"
+    }
+  ];
+
+  $: total = cartItems.reduce((sum, item) => sum + (item.price / 100) * item.quantity, 0);
 
   let billing = {
     firstname: "",
     lastname: "",
+    email: "",
+    phone: "",
     address: "",
-    city: "",
+    city: "", 
     zip: "",
-    country: "",
+    country: "France",
   };
+
+  let paymentMethod = "card";
+  let sameAsDelivery = true;
 
   function confirmOrder() {
     const order = {
       items: cartItems,
       total,
       billing,
-      paymentMethod: "card"
+      paymentMethod,
+      timestamp: new Date().toISOString()
     };
-    console.log("Commande envoyée :", order);
-
-    
+    console.log("🎯 Commande confirmée :", order);
+    alert("Commande confirmée ! Merci pour votre achat 🌱");
   }
 </script>
 
-<h1>Finaliser ma commande</h1>
+<div class="checkout-container">
+  <h1>🌱 Finaliser ma commande</h1>
 
+  <div class="checkout-grid">
+    <!-- Colonne gauche : Formulaire -->
+    <div class="forms-column">
+      
+      <!-- Section informations personnelles -->
+      <section class="checkout-section">
+        <div class="section-header">
+          <h2>👤 Informations personnelles</h2>
+        </div>
+        <div class="form-grid">
+          <div class="input-group">
+            <label>Prénom *</label>
+            <input type="text" placeholder="Votre prénom" bind:value={billing.firstname} required />
+          </div>
+          <div class="input-group">
+            <label>Nom *</label>
+            <input type="text" placeholder="Votre nom" bind:value={billing.lastname} required />
+          </div>
+          <div class="input-group full-width">
+            <label>Email *</label>
+            <input type="email" placeholder="votre.email@exemple.com" bind:value={billing.email} required />
+          </div>
+          <div class="input-group full-width">
+            <label>Téléphone</label>
+            <input type="tel" placeholder="06 12 34 56 78" bind:value={billing.phone} />
+          </div>
+        </div>
+      </section>
 
-<section>
-  <h2>Mon panier</h2>
-  {#each cartItems as item}
-    <p>{item.name} × {item.quantity} — {(item.price / 100 * item.quantity).toFixed(2)} €</p>
-  {/each}
-  <h3>Total : {total.toFixed(2)} €</h3>
-</section>
+      <!-- Section adresse -->
+      <section class="checkout-section">
+        <div class="section-header">
+          <h2>📍 Adresse de livraison</h2>
+        </div>
+        <div class="form-grid">
+          <div class="input-group full-width">
+            <label>Adresse complète *</label>
+            <input type="text" placeholder="123 Rue de la Forêt" bind:value={billing.address} required />
+          </div>
+          <div class="input-group">
+            <label>Code postal *</label>
+            <input type="text" placeholder="75001" bind:value={billing.zip} required />
+          </div>
+          <div class="input-group">
+            <label>Ville *</label>
+            <input type="text" placeholder="Paris" bind:value={billing.city} required />
+          </div>
+          <div class="input-group full-width">
+            <label>Pays</label>
+            <select bind:value={billing.country}>
+              <option value="France">France</option>
+              <option value="Belgique">Belgique</option>
+              <option value="Suisse">Suisse</option>
+              <option value="Canada">Canada</option>
+            </select>
+          </div>
+        </div>
+      </section>
 
+      <!-- Section paiement -->
+      <section class="checkout-section">
+        <div class="section-header">
+          <h2>💳 Méthode de paiement</h2>
+        </div>
+        <div class="payment-options">
+          <label class="payment-option">
+            <input type="radio" bind:group={paymentMethod} value="card" />
+            <div class="payment-content">
+              <span class="payment-icon">💳</span>
+              <span>Carte bancaire</span>
+            </div>
+          </label>
+          <label class="payment-option">
+            <input type="radio" bind:group={paymentMethod} value="paypal" />
+            <div class="payment-content">
+              <span class="payment-icon">💰</span>
+              <span>PayPal</span>
+            </div>
+          </label>
+          <label class="payment-option">
+            <input type="radio" bind:group={paymentMethod} value="transfer" />
+            <div class="payment-content">
+              <span class="payment-icon">🏦</span>
+              <span>Virement bancaire</span>
+            </div>
+          </label>
+        </div>
+      </section>
+    </div>
 
-<section>
-  <h2>Informations de facturation</h2>
-  <form>
-    <input placeholder="Prénom" bind:value={billing.firstname} />
-    <input placeholder="Nom" bind:value={billing.lastname} />
-    <input placeholder="Adresse" bind:value={billing.address} />
-    <input placeholder="Ville" bind:value={billing.city} />
-    <input placeholder="Code postal" bind:value={billing.zip} />
-    <input placeholder="Pays" bind:value={billing.country} />
-  </form>
-</section>
+    <!-- Colonne droite : Récapitulatif -->
+    <div class="summary-column">
+      <section class="order-summary">
+        <div class="section-header">
+          <h2>📦 Récapitulatif de commande</h2>
+        </div>
+        
+        <div class="cart-items">
+          {#each cartItems as item}
+            <div class="summary-item">
+              <img src={item.image} alt={item.name} />
+              <div class="item-details">
+                <h4>{item.name}</h4>
+                <p>Quantité: {item.quantity}</p>
+              </div>
+              <div class="item-price">
+                {((item.price / 100) * item.quantity).toFixed(2)} €
+              </div>
+            </div>
+          {/each}
+        </div>
 
+        <div class="total-line">
+          <span>Total</span>
+          <span class="total-amount">{total.toFixed(2)} €</span>
+        </div>
 
-<section>
-  <h2>Méthode de paiement</h2>
-  <label><input type="radio" name="payment" checked /> Carte bancaire</label>
-  <label><input type="radio" name="payment" /> PayPal</label>
-</section>
-
-
-<button on:click={confirmOrder}>On plante !</button>
+        <button class="confirm-btn" on:click={confirmOrder}>
+          🌱 Confirmer et planter mes arbres !
+        </button>
+      </section>
+    </div>
+  </div>
+</div>
 
 <style>
+  /* Background cohérent avec le panier */
+  :global(body) {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+  }
+
+  /* Container principal */
+  .checkout-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1rem;
+    padding-top: 12vh; /* Espace pour navbar */
+    min-height: 100vh;
+    box-sizing: border-box;
+  }
+
   h1 {
     text-align: center;
     margin-bottom: 2rem;
+    font-size: 2.2rem;
+    font-weight: 300;
+    color: #2c3e50;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
   }
 
-  section {
-    background: #f9f9f9;
-    border: 1px solid #ddd;
+  /* Layout en colonnes */
+  .checkout-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem;
+  }
+
+  /* Sections communes */
+  .checkout-section, .order-summary {
+    background: white;
+    border-radius: 12px;
     padding: 1.5rem;
-    border-radius: 8px;
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
   }
 
-  h2 {
-    margin-bottom: 1rem;
-    color: #2e7d32;
+  .section-header {
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid #f0f0f0;
+    padding-bottom: 0.75rem;
   }
 
- 
-  section p {
-    margin: 0.3rem 0;
+  .section-header h2 {
+    margin: 0;
+    font-size: 1.3rem;
+    color: #2c3e50;
+    font-weight: 600;
   }
 
-  h3 {
-    margin-top: 1rem;
-    font-size: 1.2rem;
-    color: #333;
-  }
-
-  form {
+  /* Grille formulaire */
+  .form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1rem;
   }
 
-  input {
-    padding: 0.6rem;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    width: 100%;
+  .input-group {
+    display: flex;
+    flex-direction: column;
   }
 
-  label {
-    display: block;
+  .input-group.full-width {
+    grid-column: 1 / -1;
+  }
+
+  .input-group label {
     margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 0.9rem;
+  }
+
+  .input-group input,
+  .input-group select {
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 1rem;
+    background: #fafafa;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+  }
+
+  .input-group input:focus,
+  .input-group select:focus {
+    outline: none;
+    border-color: #27ae60;
+    background: white;
+    box-shadow: 0 0 0 2px rgba(39, 174, 96, 0.1);
+  }
+
+  /* Options de paiement */
+  .payment-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .payment-option {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    border: 2px solid #f0f0f0;
+    border-radius: 8px;
     cursor: pointer;
+    transition: all 0.3s ease;
+    background: #fafafa;
   }
 
-  input[type="radio"] {
-    margin-right: 0.5rem;
+  .payment-option:hover {
+    border-color: #27ae60;
+    background: rgba(39, 174, 96, 0.05);
   }
 
-  
-  button {
-    display: block;
-    margin: 0 auto;
-    background: #2e7d32;
-    color: white;
-    font-weight: bold;
-    padding: 0.8rem 2rem;
-    border: none;
+  .payment-option input[type="radio"] {
+    margin-right: 1rem;
+    accent-color: #27ae60;
+  }
+
+  .payment-content {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 500;
+  }
+
+  .payment-icon {
+    font-size: 1.2rem;
+  }
+
+  /* Récapitulatif commande */
+  .order-summary {
+    position: sticky;
+    top: 1rem;
+    height: fit-content;
+  }
+
+  .cart-items {
+    margin-bottom: 1.5rem;
+  }
+
+  .summary-item {
+    display: grid;
+    grid-template-columns: 60px 1fr auto;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .summary-item:last-child {
+    border-bottom: none;
+  }
+
+  .summary-item img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
     border-radius: 6px;
-    cursor: pointer;
-    transition: background 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
   }
 
-  button:hover {
-    background: #1b5e20;
+  .item-details h4 {
+    margin: 0 0 0.25rem 0;
+    font-size: 0.95rem;
+    color: #2c3e50;
+    font-weight: 600;
+  }
+
+  .item-details p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #7f8c8d;
+  }
+
+  .item-price {
+    font-weight: 600;
+    color: #27ae60;
+  }
+
+  /* Ligne total */
+  .total-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0;
+    border-top: 2px solid #f0f0f0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2c3e50;
+  }
+
+  .total-amount {
+    font-size: 1.3rem;
+    color: #27ae60;
+  }
+
+  /* Bouton confirmation */
+  .confirm-btn {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 16px rgba(39, 174, 96, 0.3);
+    margin-top: 1rem;
+  }
+
+  .confirm-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(39, 174, 96, 0.4);
+    background: linear-gradient(135deg, #219a52, #27ae60);
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .checkout-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .input-group.full-width {
+      grid-column: 1;
+    }
+    
+    .order-summary {
+      position: static;
+    }
   }
 </style>
