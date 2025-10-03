@@ -79,7 +79,9 @@
   <div class="nav-links-log">
     <ul>        
         <li>
-          <button onclick={event => {
+          <button
+          class="connexion-button" 
+          onclick={event => {
             event.preventDefault(); 
             toggleModal();
             }}>
@@ -202,6 +204,21 @@
     margin: 0 10px;
     color: rgb(255, 255, 255);
     font-weight: bold;
+  }
+  .connexion-button {
+    background: none;
+    border: none;
+    color: inherit;
+    text-decoration: none;
+    padding: 0;
+    font: inherit;
+    font-weight: bold;
+    color: rgb(255, 255, 255);
+    margin: 0 10px;
+  }
+  .connexion-button:hover {
+    color: #ffffff;
+    text-shadow: 0px 0px 12px rgb(255, 255, 255) ;
   }
 
   li a:hover {
