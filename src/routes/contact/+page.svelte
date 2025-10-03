@@ -36,7 +36,7 @@
 <section class="contact">
     <h1>Contactez-nous</h1>
 
-    <form on:submit={event => {
+    <form onsubmit={event => {
         event.preventDefault();
         submitForm();
     }}>

@@ -1,4 +1,6 @@
 <script>
+  import { onMount } from 'svelte';
+  import { login, auth, logout } from '$lib/stores/auth.js';
   import { cart } from "$lib/stores/cart";
   import Icon from "@iconify/svelte";
      
@@ -7,10 +9,8 @@
     isConnexionModalOpen = !isConnexionModalOpen;
   };
   const handleLoginForm = async (event) => {
-    const infosLogin = new FormData(event.target);
-    
+    const infosLogin = new FormData(event.target); 
   };
- 
 </script>
 
 <nav> 
@@ -31,10 +31,14 @@
 
   <div class="nav-links-log">
     <ul>        
-        <li><a href="#" onclick={(event) => {event.preventDefault(); toggleModal()}}>Connexion</a></li>
-     
-
- 
+        <li>
+          <button onclick={event => {
+            event.preventDefault(); 
+            toggleModal();
+            }}>
+            Connexion
+          </button>
+        </li>
         <li><a href="/auth/signup">Inscription</a></li>    
         <li class="cart-wrapper"><a href="/cart" class="cart-link">
           <Icon icon="mdi:cart" width="24" height="24" />
@@ -46,12 +50,15 @@
         </a></li>
       </ul>
     </div>
-
   </div>
 </nav>
 {#if isConnexionModalOpen}
-  <div class="modal-backdrop" on:click={() => isConnexionModalOpen = false}>
-    <form method="POST" onsubmit={handleLoginForm} on:click={(event) => event.stopPropagation()}>
+  <div class="modal-backdrop" aria-label="Connexion" onclick={() => isConnexionModalOpen = false}>
+    <form method="POST" onsubmit={event => {
+        event.preventDefault();
+        event.stopPropagation();
+        handleLoginForm(event);
+      }}>
        <label>
             Email
             <input name="email" type="email">

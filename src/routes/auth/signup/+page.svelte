@@ -17,15 +17,10 @@
                 • 1 caractère spécial
             </div>
         </label>
-<<<<<<< HEAD
-        
-        <button>Créer un compte</button>
-=======
         <label for="confirmPassword">Confirmer le mot de passe
             <input id="confirmPassword" name="confirmPassword" type="password">
         </label>
         <button type="submit">Créer un compte</button>
->>>>>>> dev
     </form>
 </section>
 
