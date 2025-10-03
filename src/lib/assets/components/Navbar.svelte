@@ -1,4 +1,5 @@
 <script>
+  import { cart } from "$lib/stores/cart";
   import Icon from "@iconify/svelte";
      
   let isConnexionModalOpen=$state(false); 
@@ -19,20 +20,33 @@
     </a>
   </div>
 
-  <div class="nav-links-pages">
-    <ul>
-      <li><a href="/campaigns">Campagnes</a></li>
-      <li><a href="/trees">Arbres</a></li>
-    </ul>
-  </div>
+  <div class="nav-links">
+    <div class="nav-links-pages">
+      <ul>
+        <li><a href="/campaigns">Campagnes</a></li>
+        <li><a href="/trees">Arbres</a></li>
+      </ul>
+    </div>
+
 
   <div class="nav-links-log">
-    <ul>
-      <li>        
+    <ul>        
         <li><a href="#" onclick={(event) => {event.preventDefault(); toggleModal()}}>Connexion</a></li>
-      <li><a href="/auth/signup">Inscription</a></li>    
-      <li><a href="/orders"><Icon icon="mdi:cart" width="24" height="24" /></a></li>
-    </ul>
+     
+
+ 
+        <li><a href="/auth/signup">Inscription</a></li>    
+        <li class="cart-wrapper"><a href="/cart" class="cart-link">
+          <Icon icon="mdi:cart" width="24" height="24" />
+          {#if $cart.length > 0}
+            <span class="cart-count">
+              {$cart.reduce((sum, item) => sum + item.quantity, 0)}
+            </span>
+          {/if}
+        </a></li>
+      </ul>
+    </div>
+
   </div>
 </nav>
 {#if isConnexionModalOpen}
@@ -71,14 +85,25 @@
     width :100%;
     background-color: #9d9d9d62;
     display: flex;
-    justify-content: center;
+    justify-content: space-between;
     align-items: center;
-    position: absolute;
+    padding: 0 2rem;
+    /* position: absolute; */
+    position: fixed;
+    top: 0;
+    left: 0;
     z-index: 10;
   }
   .nav-links-pages, .nav-links-log {
     display: flex;
     align-items: center;
+  }
+  .nav-links {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    width: 50%;
   }
   
   ul {
@@ -86,6 +111,7 @@
     display: flex;
     flex-direction: row;
     align-items: center;
+    padding: 0;
   }
 
   .nav-links-pages li a,
@@ -106,6 +132,7 @@
     width: 20%;
   }
 
+<<<<<<< HEAD
   .modal-backdrop {
     position: fixed;
     top: 0;
@@ -214,4 +241,22 @@
     opacity: 1;
     transform: translateY(0);
   }
+=======
+  .cart-wrapper {
+  position: relative;
+}
+
+.cart-count {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  background: red;
+  color: white;
+  border-radius: 50%;
+  padding: 2px 6px;
+  font-size: 0.7rem;
+  font-weight: bold;
+  line-height: 1;
+}
+>>>>>>> dev
 </style>

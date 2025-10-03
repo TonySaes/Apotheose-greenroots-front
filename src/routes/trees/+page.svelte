@@ -27,26 +27,34 @@
 
 </script>
 
-<h1>Nos Arbres</h1>
-
-<div class="grid">
+<h1 class="tree-catalog-title">Nos Arbres</h1>
+<div class="tree-catalog-container">
   {#each trees as tree}
-    <TreeCard 
-      id={tree.id}
-      name={tree.name}
-      price={tree.price}
-      image={tree.image}
-      stock={tree.stock}
-      quantity={tree.quantity}
-    />
+    <TreeCard tree={tree}/>
   {/each}
 </div>
 
 <style>
-  .grid {
+  .tree-catalog-container {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 1rem;
-    margin-top: 2rem;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    margin-bottom: 2rem;
+  }
+
+ /* Override in catalog */
+  :global(.tree-catalog-container .tree-card) {
+    max-width: none;
+    width: 100%;
+  }
+  .tree-catalog-title {
+    font-size: 2.5rem;
+    background: linear-gradient(90deg, #246e15, #000000);
+    -webkit-background-clip: text; /* Chrome, Safari */
+    -webkit-text-fill-color: transparent; /* make text transparent to show background */
+    background-clip: text; /* experimental support on Firefox */
+    color: transparent; /* fallback */
+    text-align: center;
+    margin: 15vh 0 3rem 0;
   }
 </style>

@@ -1,16 +1,13 @@
 <script>
-    export let form;
 </script>
 <section class="form">
 <h1>Créer un compte</h1>
 <form method="POST">
-        <label>
-            Email
-            <input name="email" type="email">
+        <label for="email">Email
+            <input id="email" name="email" type="email">
         </label>
-        <label class="password-field">
-            Mot de passe
-            <input name="password" type="password">
+        <label class="password-field" for="password">Mot de passe
+            <input id="password" name="password" type="password">
             <div class="password-tooltip">
                 <strong>Exigences du mot de passe :</strong><br>
                 • 6 caractères minimum<br>
@@ -20,8 +17,15 @@
                 • 1 caractère spécial
             </div>
         </label>
+<<<<<<< HEAD
         
         <button>Créer un compte</button>
+=======
+        <label for="confirmPassword">Confirmer le mot de passe
+            <input id="confirmPassword" name="confirmPassword" type="password">
+        </label>
+        <button type="submit">Créer un compte</button>
+>>>>>>> dev
     </form>
 </section>
 
