@@ -18,21 +18,21 @@ function formatDate(dateString) {
 
 </script>
 
-<div class="campaign-card" aria-label={`Infos sur ${name}`}>
-  <img src={image} alt={name} class="campaign-img" />
+<article class="campaign-card" aria-labelledby={`title-${id}`}>
+  <img src={image} alt={`Campagne ${name}`} class="campaign-img" loading="lazy"/>
   <div class="overlay">
-    <h2>{name}</h2>
+    <h3 class="card-title" id={`title-${id}`}>{name}</h3>
     <div class="date-container">
-      <p>Début: {formatDate(begin_date)}</p>
-      <p>Fin: {formatDate(end_date)}</p>
+      <p class="date">Début: {formatDate(begin_date)}</p>
+      <p class="date">Fin: {formatDate(end_date)}</p>
     </div>
-    <div class="progress-bar">
+    <div class="progress-bar" role="progressbar" aria-valuenow={campaignProgress(trees)} aria-valuemin="0" aria-valuemax="100" aria-label="Progression de la campagne">
       <div class="progress" style="width: {campaignProgress(trees)}%;"></div>
     </div>
     <p class="progress-text">{campaignProgress(trees)}% de l'objectif atteint</p>
     <a href={`/campaigns/${id}`} class="btn">Voir détails</a>
   </div>
-</div>
+</article>
 
 <style>
   .campaign-card {
@@ -108,14 +108,14 @@ function formatDate(dateString) {
   }
 
   /* Texte et blocs dans l’overlay */
-  .overlay h2,
+  .overlay .card-title,
   .overlay p,
   .overlay .btn {
     color: #fff;
     text-shadow: 0 1px 2px rgba(0,0,0,.35);
   }
 
-  .overlay h2 {
+  .overlay .card-title {
     font-size: 1.1rem;
     font-weight: 700;
     background: rgba(0,0,0,.25);
@@ -136,7 +136,7 @@ function formatDate(dateString) {
     grid-row: 2;
     align-self: end;
   }
-  .date-container p {
+  .date-container .date {
     background: transparent;
   }
 
@@ -177,5 +177,4 @@ function formatDate(dateString) {
     justify-self: center;
     position: static;
   }
-
 </style>
