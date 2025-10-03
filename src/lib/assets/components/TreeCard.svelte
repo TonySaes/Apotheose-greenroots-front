@@ -1,23 +1,66 @@
 <script>
   import { treeProgress } from "../../utils/ProgressTree.js"
   import { addToCart } from "$lib/stores/cart.js"
+  import { formatPriceToDisplay } from "../../utils/PriceFormatter.js"
+
   export let tree;
   let { id, name, image, price, stock, quantity } = tree;
+
+  // format price for display
+  $: formattedPrice = formatPriceToDisplay(price);
+
+  // progress percentage
+  $: progress = treeProgress(stock, quantity);
 </script>
 
-<div class="tree-card">
-  <img class="tree-img" src={image} alt={"Photo de " + name} />
-  <h2 class="tree-name">{name}</h2>
-  <p>{treeProgress(stock, quantity)}% de l'objectif atteint</p>
-  <div class="progress-bar">
-    <div class="progress" style="width: {treeProgress(stock, quantity)}%"></div>
+
+<article 
+  class="tree-card"
+  itemscope 
+  itemtype="http://schema.org/Product"
+  aria-labelledby={`tree-title-${id}`}
+>
+  <!-- Metadata of the product -->
+  <meta itemprop="name" content={name} />
+  <meta itemprop="image" content={image} />
+  <meta itemprop="price" content={price / 100} />
+  <meta itemprop="priceCurrency" content="EUR" />
+  <meta itemprop="url" content={`/trees/${id}`} />
+
+  <img 
+    class="tree-img" 
+    src={image} 
+    alt={`Arbre ${name}`}
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    itemprop="image" 
+  />
+  <h3 class="tree-name" id={`tree-title-${id}`} itemprop="name">{name}</h3>
+  <p class="progress-text" >{progress}% de l'objectif atteint</p>
+  <div 
+    class="progress-bar"
+    role="progressbar" 
+    aria-valuenow={progress} 
+    aria-valuemin="0" 
+    aria-valuemax="100" 
+    aria-label="Progression de la plantation"
+  >
+    <div class="progress" style="width: {progress}%"></div>
   </div>
-  <p class="tree-price">Prix unitaire : {price/100} €</p>
+  <p class="tree-price">Prix unitaire : {formattedPrice}</p>
   <div class="btn-container">
     <a href={`/trees/${id}`} class="btn">Voir détails</a>
-    <button on:click={() => addToCart(tree)} type="button" class="btn">Ajouter au panier</button>
+    <button 
+      on:click={() => addToCart(tree)} 
+      type="button" 
+      class="btn"
+      aria-label="Ajouter {name} au panier"
+    >
+      Ajouter au panier
+    </button>
   </div>
-</div>
+</article>
 
 
 <style>

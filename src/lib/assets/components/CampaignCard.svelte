@@ -32,6 +32,7 @@
   <meta itemprop="image" content={image}>
   <meta itemprop="startDate" content={begin_date}>
   <meta itemprop="endDate" content={end_date}>
+  <meta itemprop="url" content={`/campaigns/${id}`}>
 
   <img 
     src={image} 
