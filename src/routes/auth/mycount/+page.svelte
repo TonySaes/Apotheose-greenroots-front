@@ -1,5 +1,8 @@
 <script>
   import { onMount } from "svelte";
+
+  import { formatDateToDisplay, formatDateToIso } from "../../../lib/utils/DateFormatter.js";
+  import { formatPriceToDisplay } from "../../../lib/utils/PriceFormatter";
   let user = {};
   let orders = [];
 
@@ -12,9 +15,6 @@
   ];
   function next() {
     currentIndex = (currentIndex + 1) % slides.length;
-  };
-  function prev() {
-    currentIndex = (currentIndex - 1 + slides.length) % slides.length;
   };
   
   // API calls to get user info and orders
@@ -51,6 +51,11 @@
     }
   }
 
+  // date and price formatting for order display
+  const dateIso = (date) => formatDateToIso(date);
+  const dateDisplay = (date) => formatDateToDisplay(date);
+  const priceDisplay = (price) => formatPriceToDisplay(price);
+
   onMount(() => {
     fetchMe();
     fetchUserOrders();
@@ -58,62 +63,85 @@
     setInterval(() => {
       next();
     }, 5000);
+    document.title = "Mon Profil - GreenRoots";
   });
 </script>
 
 <header>
-<div class="carousel">
-  {#each slides as slide, index}
-    <div class="slide" class:active={index === currentIndex}>
-      <img src={slide.src} alt=""/> 
-      <!-- alt={slide.text[0]}  -->
-      
-      <!-- <div class="slide-text">
-        {#each slide.text as line}
-          <p>{line}</p>
-        {/each}
-      </div> -->
-    </div>
-  {/each}
-</div>
+  <div class="carousel">
+    {#each slides as slide, index}
+      <div class="slide" class:active={index === currentIndex}>
+        <img src={slide.src} alt="" loading="lazy" decoding="async" fetchpriority="low"/> 
+      </div>
+    {/each}
+  </div>
 </header>
 
-<h1 class="profile-title">Mon Profil</h1>
+<main>
+  <h1 class="profile-title">Mon compte</h1>
+  <section class="profile-section">
+    <h2 class="profile-subtitle">Informations Personnelles</h2>
+     <dl class="profile-info">
+        <div><dt>Nom</dt><dd>{user.lastname}</dd></div>
+        <div><dt>Prénom</dt><dd>{user.firstname}</dd></div>
+        <div><dt>Email</dt><dd>{user.mail}</dd></div>
+      </dl>
 
-<section class="profile-section">
-  <h2 class="profile-subtitle">Informations Personnelles</h2>
-  <div class="profile-info">
-    <p>Nom : {user.lastname} </p>
-    <p>Prénom : {user.firstname} </p>
-    <p>Email : {user.mail} </p>
-  </div>
-  <a href="/auth/mycount/edit" class="profile-edit-cta">Modifier</a>
-</section>
-<section class="order-section">
-  <h2 class="order-subtitle">MES COMMANDES</h2>
-  {#if orders && orders.length > 0}
-    {#each orders as order}
-    <div class="order-card">
-      <p class="campaign-title">{order.order_number}</p>
-      <div class="order-details">
-        <p>Date : {new Date(order.created_at).toLocaleDateString("fr-FR")}</p>
-        {#each order.order_lines as line}
-          <p>Produit : {line.tree?.name}</p>
-          <p>Quantité : {line.quantity}</p>
-          <p>Prix Unitaire : {line.unit_price/100}€</p>
-          <p>Sous-total : {line.total_price/100}€</p>
-        {/each}
-        <p class="total-order">Total : {order.order_lines.reduce((total, line) => total + line.total_price, 0)/100}€</p>
-    </div>  
-  </div>
-  {/each}
-  {:else}
-    <p>Aucune commande trouvée.</p>
-  {/if}
-</section>
+    <a href="/auth/mycount/edit" class="profile-edit-cta">Modifier</a>
+  </section>
+  <section class="order-section">
+    <h2 class="order-subtitle">Mes commandes</h2>
+    {#if orders && orders.length > 0}
+      {#each orders as order}
+      <article class="order-card">
+        <h3 id={`order-${order.id}-title`} class="order-number">
+            {order.order_number}
+          </h3>
+
+          <p class="order-date">
+            Date :
+            <time datetime={dateIso(order.created_at)}>{dateDisplay(order.created_at)}</time>
+          </p>
+          <div class="order-details">
+            <table>
+              <caption class="sr-only">Détail de la commande {order.order_number}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Produit</th>
+                  <th scope="col">Quantité</th>
+                  <th scope="col">Prix unitaire</th>
+                  <th scope="col">Sous-total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {#each order.order_lines as line}
+                  <tr>
+                    <td>{line.tree?.name}</td>
+                    <td>{line.quantity}</td>
+                    <td>{priceDisplay(line.unit_price)}</td>
+                    <td>{priceDisplay(line.total_price)}</td>
+                  </tr>
+                {/each}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row" colspan="3" class="total-label">Total</th>
+                  <td class="total-order">{priceDisplay(order.total_price)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+      </article>
+    {/each}
+    {:else}
+      <p>Aucune commande trouvée.</p>
+    {/if}
+  </section>
+</main>
 
 <style>
 
+/* Carousel Styles */
 .carousel {
   height: 30vh;
   width: 100vw;
@@ -122,26 +150,6 @@
   z-index: 1;
   margin-bottom : 4rem;
 }
-
-/* .carousel button {
-  position: absolute;
-  background: none;
-  border: none;
-  outline: none;
-  font-size: 2.6rem;
-  z-index: 2;
-  cursor: pointer;
-  color: rgb(243, 241, 241);
-  transform: translateY(-50%);
-  top: 50%;
-}
-.prev {
-  left: 5px;
-}
-.next {
-  right: 5px;
-} */
-
 .slide {
   position: absolute;
   height: 100%;
@@ -159,6 +167,7 @@
   object-fit: cover;
 }
 
+/* Profile Styles */
 .profile-title{
   font-size: 2.5rem;
   background: linear-gradient(90deg, #246e15, #000000);
@@ -168,45 +177,17 @@
   color: transparent; /* fallback */
   margin-bottom: 2rem;
 } 
-
 .profile-section {
-  margin: 2rem;
-  padding: 2rem;
-  border-bottom: 2px solid #246e15;
-  border-right: 1px solid #246e15;
-  border-left : 1px solid #246e15;
-  border-radius: 0 0 0 10px;
-  background-color: #f0f8ff;
-  display : flex;
-  flex-direction : column;
-  justify-content: space-between;
-  align-items: center;
-  width: 50%;
+  margin: 0 2rem; padding: 2rem;
+  border-bottom: 2px solid #246e15; border-right: 1px solid #246e15; border-left: 1px solid #246e15;
+  border-radius: 0 0 0 10px; background-color: #f0f8ff;
+  display: flex; flex-direction: column; align-items: center; gap: 1rem; width: min(900px, 95%);
 }
-
 .profile-info {
-  margin-top: 1rem;
-  font-size: 1.2rem;
-  line-height: 1.6;
+  display: grid; gap: .5rem; font-size: 1.05rem; line-height: 1.6;
 }
-
-.order-section {
-  margin: 2rem;
-  padding: 2rem;
-  border-bottom: 2px solid #246e15;
-  border-right: 1px solid #246e15;
-  border-left : 1px solid #246e15;
-  border-radius: 0 0 0 10px;
-  background-color: #f0f8ff;
-  display : grid ; 
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 1rem;  
-  width: 50%;
-}
-.order-subtitle {
-  text-align: center;
-}
-
+.profile-info dt { font-weight: 700; }
+.profile-info dd { margin: 0; }
 .profile-edit-cta {
   margin-top: 1.5rem;
   padding: 0.6rem 1.2rem;
@@ -218,28 +199,55 @@
   text-decoration: none;
 }
 
-.order-card {
-  background-color: #ffffff;
-  border-radius: 8px;
-  padding: 1rem;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+/* Order Styles */
+.order-section {
+  margin: 0 2rem; padding: 2rem;
+  border-bottom: 2px solid #246e15; border-right: 1px solid #246e15; border-left: 1px solid #246e15;
+  border-radius: 0 0 0 10px; background-color: #f0f8ff;
+  width: min(1000px, 95%);
 }
-
-.campaign-title {
+.order-subtitle {
+  text-align: center;
+}
+.order-card {
+  background: #fff; 
+  border-radius: 8px; 
+  padding: 1rem;
+  box-shadow: 0 2px 4px rgba(0,0,0,.1); 
+  margin-bottom: 1rem;
+}
+.order-date {
+  margin: 0.25rem 0.75rem;
+}
+.order-details table { 
+  width: 100%; 
+  border-collapse: collapse; 
+}
+.order-details th, 
+.order-details td { 
+  padding: .5rem .6rem; 
+  text-align: left; 
+}
+.order-details thead th { 
+  background: #E0F7FF; 
+}
+.order-details tbody tr:nth-child(even) { 
+  background: #f7fbff; 
+}
+.total-label { 
+  text-align: right; 
+}
+.total-order { 
+  font-weight: 800; 
+  color: #b30000; 
+}
+.order-number {
   font-weight: bold;
   background-color:#15686e94 ;
   margin-bottom: 0.5rem;
   color: #ffffff;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.589) ;
 }
-
-.order-details p {
-  margin: 0.3rem 0;
-  background: #E0F7FF;
-  font-size: 1rem;
-  color: #333333;
-}
-
 .total-order {
   font-weight: bold;
   color: #ff0000;

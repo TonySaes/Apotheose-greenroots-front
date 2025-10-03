@@ -62,6 +62,7 @@
 </article>
 
 <style>
+  /* === CAMPAIGN CARD === */
   .campaign-card {
     position: relative;
     overflow: hidden;
@@ -72,12 +73,10 @@
     padding-bottom: 0.5rem;
     --overlay-top: clamp(48px, 12%, 80px);
   }
-
   .campaign-card:hover {
     transform: translateY(-5px);
     box-shadow: 0 8px 24px rgba(0,0,0,0.12);
   }
-
   .campaign-img {
     position: absolute;
     inset: 0;
@@ -92,6 +91,21 @@
   .campaign-card:hover .campaign-img,
   .campaign-card:focus-within .campaign-img {
     transform: scale(1.02);
+  }
+  .btn {
+    pointer-events: auto;            
+    justify-self: start;
+    text-decoration: none;
+    background: linear-gradient(to right, #2e7d32, #2e7d32a6);
+    color: #fff;
+    padding: .5rem 1rem;
+    border-radius: 15px 0 15px 0;
+    border-bottom: 2px solid #000000bb;
+    font-weight: bold;
+    grid-row: 5;
+    align-self: end;
+    justify-self: center;
+    position: static;
   }
 
   /* === OVERLAY === */
@@ -123,7 +137,6 @@
     transition: opacity .24s ease;
     z-index: -1;
   }
-
   .campaign-card:hover .overlay,
   .campaign-card:focus-within .overlay {
     opacity: 1;
@@ -134,14 +147,13 @@
     opacity: 1;
   }
 
-  /* Texte et blocs dans l’overlay */
+  /* Block and text styles in overlay */
   .overlay .card-title,
   .overlay p,
   .overlay .btn {
     color: #fff;
     text-shadow: 0 1px 2px rgba(0,0,0,.35);
   }
-
   .overlay .card-title {
     font-size: 1.1rem;
     font-weight: 700;
@@ -154,7 +166,6 @@
     text-align: center;
     width: 100%;
   }
-
   .date-container {
     display: flex;
     justify-content: space-between;
@@ -167,6 +178,7 @@
     background: transparent;
   }
 
+  /* === Progress Bar Styles === */
   .progress-bar {
     align-self: end;
     width: 100%;
@@ -182,26 +194,9 @@
     background: #2e7d32;
     transition: width .4s ease;
   }
-
   .progress-text {
     font-weight: 700;
     justify-self: center;
     grid-row: 4;
-  }
-
-  .btn {
-    pointer-events: auto;            
-    justify-self: start;
-    text-decoration: none;
-    background: linear-gradient(to right, #2e7d32, #2e7d32a6);
-    color: #fff;
-    padding: .5rem 1rem;
-    border-radius: 15px 0 15px 0;
-    border-bottom: 2px solid #000000bb;
-    font-weight: bold;
-    grid-row: 5;
-    align-self: end;
-    justify-self: center;
-    position: static;
   }
 </style>

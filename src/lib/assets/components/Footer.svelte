@@ -61,6 +61,7 @@
 </footer>
 
 <style>
+    /* === FOOTER === */
     .footer {
       height: 80px;
       background-color: #9d9d9d;
@@ -72,7 +73,7 @@
       width: 100%;
       padding: 0 20px;
     }
-
+    /* FOOTER LINKS */
     .footer-links {
       display: flex;
       align-items: center;
@@ -80,23 +81,20 @@
       margin-right: 10rem;
       bottom: 3rem;
     }
-    
     .footer-link {
       text-decoration: none;
       color: rgb(0, 0, 0);
       font-weight: bold;
       margin-right: 1.5rem;
     }
-
     .footer-link:hover {
       text-decoration: underline;
     }
-
+    /* LOGO */
     .logo-footer {
       height: 50px;
       margin-right: 20px;
     }
-
     .logo-footer:hover {
       height: 50px;
       margin-right: 20px;
@@ -104,7 +102,7 @@
       filter : saturate(500%);
       transition : ease-in-out 1s;
     }
-
+    /* SOCIAL MEDIA ICONS */
     .social-media-icons {
       display: flex;
       align-items: center;
@@ -112,24 +110,21 @@
       list-style: none;
       padding-left: 20rem;
     }
-
     .social-media-icons img {
       height: 3vh;
       width: 3vh;
       object-fit: contain;
       margin-left: 10px;
     }
-
     .social-media-icons img:hover {
       transform: scale(1.2);
       transition: transform 0.3s ease;
     }
-
     .social-media-link {
       display: inline-block;
       padding-left: 1rem;
     }
-
+    /* FOOTER COPYRIGHT */
     .footer-copyright {
       margin: 0;
       font-size: 14px;
@@ -137,6 +132,7 @@
       align-self: center;
       margin-right: 6rem;
     }
+
     .sr-only {
       position: absolute;
       width: 1px;

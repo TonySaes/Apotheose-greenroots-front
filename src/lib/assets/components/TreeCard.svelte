@@ -64,6 +64,7 @@
 
 
 <style>
+  /* === TREE CARD === */
   .tree-card {
     flex: 1 1 0%;
     border: 1px solid #ccc;
@@ -78,7 +79,6 @@
     position: relative;
     background-color: #E8EAE7;
   }
-
   .tree-card:hover {
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     transform: translateY(-5px);
@@ -119,7 +119,6 @@
     margin-left: 1rem;
     margin-bottom: 1rem;
   }
-
   .btn-container {
     display: flex;
     justify-content: space-between;
@@ -139,10 +138,11 @@
     font-weight: bold;
     border-radius: 10px 0px 10px 0px;
   }
-
   .btn:hover {
     background: #1b5e20;
   }
+
+  /* === PROGRESS BAR === */
    .progress-bar {
     width: 80%;
     height: 15px;
