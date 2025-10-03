@@ -57,24 +57,21 @@
   onMount(() => {
     fetchCampaigns();
     fetchTrees();
-    // test automatisation carousel
-    const interval = setInterval(next, 5000); // Change slide every 5 seconds
-    return () => clearInterval(interval);
   });
 </script>
 
 <header>
 <div class="carousel">
-  {#each slides as slide, index}
-    <div class="slide" class:active={index === currentIndex}>
-      <img src={slide.src} alt={slide.text[0]} />
-      <div class="slide-text">
-        {#each slide.text as line}
-          <p>{line}</p>
-        {/each}
-      </div>
-	</div>
-{/each}
+  	{#each slides as slide, index}
+		<div class="slide" class:active={index === currentIndex}>
+			<img src={slide.src} alt={slide.text[0]} />
+			<div class="slide-text">
+				{#each slide.text as line}
+					<p>{line}</p>
+				{/each}
+			</div>
+		</div>
+	{/each}
 </div>
 </header>
 
@@ -101,15 +98,15 @@
   <h2>Nos campagnes en cours</h2>
   <div class="card-container">
     {#each campaigns as campaign}
-    <CampaignCard
-    id = {campaign.id}
-    name = {campaign.name}
-    description = {campaign.description}
-    begin_date= {campaign.begin_date}
-    end_date= {campaign.end_date}
-    trees= {campaign?.trees}
-    image= {campaign.image}
-    />
+		<CampaignCard
+			id = {campaign.id}
+			name = {campaign.name}
+			description = {campaign.description}
+			begin_date= {campaign.begin_date}
+			end_date= {campaign.end_date}
+			trees= {campaign?.trees}
+			image= {campaign.image}
+		/>
     {/each}
   </div>
 </section>
@@ -183,49 +180,49 @@
 		justify-content: center;
 	}
 
-h2 {
-  font-size: 1.5rem;
-  background: linear-gradient(90deg, #246e15, #000000);
-  -webkit-background-clip: text; /* Chrome, Safari need */
-  -webkit-text-fill-color: transparent; /* make text transparent for background */
-  background-clip: text; /* experimental support on Firefox */
-  color: transparent; /* fallback */
-  margin-bottom: 1rem;
-  text-align: center;
-}
+	h2 {
+		font-size: 1.5rem;
+		background: linear-gradient(90deg, #246e15, #000000);
+		-webkit-background-clip: text; /* Chrome, Safari need */
+		-webkit-text-fill-color: transparent;
+		background-clip: text; /* experimental support on Firefox */
+		color: transparent; /* fallback */
+		margin-bottom: 1rem;
+		text-align: center;
+	}
 
 	.presentation-text p {
-    opacity: 0;
-  transform: translateY(50px);
+		opacity: 0;
+		transform: translateY(50px);
 		width: 30%;
 		font-size: 1.2rem;
 		color: #000000;
 		line-height: 1.8;
 		margin-left: 2rem;
 		margin-right: 2rem;
-    animation: fade-in linear both;
-  animation-timeline: view();
-  animation-range: entry 0% cover 20%;
+    	animation: fade-in linear both;
+		animation-timeline: view();
+		animation-range: entry 0% cover 20%;
 	}
   
-  @keyframes fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(50px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-    }
-  }
+	@keyframes fade-in {
+		from {
+			opacity: 0;
+			transform: translateY(50px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
 
-  section {
-    display : flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 5rem;
-  }
+	section {
+		display : flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		margin-bottom: 5rem;
+	}
 
 	.slide-text {
 		position: absolute;
@@ -244,13 +241,55 @@ h2 {
 		padding-bottom: 10vh;
 	}
 
-  .card-container {
-    margin-top : 2rem;
-    height: 40vh;
-    width : 100%;
-    display: flex; 
-    flex-direction: row;
-    align-items: stretch;
-    flex-wrap: wrap;
-  }
+	.card-container {
+		margin-top : 2rem;
+		height: 40vh;
+		width : 100%;
+		display: flex; 
+		flex-direction: row;
+		align-items: stretch;
+		flex-wrap: wrap;
+	}
+
+	/* Responsive : Mobile jusqu’à 425px */
+	@media (max-width: 425px) {
+		.carousel {
+			height: 60vh;
+			width: 100vw;
+		}
+		.presentation-text {
+			flex-direction: column;
+		}
+		.presentation-text p {
+			width: 80%;
+			margin-bottom: 1.5rem;
+			font-size: 1rem;
+			text-align: justify;
+		}
+		.slide-text {
+			font-size: 1.2rem;
+			bottom: 20%;
+			left: 20px;
+		}
+		h1 {
+			font-size: 1.8rem;
+			margin-left: 1rem;
+			margin-right: 1rem;
+			margin-bottom: 1.5rem;
+			text-align: center;
+		}
+		h2 {
+			font-size: 1.2rem;
+			margin-left: 1rem;
+			margin-right: 1rem;
+			margin-bottom: 1rem;
+			text-align: center;
+		}
+		.card-container {
+			height: auto;
+			flex-direction: column;
+			align-items: center;
+		}
+	}
+
 </style>

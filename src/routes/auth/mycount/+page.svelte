@@ -163,7 +163,7 @@
   font-size: 2.5rem;
   background: linear-gradient(90deg, #246e15, #000000);
   -webkit-background-clip: text; /* nécessaire pour Chrome, Safari */
-  -webkit-text-fill-color: transparent; /* rend le texte transparent pour laisser apparaître le bg */
+  -webkit-text-fill-color: transparent;
   background-clip: text; /* support expérimental sur Firefox */
   color: transparent; /* fallback */
   margin-bottom: 2rem;

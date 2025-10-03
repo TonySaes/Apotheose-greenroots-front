@@ -62,6 +62,15 @@
           setTimeout(() => { errorMsg = ''; }, 5000);
       }
   }
+    let isMenuOpen = false;
+
+    function toggleMenu() {
+      isMenuOpen = !isMenuOpen;
+    }
+    function closeMenu() {
+      isMenuOpen = false;
+    }
+
 </script>
 
 <nav> 
@@ -70,6 +79,7 @@
     <img src="/greenroots-logo-blanc.webp" alt="logo GreenRoots blanc" class="logo-navbar"/>
     </a>
   </div>
+
 
   <div class="nav-links">
     <div class="nav-links-pages">
@@ -115,6 +125,25 @@
       </ul>
     </div>
   </div>
+
+  <div class="burger-menu" onClick={toggleMenu}>
+    &#9776;
+  </div>
+
+  {#if isMenuOpen}
+    <div class="nav-links open">
+      <div class="close-button" onClick={closeMenu}>
+        &times; <!-- croix pour fermer -->
+      </div>
+      <ul>
+        <li><a href="/campaigns" onClick={closeMenu}>Campagnes</a></li>
+        <li><a href="/trees" onClick={closeMenu}>Arbres</a></li>
+        <li><a href="/auth/login" onClick={closeMenu}>Connexion</a></li>
+        <li><a href="/auth/signup" onClick={closeMenu}>Inscription</a></li>
+        <li><a href="/cart" onClick={closeMenu}>Panier</a></li>
+      </ul>
+    </div>
+  {/if}
 </nav>
 {#if isConnexionModalOpen}
   <div 
@@ -166,7 +195,7 @@
             class="link-button"
             onclick={() => {
               isConnexionModalOpen = false;
-              // Navigate to signup - you might want to use your router here
+              // Navigate to signup
               window.location.href = '/auth/signup';
             }}
           >
@@ -245,6 +274,13 @@
   li a:hover {
     color: #ffffff;
     text-shadow: 0px 0px 12px rgb(255, 255, 255) ;
+  }
+
+  .burger-menu {
+    display: none;
+    font-size: 2rem;
+    cursor: pointer;
+    color: white;
   }
 
   img {  background: none;
@@ -387,4 +423,58 @@
     font-weight: bold;
     line-height: 1;
   }
+
+  /* Responsive : Mobile jusqu’à 425px */
+  @media (max-width: 425px) {
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 56%;
+      overflow: hidden;
+      height: 8vh;
+      padding: 0 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .logo {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .logo-navbar {
+      width: 150px;
+      height: auto;
+      margin: 0;
+    }
+
+    .nav-links {
+      display: none;
+      width: auto;
+    }
+
+    .burger-menu {
+      display: block;
+      font-size: 2rem;
+      position: absolute;
+      right: 1rem;
+      cursor: pointer;
+      color: white;
+      z-index: 20;
+    }
+
+    .close-button {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      font-size: 2rem;
+      color: white;
+      cursor: pointer;
+    }
+  }
+
 </style>
