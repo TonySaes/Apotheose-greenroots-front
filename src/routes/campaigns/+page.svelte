@@ -42,9 +42,8 @@
 </div>
 </header>
 
-<h1>Nos Campagnes</h1>
-
-<div class="grid">
+<h1 class="campaign-catalog-title">Nos Campagnes</h1>
+<div class="campaign-catalog-container">
     {#each campaigns as campaign }
     <CampaignCard 
         id ={campaign.id} 
@@ -56,13 +55,33 @@
         trees={campaign?.trees}
     />
      {/each}
-     </div>
+</div>
 
 <style>
-    .grid {
+    .campaign-catalog-container {
+        width: 100%;
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-        gap: 1rem;
+        gap: 1.2rem;
+        grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+        margin: 2rem 0;
+        padding: 0 2rem;
+    }
+
+    /* Override in catalog */
+    :global(.campaign-catalog-container .campaign-card) {
+        max-width: none;
+        width: 100%;
+    }
+
+    .campaign-catalog-title {
+        font-size: 2.5rem;
+        background: linear-gradient(90deg, #246e15, #000000);
+        -webkit-background-clip: text; /* Chrome, Safari */
+        -webkit-text-fill-color: transparent; /* Chrome, Safari */
+        background-clip: text; /* Firefox */
+        color: transparent; /* Firefox */
+        margin: 15vh 0 3rem 0;
+        text-align: center;
     }
 
     h1 {
