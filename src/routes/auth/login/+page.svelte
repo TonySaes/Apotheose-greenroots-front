@@ -1,11 +1,4 @@
 <script>
-<<<<<<< HEAD
- 
-</script>
-
-
-		<section class="form">
-=======
     import { onMount } from 'svelte';
     import { login, auth, logout } from '$lib/stores/auth.js';
 
@@ -26,7 +19,6 @@
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                
                 body: JSON.stringify(formData)
             });
             if (!response.ok) throw new Error('Erreur API :' + response.status);
@@ -56,7 +48,6 @@
 </script>
 
 <section class="form">
->>>>>>> dev
     <h1>Connexion</h1>
     <form on:submit={event => {
         event.preventDefault();
@@ -76,10 +67,7 @@
                 • 1 caractère spécial
             </div>
         </label>
-<<<<<<< HEAD
         
-=======
->>>>>>> dev
         <button>Se connecter</button>
         {#if errorMsg}
             <p class="error">{errorMsg}</p>

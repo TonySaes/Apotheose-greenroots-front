@@ -1,16 +1,63 @@
 <script>
+  import { login, auth, logout } from '$lib/stores/auth.js';
   import { cart } from "$lib/stores/cart";
   import Icon from "@iconify/svelte";
-     
+    
   let isConnexionModalOpen=$state(false); 
   const toggleModal = () => {
     isConnexionModalOpen = !isConnexionModalOpen;
   };
-  const handleLoginForm = async (event) => {
-    const infosLogin = new FormData(event.target);
-    
+  function closeOnBackdrop(e) {
+    if (e.target === e.currentTarget) {
+      isConnexionModalOpen = false;
+    }
   };
- 
+  function closeOnEscapeKey(e) {
+    if (e.key === 'Escape') {
+      isConnexionModalOpen = false;
+    }
+  };
+   let formData = $state({
+        mail: '',
+        password: ''
+    });
+    let errorMsg = '';
+    let successMsg = '';
+
+    // API call for form login
+    async function loginFetch() {
+        const { token } = auth.get();
+        try {
+            const response = await fetch('http://localhost:3000/api/auth/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            });
+            if (!response.ok) throw new Error('Erreur API :' + response.status);
+            if (response.status === 401) {
+                logout();
+                throw new Error('Unauthorized');
+            }
+            const data = await response.json();
+            login({ token: data.token, mail: formData.mail });
+
+            // Optionally reset form fields
+            formData = { mail: '', password: '' };
+            successMsg = 'Connexion réussie !';
+
+            // Clear success message after 3 seconds
+            setTimeout(() => { successMsg = ''; }, 3000);
+            isConnexionModalOpen = false;
+        } catch (err) {
+            console.error('Erreur login :', err);
+            errorMsg = 'Erreur de connexion. Veuillez réessayer.';
+            // Clear error message after 5 seconds
+            setTimeout(() => { errorMsg = ''; }, 5000);
+        }
+    }
+
 </script>
 
 <nav> 
@@ -31,10 +78,16 @@
 
   <div class="nav-links-log">
     <ul>        
-        <li><a href="#" onclick={(event) => {event.preventDefault(); toggleModal()}}>Connexion</a></li>
-     
-
- 
+        <li>
+          <button
+          class="connexion-button" 
+          onclick={event => {
+            event.preventDefault(); 
+            toggleModal();
+            }}>
+            Connexion
+          </button>
+        </li>
         <li><a href="/auth/signup">Inscription</a></li>    
         <li class="cart-wrapper"><a href="/cart" class="cart-link">
           <Icon icon="mdi:cart" width="24" height="24" />
@@ -46,35 +99,66 @@
         </a></li>
       </ul>
     </div>
-
   </div>
 </nav>
 {#if isConnexionModalOpen}
-  <div class="modal-backdrop" onclick={() => isConnexionModalOpen = false}>
-    <form method="POST" onsubmit={handleLoginForm} onclick={(event) => event.stopPropagation()}>
-       <label>
-            Email
-            <input name="email" type="email">
+  <div 
+    class="modal-backdrop" 
+    aria-label="Connexion" 
+    role="dialog" 
+    aria-modal="true"
+    tabindex="-1"
+    onclick={closeOnBackdrop}
+    onkeydown={(event) => {closeOnEscapeKey(event)}}
+  >
+    <form 
+      method="POST"
+      class="login-form" 
+      onsubmit={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        loginFetch();
+      }}
+    >
+      <div 
+        onclick={stopPropagation}
+        onkeydown={stopPropagation}
+        role="none"
+      >
+        <label>
+          Email
+          <input id="mail" name="mail" type="email" bind:value={formData.mail} required>
         </label>
         <label class="password-field">
-            Mot de passe
-            <input name="password" type="password">
-            <div class="password-tooltip">
-                <strong>Exigences du mot de passe :</strong><br>
-                • 6 caractères minimum<br>
-                • 1 majuscule<br>
-                • 1 minuscule<br>
-                • 1 chiffre<br>
-                • 1 caractère spécial
-            </div>
+          Mot de passe
+          <input id="password" name="password" type="password" bind:value={formData.password} required>
+          <div class="password-tooltip">
+            <strong>Exigences du mot de passe :</strong><br>
+            • 6 caractères minimum<br>
+            • 1 majuscule<br>
+            • 1 minuscule<br>
+            • 1 chiffre<br>
+            • 1 caractère spécial
+          </div>
         </label>
-        
-        <button type="submit">Se connecter</button>
-        
+
+        <button type="submit" class="login-button">Se connecter</button>
+
         <p class="signup-link">
-            Pas encore de compte ? 
-            <a href="/auth/signup" onclick={() => isConnexionModalOpen = false}>S'inscrire</a>
+          Pas encore de compte ? 
+          <button 
+            type="button"
+            class="link-button"
+            onclick={() => {
+              isConnexionModalOpen = false;
+              // Navigate to signup - you might want to use your router here
+              window.location.href = '/auth/signup';
+            }}
+          >
+            S'inscrire
+          </button>
         </p>
+      </div>
     </form>
   </div>
 {/if}
@@ -121,6 +205,21 @@
     color: rgb(255, 255, 255);
     font-weight: bold;
   }
+  .connexion-button {
+    background: none;
+    border: none;
+    color: inherit;
+    text-decoration: none;
+    padding: 0;
+    font: inherit;
+    font-weight: bold;
+    color: rgb(255, 255, 255);
+    margin: 0 10px;
+  }
+  .connexion-button:hover {
+    color: #ffffff;
+    text-shadow: 0px 0px 12px rgb(255, 255, 255) ;
+  }
 
   .logo-navbar:hover {
         filter : hue-rotate(90deg);
@@ -134,7 +233,13 @@
 
   }
 
-  img {
+  img {  background: none;
+    border: none;
+    color: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0;
+    font: inherit;
     width: 20%;
   }
 
@@ -151,7 +256,7 @@
     z-index: 1000; /* Plus élevé que la navbar (10) */
   }
 
-  .modal-backdrop form {
+  .modal-backdrop .login-form {
     background: white;
     padding: 2rem;
     border-radius: 8px;
@@ -175,7 +280,7 @@
     box-sizing: border-box;
   }
 
-  .modal-backdrop button {
+  .modal-backdrop .login-button{
     width: 100%;
     padding: 0.75rem;
     background-color: #4CAF50;
@@ -187,7 +292,7 @@
     margin-top: 1rem;
   }
 
-  .modal-backdrop button:hover {
+  .modal-backdrop .login-button:hover {
     background-color: #45a049;
   }
 
@@ -198,14 +303,20 @@
     font-size: 0.9rem;
   }
 
-  .signup-link a {
-    color: #4CAF50;
-    text-decoration: none;
+  .link-button {
+    background: none;
+    border: none;
+    color: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0;
+    font: inherit;
     font-weight: bold;
+    color: #4CAF50;
   }
 
-  .signup-link a:hover {
-    text-decoration: underline;
+  .link-button:hover {
+    text-decoration: none;
   }
 
   .password-field {
@@ -247,19 +358,19 @@
     transform: translateY(0);
   }
   .cart-wrapper {
-  position: relative;
-}
+    position: relative;
+  }
 
-.cart-count {
-  position: absolute;
-  top: -6px;
-  right: -10px;
-  background: red;
-  color: white;
-  border-radius: 50%;
-  padding: 2px 6px;
-  font-size: 0.7rem;
-  font-weight: bold;
-  line-height: 1;
-}
+  .cart-count {
+    position: absolute;
+    top: -6px;
+    right: -10px;
+    background: red;
+    color: white;
+    border-radius: 50%;
+    padding: 2px 6px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    line-height: 1;
+  }
 </style>
