@@ -68,76 +68,74 @@
 </script>
 
 <header>
-  <div class="carousel">
-    {#each slides as slide, index}
-      <div class="slide" class:active={index === currentIndex}>
-        <img src={slide.src} alt="" loading="lazy" decoding="async" fetchpriority="low"/> 
-      </div>
-    {/each}
-  </div>
+<div class="carousel">
+  {#each slides as slide, index}
+    <div class="slide" class:active={index === currentIndex}>
+      <img src={slide.src} alt="" loading="lazy" decoding="async" fetchpriority="low"/> 
+    </div>
+  {/each}
+</div>
 </header>
 
-<main>
-  <h1 class="profile-title">Mon compte</h1>
-  <section class="profile-section">
-    <h2 class="profile-subtitle">Informations Personnelles</h2>
-     <dl class="profile-info">
-        <div><dt>Nom</dt><dd>{user.lastname}</dd></div>
-        <div><dt>Prénom</dt><dd>{user.firstname}</dd></div>
-        <div><dt>Email</dt><dd>{user.mail}</dd></div>
-      </dl>
+<h1 class="profile-title">Mon compte</h1>
+<section class="profile-section">
+  <h2 class="profile-subtitle">Informations Personnelles</h2>
+    <dl class="profile-info">
+      <div><dt>Nom</dt><dd>{user.lastname}</dd></div>
+      <div><dt>Prénom</dt><dd>{user.firstname}</dd></div>
+      <div><dt>Email</dt><dd>{user.mail}</dd></div>
+    </dl>
 
-    <a href="/auth/mycount/edit" class="profile-edit-cta">Modifier</a>
-  </section>
-  <section class="order-section">
-    <h2 class="order-subtitle">Mes commandes</h2>
-    {#if orders && orders.length > 0}
-      {#each orders as order}
-      <article class="order-card">
-        <h3 id={`order-${order.id}-title`} class="order-number">
-            {order.order_number}
-          </h3>
+  <a href="/auth/mycount/edit" class="profile-edit-cta">Modifier</a>
+</section>
+<section class="order-section">
+  <h2 class="order-subtitle">Mes commandes</h2>
+  {#if orders && orders.length > 0}
+    {#each orders as order}
+    <article class="order-card">
+      <h3 id={`order-${order.id}-title`} class="order-number">
+          {order.order_number}
+        </h3>
 
-          <p class="order-date">
-            Date :
-            <time datetime={dateIso(order.created_at)}>{dateDisplay(order.created_at)}</time>
-          </p>
-          <div class="order-details">
-            <table>
-              <caption class="sr-only">Détail de la commande {order.order_number}</caption>
-              <thead>
+        <p class="order-date">
+          Date :
+          <time datetime={dateIso(order.created_at)}>{dateDisplay(order.created_at)}</time>
+        </p>
+        <div class="order-details">
+          <table>
+            <caption class="sr-only">Détail de la commande {order.order_number}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Produit</th>
+                <th scope="col">Quantité</th>
+                <th scope="col">Prix unitaire</th>
+                <th scope="col">Sous-total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {#each order.order_lines as line}
                 <tr>
-                  <th scope="col">Produit</th>
-                  <th scope="col">Quantité</th>
-                  <th scope="col">Prix unitaire</th>
-                  <th scope="col">Sous-total</th>
+                  <td>{line.tree?.name}</td>
+                  <td>{line.quantity}</td>
+                  <td>{priceDisplay(line.unit_price)}</td>
+                  <td>{priceDisplay(line.total_price)}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {#each order.order_lines as line}
-                  <tr>
-                    <td>{line.tree?.name}</td>
-                    <td>{line.quantity}</td>
-                    <td>{priceDisplay(line.unit_price)}</td>
-                    <td>{priceDisplay(line.total_price)}</td>
-                  </tr>
-                {/each}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <th scope="row" colspan="3" class="total-label">Total</th>
-                  <td class="total-order">{priceDisplay(order.total_price)}</td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-      </article>
-    {/each}
-    {:else}
-      <p>Aucune commande trouvée.</p>
-    {/if}
-  </section>
-</main>
+              {/each}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row" colspan="3" class="total-label">Total</th>
+                <td class="total-order">{priceDisplay(order.total_price)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+    </article>
+  {/each}
+  {:else}
+    <p>Aucune commande trouvée.</p>
+  {/if}
+</section>
 
 <style>
 

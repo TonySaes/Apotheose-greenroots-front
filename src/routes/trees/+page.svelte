@@ -20,9 +20,10 @@
       console.error( "Erreur fetchTrees :", err)
     }
   }
-  
-  onMount(()=> {
-    fetchTrees()
+
+  onMount(() => {
+    fetchTrees();
+    document.title = "Nos Arbres";
   });
 
 </script>

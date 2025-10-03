@@ -28,6 +28,7 @@
 
    onMount(() => {
     fetchTree();
+    document.title = tree ? tree.name : "Détails de l'arbre";
   });
 </script>
 

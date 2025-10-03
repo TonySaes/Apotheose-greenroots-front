@@ -57,6 +57,7 @@
   onMount(() => {
     fetchCampaigns();
     fetchTrees();
+	document.title = "GreenRoots - Accueil";
   });
 </script>
 
