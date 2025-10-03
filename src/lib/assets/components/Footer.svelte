@@ -6,100 +6,146 @@
 
 </script>
 
-<footer>
-    <img src="/greenroots-logo-noir.webp" alt="GreenRoots Logo" class="logo-footer"/>
-    <div class="footer-links">
-        <ul>
-            <li><a href="/legal">Mentions Légales</a></li>
-            <li><a href="/contact">Contact</a></li>
-        </ul>
-        <p>© 2025 GreenRoots. Tous droits réservés.</p>
-        <ul class="social-media-icons">
-  <li><a href="https://facebook.com" target="_blank"><img src={fbIcon} alt="Facebook"></a></li>
-  <li><a href="https://instagram.com" target="_blank"><img src={igIcon} alt="Instagram"></a></li>
-  <li><a href="https://tiktok.com" target="_blank"><img src={tkIcon} alt="TikTok"></a></li>
-</ul>
-    </div>
+<footer 
+  class="footer"
+  itemscope 
+  aria-labelledby="footer-heading"
+>
+  <!-- title for landmark -->
+  <h2 id="footer-heading" class="sr-only">Pied de page</h2>
+  <a href="/" class="home-link" rel="home" aria-label="Page d'accueil GreenRoots">
+    <img 
+      src="/greenroots-logo-noir.webp" 
+      alt="GreenRoots Logo" 
+      class="logo-footer"
+      loading="lazy"
+      decoding="async"
+      fetchpriority="low"
+      itemprop="logo"
+    />
+  </a>
+  <nav class="footer-links" aria-label="Liens du pied de page">
+      <a href="/legal" class="footer-link">Mentions Légales</a>
+      <a href="/contact" class="footer-link">Contact</a>
+  </nav>
+  <p class="footer-copyright">© 2025 GreenRoots. Tous droits réservés.</p>
+  <nav aria-label="Réseaux sociaux" class="social-media-icons">
+    <a 
+        href="https://facebook.com" 
+        target="_blank" 
+        rel="noopener noreferrer"
+        aria-label="Page Facebook (Nouvelle fenêtre)"
+        class="social-media-link"
+    >
+        <img src={fbIcon} alt="" loading="lazy" decoding="async" fetchpriority="low">
+    </a>
+    <a 
+        href="https://instagram.com" 
+        target="_blank" 
+        rel="noopener noreferrer"
+        aria-label="Page Instagram (Nouvelle fenêtre)"
+        class="social-media-link"
+    >
+        <img src={igIcon} alt="Instagram" loading="lazy" decoding="async" fetchpriority="low">
+    </a>
+    <a 
+      href="https://tiktok.com" 
+      target="_blank" 
+      rel="noopener noreferrer"
+      aria-label="Page TikTok (Nouvelle fenêtre)"
+      class="social-media-link"
+    >
+      <img src={tkIcon} alt="TikTok" loading="lazy" decoding="async" fetchpriority="low">
+    </a>
+  </nav>
 </footer>
 
 <style>
-    footer {
-        height: 80px;
-        background-color: #9d9d9d;
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        padding: 0 20px;
+    .footer {
+      height: 80px;
+      background-color: #9d9d9d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 0 20px;
     }
 
     .footer-links {
-        display: flex;
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-        width: 100%;
-        margin-left: 2rem;
-        bottom : 3rem;
+      display: flex;
+      align-items: center;
+      margin-left: 2rem;
+      margin-right: 10rem;
+      bottom: 3rem;
     }
-    .footer-links li {
-        margin-right: 1.5rem;
-    }
-
-    ul {
-        list-style: none;
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-
+    
+    .footer-link {
+      text-decoration: none;
+      color: rgb(0, 0, 0);
+      font-weight: bold;
+      margin-right: 1.5rem;
     }
 
-    ul li a {
-        text-decoration: none;
-        color: rgb(0, 0, 0);  
-        font-weight: bold;      
+    .footer-link:hover {
+      text-decoration: underline;
     }
 
-    ul li a:hover {
-        text-decoration: underline;
-    }
-
-    footer > img {
-        height: 50px;
-        margin-right: 20px;
+    .logo-footer {
+      height: 50px;
+      margin-right: 20px;
     }
 
     .logo-footer:hover {
-        height: 50px;
-        margin-right: 20px;
-        filter : hue-rotate(45deg);
-        filter : saturate(500%);
-        transition : ease-in-out 1s;
+      height: 50px;
+      margin-right: 20px;
+      filter : hue-rotate(45deg);
+      filter : saturate(500%);
+      transition : ease-in-out 1s;
     }
 
     .social-media-icons {
-        display: flex;
-        align-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+      padding-left: 20rem;
     }
 
     .social-media-icons img {
-        height: 3vh;
-        width: 3vh;
-        object-fit: contain;
-        margin-left: 10px;
-
+      height: 3vh;
+      width: 3vh;
+      object-fit: contain;
+      margin-left: 10px;
     }
 
     .social-media-icons img:hover {
-        transform: scale(1.2);
-        transition: transform 0.3s ease;
+      transform: scale(1.2);
+      transition: transform 0.3s ease;
     }
 
-    p {
-        margin: 0;
-        font-size: 14px;
-        font-weight: bold;
+    .social-media-link {
+      display: inline-block;
+      padding-left: 1rem;
+    }
+
+    .footer-copyright {
+      margin: 0;
+      font-size: 14px;
+      font-weight: bold;
+      align-self: center;
+      margin-right: 6rem;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 </style>
