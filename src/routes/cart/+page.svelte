@@ -38,7 +38,7 @@
   );
 </script>
 
-<div class="cart-container">
+<div class="cart-cisAdminontainer">
   <h1>Mon panier</h1>
 
   {#if cartItems.length > 0}

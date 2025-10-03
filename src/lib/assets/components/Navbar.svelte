@@ -2,9 +2,17 @@
   import { login, auth, logout } from '$lib/stores/auth.js';
   import { cart } from "$lib/stores/cart";
   import Icon from "@iconify/svelte";
-    
-  let isConnexionModalOpen=$state(false); 
-  const toggleModal = () => {
+
+
+  let isConnexionModalOpen = $state(false);
+  let formData = $state({
+       mail: '',
+       password: ''
+   });
+   let errorMsg = '';
+   let successMsg = '';
+
+  function toggleModal() {
     isConnexionModalOpen = !isConnexionModalOpen;
   };
   function closeOnBackdrop(e) {
@@ -17,47 +25,43 @@
       isConnexionModalOpen = false;
     }
   };
-   let formData = $state({
-        mail: '',
-        password: ''
-    });
-    let errorMsg = '';
-    let successMsg = '';
+  function handleLogout() {
+    logout();
+  }
 
-    // API call for form login
-    async function loginFetch() {
-        const { token } = auth.get();
-        try {
-            const response = await fetch('http://localhost:3000/api/auth/login', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(formData)
-            });
-            if (!response.ok) throw new Error('Erreur API :' + response.status);
-            if (response.status === 401) {
-                logout();
-                throw new Error('Unauthorized');
-            }
-            const data = await response.json();
-            login({ token: data.token, mail: formData.mail });
+  // API call for form login
+  async function loginFetch() {
+      const { token } = auth.get();
+      try {
+          const response = await fetch('http://localhost:3000/api/auth/login', {
+              method: 'POST',
+              headers: {
+                  'Content-Type': 'application/json',
+              },
+              body: JSON.stringify(formData)
+          });
+          if (!response.ok) throw new Error('Erreur API :' + response.status);
+          if (response.status === 401) {
+              logout();
+              throw new Error('Unauthorized');
+          }
+          const data = await response.json();
+          login({ token: data.token, mail: formData.mail });
 
-            // Optionally reset form fields
-            formData = { mail: '', password: '' };
-            successMsg = 'Connexion réussie !';
+          // Optionally reset form fields
+          formData = { mail: '', password: '' };
+          successMsg = 'Connexion réussie !';
 
-            // Clear success message after 3 seconds
-            setTimeout(() => { successMsg = ''; }, 3000);
-            isConnexionModalOpen = false;
-        } catch (err) {
-            console.error('Erreur login :', err);
-            errorMsg = 'Erreur de connexion. Veuillez réessayer.';
-            // Clear error message after 5 seconds
-            setTimeout(() => { errorMsg = ''; }, 5000);
-        }
-    }
-
+          // Clear success message after 3 seconds
+          setTimeout(() => { successMsg = ''; }, 3000);
+          isConnexionModalOpen = false;
+      } catch (err) {
+          console.error('Erreur login :', err);
+          errorMsg = 'Erreur de connexion. Veuillez réessayer.';
+          // Clear error message after 5 seconds
+          setTimeout(() => { errorMsg = ''; }, 5000);
+      }
+  }
 </script>
 
 <nav> 
@@ -77,7 +81,8 @@
 
 
   <div class="nav-links-log">
-    <ul>        
+    <ul>
+      {#if !$auth.token}        
         <li>
           <button
           class="connexion-button" 
@@ -88,7 +93,17 @@
             Connexion
           </button>
         </li>
-        <li><a href="/auth/signup">Inscription</a></li>    
+        <li><a href="/auth/signup">Inscription</a></li>
+      {:else}
+        <li><a href="/auth/mycount">Mon profil</a></li>
+        <li>
+          <button
+          class="connexion-button" 
+          onclick={handleLogout}>
+            Déconnexion
+          </button>
+        </li>
+      {/if}    
         <li class="cart-wrapper"><a href="/cart" class="cart-link">
           <Icon icon="mdi:cart" width="24" height="24" />
           {#if $cart.length > 0}
@@ -222,15 +237,14 @@
   }
 
   .logo-navbar:hover {
-        filter : hue-rotate(90deg);
-        filter : saturate(500%);
-        transition : ease-in-out 1s;
-    }
+    filter : hue-rotate(90deg);
+    filter : saturate(500%);
+    transition : ease-in-out 1s;
+  }
 
   li a:hover {
     color: #ffffff;
     text-shadow: 0px 0px 12px rgb(255, 255, 255) ;
-
   }
 
   img {  background: none;
