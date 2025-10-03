@@ -21,6 +21,7 @@ function removeLocalStorage (key) {
 // --- Initial state from localStorage ---
 const initialToken = getLocalStorage("token");
 const initialMail = getLocalStorage("mail");
+const initialId = getLocalStorage("id");
 
 // jwtDecode will throw if token is invalid/expired
 function validateToken(token) {
@@ -36,6 +37,7 @@ function createAuthStore() {
   const { subscribe, set, update } = writable({
     token: initialToken || null,
     mail: initialMail ? JSON.parse(initialMail) : null,
+    id: initialId ? JSON.parse(initialId) : null,
     payload : validateToken(initialToken),
   });
 
@@ -61,6 +63,9 @@ function createAuthStore() {
     if (state.mail) setLocalStorage("mail", JSON.stringify(state.mail));
     else removeLocalStorage("mail");
 
+    if (state.id) setLocalStorage("id", JSON.stringify(state.id));
+    else removeLocalStorage("id");
+
     state.payload = validateToken(state.token);
     scheduleAutoLogout(state.payload);
   });
@@ -75,9 +80,13 @@ function createAuthStore() {
     update((state) => ({ ...state, mail }));
   };
 
+  function setId(id) {
+    update((state) => ({ ...state, id }));
+  }
+
   function clear() {
     clearTimeout(logoutTimer);
-    set({ token: null, mail: null, payload: null });
+    set({ token: null, mail: null, id: null, payload: null });
   };
 
   function get() {
@@ -88,6 +97,7 @@ function createAuthStore() {
     subscribe,
     setToken,
     setMail,
+    setId,
     clear,
     get,
   };
@@ -95,9 +105,10 @@ function createAuthStore() {
 
 export const auth = createAuthStore();
 
-export function login({ token, mail } = {}) {
+export function login({ token, mail, id } = {}) {
   if (token) auth.setToken(token);
   if (mail) auth.setMail(mail);
+  if (id) auth.setId(id);
 }
 
 export function logout() {

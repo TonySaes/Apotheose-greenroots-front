@@ -1,19 +1,64 @@
 <script>
+  import { onMount } from "svelte";
+  let user = {};
+  let orders = [];
 
+  // Carousel
   let currentIndex = 0;
-
   const slides = [
     { src: "/img-trees/carousel1.webp",},
     { src: "/img-trees/carousel2.webp",},
     { src: "/img-trees/carousel3.webp",}
   ];
-
   function next() {
     currentIndex = (currentIndex + 1) % slides.length;
   };
   function prev() {
     currentIndex = (currentIndex - 1 + slides.length) % slides.length;
   };
+  
+  // API calls to get user info and orders
+  async function fetchMe() {
+    const token = localStorage.getItem('token');
+    try {
+      const response = await fetch('http://localhost:3000/api/users/me', {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
+      });
+      if (!response.ok) throw new Error('Erreur API : ' + response.status);
+      const data = await response.json();
+      user = data.user;
+      // Process user info data
+    } catch (err) {
+      console.error("Erreur fetchUserInfo :", err);
+    }
+  }
+
+  async function fetchUserOrders() {
+    const token = localStorage.getItem('token');
+    try {
+      const response = await fetch('http://localhost:3000/api/users/me/orders', {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
+      });
+      if (!response.ok) throw new Error('Erreur API : ' + response.status);
+      const data = await response.json();
+      orders = data.orders;
+      console.log(orders);
+      // Process user orders data
+    } catch (err) {
+      console.error("Erreur fetchUserOrders :", err);
+    }
+  }
+
+  onMount(() => {
+    fetchMe();
+    fetchUserOrders();
+    // Automatic carousel change every 5 seconds
+    setInterval(() => {
+      next();
+    }, 5000);
+  });
 </script>
 
 <header>
@@ -38,30 +83,39 @@
 <section class="profile-section">
   <h2 class="profile-subtitle">Informations Personnelles</h2>
   <div class="profile-info">
-    <p>Nom : </p>
-    <p>Prénom : </p>
-    <p>Email : </p>
+    <p>Nom : {user.lastname} </p>
+    <p>Prénom : {user.firstname} </p>
+    <p>Email : {user.mail} </p>
   </div>
   <a href="/auth/mycount/edit" class="profile-edit-cta">Modifier</a>
 </section>
 <section class="order-section">
   <h2 class="order-subtitle">MES COMMANDES</h2>
-  <div class="order-card">
-    <p class="campaign-title">GR 20261115001</p>
-    <div class="order-details">
-      <p>Date : 15/11/2026</p>
-      <p>Produits : HêtreCampagne</p>
-      <p>Quantité : 3</p>
-      <p>Prix Unitaire : 12€</p>
-      <p class="total-order">Total : 36€</p>
+  {#if orders && orders.length > 0}
+    {#each orders as order}
+    <div class="order-card">
+      <p class="campaign-title">{order.order_number}</p>
+      <div class="order-details">
+        <p>Date : {new Date(order.created_at).toLocaleDateString("fr-FR")}</p>
+        {#each order.order_lines as line}
+          <p>Produit : {line.tree?.name}</p>
+          <p>Quantité : {line.quantity}</p>
+          <p>Prix Unitaire : {line.unit_price/100}€</p>
+          <p>Sous-total : {line.total_price/100}€</p>
+        {/each}
+        <p class="total-order">Total : {order.order_lines.reduce((total, line) => total + line.total_price, 0)/100}€</p>
     </div>  
   </div>
+  {/each}
+  {:else}
+    <p>Aucune commande trouvée.</p>
+  {/if}
 </section>
 
 <style>
 
 .carousel {
-  height: 80vh;
+  height: 30vh;
   width: 100vw;
   left : 0;
   position: relative;
@@ -127,6 +181,7 @@
   flex-direction : column;
   justify-content: space-between;
   align-items: center;
+  width: 50%;
 }
 
 .profile-info {
@@ -146,6 +201,10 @@
   display : grid ; 
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 1rem;  
+  width: 50%;
+}
+.order-subtitle {
+  text-align: center;
 }
 
 .profile-edit-cta {
