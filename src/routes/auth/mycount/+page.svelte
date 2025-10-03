@@ -32,123 +32,88 @@
   {/each}
 </div>
 </header>
-  
 
-<section>
-  <h1>Mon Profil</h1>
-  <div class="profile-section">
-      <div class="profile-info">
-        <h2>Informations Personnelles</h2>
-        <p>Nom </p>
-        <p></p>
-        <p>Prénom </p>
-        <p></p>
-        <p>Email </p>
-        <p></p>
-      </div>  
+<h1 class="profile-title">Mon Profil</h1>
+
+<section class="profile-section">
+  <h2 class="profile-subtitle">Informations Personnelles</h2>
+  <div class="profile-info">
+    <p>Nom : </p>
+    <p>Prénom : </p>
+    <p>Email : </p>
   </div>
-  </section>
-  <section>
-    <h1> MES COMMANDES  </h1>
-    <div class="order-section">
-      <div class="order-card">
-        <p class="campaign-title"> HêtreCampagne ESPAGNE</p>
-        <div class="order-details">
-          <p>Date : 15/11/2026</p>
-          <p>Numéro de commande : GR 20261115001</p>
-          <p>Quantité : 3</p>
-          <p>Prix Unitaire : 12€</p>
-          <p class="total-order">Total : 36€</p>
-        </div>  
-      </div>
-      <div class="order-card">
-        <p class="campaign-title">Campagne ESPAGNE</p>
-        <div class="order-details">
-          <p>Date : 15/11/2026</p>
-          <p>Numéro de commande : GR 20261115001</p>
-          <p>Quantité : 3</p>
-          <p>Prix Unitaire : 12€</p>
-          <p class="total-order">Total : 36€</p>
-        </div>  
-      </div>
-      <div class="order-card">
-        <p class="campaign-title">Campagne ESPAGNE</p>
-        <div class="order-details">
-          <p>Date : 15/11/2026</p>
-          <p>Numéro de commande : GR 20261115001</p>
-          <p>Quantité : 3</p>
-          <p>Prix Unitaire : 12€</p>
-          <p class="total-order">Total : 36€</p>
-        </div>  
-      </div>
-      <div class="order-card">
-        <p class="campaign-title">Campagne ESPAGNE</p>
-        <div class="order-details">
-          <p>Date : 15/11/2026</p>
-          <p>Numéro de commande : GR 20261115001</p>
-          <p>Quantité : 3</p>
-          <p>Prix Unitaire : 12€</p>
-          <p class="total-order">Total : 36€</p>
-        </div>  
-      </div>
-    </div>
-  </section>
+  <a href="/auth/mycount/edit" class="profile-edit-cta">Modifier</a>
+</section>
+<section class="order-section">
+  <h2 class="order-subtitle">MES COMMANDES</h2>
+  <div class="order-card">
+    <p class="campaign-title">GR 20261115001</p>
+    <div class="order-details">
+      <p>Date : 15/11/2026</p>
+      <p>Produits : HêtreCampagne</p>
+      <p>Quantité : 3</p>
+      <p>Prix Unitaire : 12€</p>
+      <p class="total-order">Total : 36€</p>
+    </div>  
+  </div>
+</section>
 
 <style>
 
-  .carousel {
-    height: 80vh;
-    width: 100vw;
-    left : 0;
-    position: relative;
-    z-index: 1;
-    margin-bottom : 4rem;
-  }
-  .carousel button {
-    position: absolute;
-    background: none;
-    border: none;
-    outline: none;
-    font-size: 2.6rem;
-    z-index: 2;
-    cursor: pointer;
-    color: rgb(243, 241, 241);
-    transform: translateY(-50%);
-    top: 50%;
-  }
-  .prev {
-    left: 5px;
-  }
-  .next {
-    right: 5px;
-  }
+.carousel {
+  height: 80vh;
+  width: 100vw;
+  left : 0;
+  position: relative;
+  z-index: 1;
+  margin-bottom : 4rem;
+}
 
-  .slide {
-    position: absolute;
-    height: 100%;
-    width: 100%;
-    opacity: 0;
-    transition: 0.4s ease-in-out;
-  }
-  .slide.active {
-    opacity: 1;
-  }
-  .slide img {
-    display: block;
-    height: 100%;
-    width: 100%;
-    object-fit: cover;
-  }
+/* .carousel button {
+  position: absolute;
+  background: none;
+  border: none;
+  outline: none;
+  font-size: 2.6rem;
+  z-index: 2;
+  cursor: pointer;
+  color: rgb(243, 241, 241);
+  transform: translateY(-50%);
+  top: 50%;
+}
+.prev {
+  left: 5px;
+}
+.next {
+  right: 5px;
+} */
 
-  h1 {
-    font-size: 2.5rem;
-    background: linear-gradient(90deg, #246e15, #000000);
-    -webkit-background-clip: text; /* nécessaire pour Chrome, Safari */
-    -webkit-text-fill-color: transparent; /* rend le texte transparent pour laisser apparaître le bg */
-    background-clip: text; /* support expérimental sur Firefox */
-    color: transparent; /* fallback */
-    margin-bottom: 2rem;
-  } 
+.slide {
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  opacity: 0;
+  transition: 0.4s ease-in-out;
+}
+.slide.active {
+  opacity: 1;
+}
+.slide img {
+  display: block;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.profile-title{
+  font-size: 2.5rem;
+  background: linear-gradient(90deg, #246e15, #000000);
+  -webkit-background-clip: text; /* nécessaire pour Chrome, Safari */
+  -webkit-text-fill-color: transparent; /* rend le texte transparent pour laisser apparaître le bg */
+  background-clip: text; /* support expérimental sur Firefox */
+  color: transparent; /* fallback */
+  margin-bottom: 2rem;
+} 
 
 .profile-section {
   margin: 2rem;
@@ -159,13 +124,15 @@
   border-radius: 0 0 0 10px;
   background-color: #f0f8ff;
   display : flex;
-  flex-direction : row;
+  flex-direction : column;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .profile-info {
-    margin-top: 1rem;
-    font-size: 1.2rem;
-    line-height: 1.6;
+  margin-top: 1rem;
+  font-size: 1.2rem;
+  line-height: 1.6;
 }
 
 .order-section {
@@ -179,6 +146,17 @@
   display : grid ; 
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 1rem;  
+}
+
+.profile-edit-cta {
+  margin-top: 1.5rem;
+  padding: 0.6rem 1.2rem;
+  background-color: #246e15;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  text-decoration: none;
 }
 
 .order-card {
