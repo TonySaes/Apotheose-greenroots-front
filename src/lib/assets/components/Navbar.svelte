@@ -50,8 +50,8 @@
   </div>
 </nav>
 {#if isConnexionModalOpen}
-  <div class="modal-backdrop" onclick={() => isConnexionModalOpen = false}>
-    <form method="POST" onsubmit={handleLoginForm} onclick={(event) => event.stopPropagation()}>
+  <div class="modal-backdrop" on:click={() => isConnexionModalOpen = false}>
+    <form method="POST" onsubmit={handleLoginForm} on:click={(event) => event.stopPropagation()}>
        <label>
             Email
             <input name="email" type="email">
