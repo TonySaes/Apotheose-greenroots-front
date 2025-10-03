@@ -2,40 +2,19 @@
   import { cart, removeFromCart, updateQuantity, clearCart } from "$lib/stores/cart";
   import { get } from "svelte/store";
 
-  // 🛒 TEST DE COMMANDE - Pour voir le design en action
-  let cartItems = [
-    {
-      id: 1,
-      name: "Chêne Royal Premium",
-      price: 3250, // 32.50€
-      quantity: 2,
-      image: "/img-trees/acacia.jpg"
-    },
-    {
-      id: 2,
-      name: "Érable du Canada",
-      price: 2400, // 24.00€
-      quantity: 1,
-      image: "/img-trees/erable.jpg"
-    },
-    {
-      id: 3,
-      name: "Hêtre Centenaire Bio",
-      price: 2800, // 28.00€
-      quantity: 1,
-      image: "/img-trees/hetre_commun.jpg"
-    }
-  ];
   
-  // Commenté temporairement
-  // $: cart.subscribe(value => {
-  //   cartItems = value;
-  // });
+  let cartItems = [ ];
+  
+   
+  $: cart.subscribe(value => {
+    cartItems = value;
+  });
 
   $: total = cartItems.reduce(
     (sum, item) => sum + (item.price / 100) * item.quantity,
     0
   );
+
 </script>
 
 <div class="cart-container">
