@@ -2,9 +2,7 @@
   import { login, auth, logout } from '$lib/stores/auth.js';
   import { cart } from "$lib/stores/cart";
   import Icon from "@iconify/svelte";
-  import { tick } from 'svelte';
     
-  
   let isConnexionModalOpen=$state(false); 
   const toggleModal = () => {
     isConnexionModalOpen = !isConnexionModalOpen;
@@ -18,7 +16,7 @@
     if (e.key === 'Escape') {
       isConnexionModalOpen = false;
     }
-  }
+  };
    let formData = $state({
         mail: '',
         password: ''
@@ -109,11 +107,7 @@
     aria-modal="true"
     tabindex="-1"
     onclick={closeOnBackdrop}
-    onkeydown={(event) => {
-      if (event.key === 'Escape') {
-        closeOnBackdrop(event);
-      }
-    }}
+    onkeydown={(event) => {closeOnEscapeKey(event)}}
   >
     <form 
       method="POST"
