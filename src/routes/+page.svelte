@@ -43,9 +43,6 @@
 
 <header>
 <div class="carousel">
-  <button class="prev" on:click={prev}>&#10096;</button>
-  <button class="next" on:click={next}>&#10097;</button>
-
   {#each slides as slide, index}
     <div class="slide" class:active={index === currentIndex}>
       <img src={slide.src} alt={slide.text[0]} />
@@ -53,8 +50,6 @@
         {#each slide.text as line}
           <p>{line}</p>
         {/each}
-
-
       </div>
     </div>
   {/each}
