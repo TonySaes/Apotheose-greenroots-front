@@ -22,25 +22,6 @@
    });
 </script>
 
-<header>
-<div class="carousel">
-  <button class="prev" on:click={prev}>&#10096;</button>
-  <button class="next" on:click={next}>&#10097;</button>
-
-  {#each slides as slide, index}
-    <div class="slide" class:active={index === currentIndex}>
-      <img src={slide.src} alt={slide.text[0]} />
-      <div class="slide-text">
-        {#each slide.text as line}
-          <p>{line}</p>
-        {/each}
-
-
-      </div>
-    </div>
-  {/each}
-</div>
-</header>
 
 <h1 class="campaign-catalog-title">Nos Campagnes</h1>
 <div class="campaign-catalog-container">
@@ -83,14 +64,4 @@
         margin: 15vh 0 3rem 0;
         text-align: center;
     }
-
-    h1 {
-		font-size: 2.5rem;
-		background: linear-gradient(90deg, #246e15, #000000);
-		-webkit-background-clip: text; /* nécessaire pour Chrome, Safari */
-		-webkit-text-fill-color: transparent; /* rend le texte transparent pour laisser apparaître le bg */
-		background-clip: text; /* support expérimental sur Firefox */
-		color: transparent; /* fallback */
-		margin-bottom: 2rem;
-	}
 </style>

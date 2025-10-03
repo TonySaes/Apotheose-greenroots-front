@@ -26,13 +26,6 @@
     border: 1px solid #ccc;
     border-radius: 8px;
     text-align: center;
-
-    background: #fff;
-    width:100%; 
-  }
-
-  .tree-img {
-    max-width: 100%;
     height: auto;
     max-width: 25%;
     background-color: #fff;
@@ -104,20 +97,9 @@
     border-radius: 10px 0px 10px 0px;
   }
 
-  .tree-card:hover .btn {
-    all : unset;
-    cursor : pointer;
-    display:inline-block;
-    text-decoration: none;
-    width: 40%;
-    color: white;
-    padding: 0.5rem 1rem;
-    border-radius: 15px 0 15px 0;
-    border-bottom: 2px solid #000000bb;
-    font-weight: bold;
-    background: linear-gradient(to right, #2e7d32, #2e7d32a6)
+  .btn:hover {
+    background: #1b5e20;
   }
-
    .progress-bar {
     width: 80%;
     height: 15px;

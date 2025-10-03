@@ -73,8 +73,9 @@
           <p>{line}</p>
         {/each}
       </div>
-    {/each}
-  </div>
+	</div>
+{/each}
+</div>
 </header>
 
 
@@ -175,14 +176,6 @@
 		margin-bottom: 2rem;
 	}
 
-	main {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		padding-bottom: 10vh;
-	}
-
 	.presentation-text {
 		display: flex;
 		flex-direction: row;
@@ -233,7 +226,6 @@ h2 {
     justify-content: center;
     margin-bottom: 5rem;
   }
-}
 
 	.slide-text {
 		position: absolute;
@@ -252,12 +244,6 @@ h2 {
 		padding-bottom: 10vh;
 	}
 
-	.campaign-container {
-		height: 50vh;
-		width: 100vw;
-		display: flex;
-		flex-direction: row;
-	}
   .card-container {
     margin-top : 2rem;
     height: 40vh;
