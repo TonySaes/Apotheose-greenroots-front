@@ -1,35 +1,61 @@
 <script>
-    import { campaignProgress } from "../../utils/ProgressCampaign.js"
-    export let id;
-    export let name;
-    export let image;
-    export let begin_date;
-    export let end_date;
-    export let trees = [];
+  import { campaignProgress } from "../../utils/ProgressCampaign.js";
+  import { formatDateToDisplay, formatDateToIso } from "../../utils/DateFormatter.js";
 
-function formatDate(dateString) {
-    if (!dateString) return "";
-    return new Date(dateString).toLocaleDateString("fr-FR", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric"
-    });
-  }
+  export let id;
+  export let name;
+  export let image;
+  export let begin_date;
+  export let end_date;
+  export let trees = [];
 
+  // Ensure dates are in ISO format for metadata
+  const beginIso = formatDateToIso(begin_date);
+  const endIso = formatDateToIso(end_date);
+
+  // Date in local format for display
+  const beginDisplay = formatDateToDisplay(begin_date);
+  const endDisplay = formatDateToDisplay(end_date);
+
+  // Progress percentage
+  $: progress = campaignProgress(trees);
 </script>
 
-<article class="campaign-card" aria-labelledby={`title-${id}`}>
-  <img src={image} alt={`Campagne ${name}`} class="campaign-img" loading="lazy"/>
+<article 
+  class="campaign-card" 
+  aria-labelledby={`title-${id}`} 
+  itemscope 
+  itemtype="http://schema.org/Event"
+>
+  <!-- Metadata of the event -->
+  <meta itemprop="name" content={name}>
+  <meta itemprop="image" content={image}>
+  <meta itemprop="startDate" content={begin_date}>
+  <meta itemprop="endDate" content={end_date}>
+
+  <img 
+    src={image} 
+    alt={`Campagne ${name}`} 
+    class="campaign-img" 
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    itemprop="image"
+  />
   <div class="overlay">
-    <h3 class="card-title" id={`title-${id}`}>{name}</h3>
+    <h3 class="card-title" id={`title-${id}`} itemprop="name">{name}</h3>
     <div class="date-container">
-      <p class="date">Début: {formatDate(begin_date)}</p>
-      <p class="date">Fin: {formatDate(end_date)}</p>
+      <p class="date">
+        Début: 
+        <time datetime={beginIso}></time>{beginDisplay}</p>
+      <p class="date">
+        Fin: 
+        <time datetime={endIso}></time>{endDisplay}</p>
     </div>
-    <div class="progress-bar" role="progressbar" aria-valuenow={campaignProgress(trees)} aria-valuemin="0" aria-valuemax="100" aria-label="Progression de la campagne">
-      <div class="progress" style="width: {campaignProgress(trees)}%;"></div>
+    <div class="progress-bar" role="progressbar" aria-valuenow={progress} aria-valuemin="0" aria-valuemax="100" aria-label="Progression de la campagne">
+      <div class="progress" style="width: {progress}%;"></div>
     </div>
-    <p class="progress-text">{campaignProgress(trees)}% de l'objectif atteint</p>
+    <p class="progress-text">{progress}% de l'objectif atteint</p>
     <a href={`/campaigns/${id}`} class="btn">Voir détails</a>
   </div>
 </article>
