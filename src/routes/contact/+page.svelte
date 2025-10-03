@@ -62,6 +62,7 @@
 <style>
     .contact {
         background-color: blanchedalmond;
+        /* background-color: #E8EAE7; */
         max-width: 720px;
         margin-top: 9rem;
         padding: 2rem;
@@ -70,6 +71,12 @@
         box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
         border: 1px solid rgba(255, 255, 255, 0.2);
     }
+    /* .contact:hover {
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        transform: translateY(-5px);
+        transition: all 0.3s ease;
+        background: linear-gradient(135deg, #E8EAE7, #DBFEDC);
+    } */
 
     .contact h1 {
         margin-bottom: 2rem;
