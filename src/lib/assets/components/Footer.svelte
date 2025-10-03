@@ -11,13 +11,13 @@
     <div class="footer-links">
         <ul>
             <li><a href="/legal">Mentions Légales</a></li>
-            <li><a href="/cart/contact">Contact</a></li>
+            <li><a href="/contact">Contact</a></li>
         </ul>
         <p>© 2025 GreenRoots. Tous droits réservés.</p>
         <ul class="social-media-icons">
-  <li><a href="https://facebook.com"><img src={fbIcon} alt="Facebook"></a></li>
-  <li><a href="https://instagram.com"><img src={igIcon} alt="Instagram"></a></li>
-  <li><a href="https://tiktok.com"><img src={tkIcon} alt="TikTok"></a></li>
+  <li><a href="https://facebook.com" target="_blank"><img src={fbIcon} alt="Facebook"></a></li>
+  <li><a href="https://instagram.com" target="_blank"><img src={igIcon} alt="Instagram"></a></li>
+  <li><a href="https://tiktok.com" target="_blank"><img src={tkIcon} alt="TikTok"></a></li>
 </ul>
     </div>
 </footer>
@@ -63,7 +63,7 @@
     }
 
     ul li a:hover {
-        color: #e8ff68;
+        text-decoration: underline;
     }
 
     footer > img {
@@ -75,6 +75,8 @@
         height: 50px;
         margin-right: 20px;
         filter : hue-rotate(45deg);
+        filter : saturate(500%);
+        transition : ease-in-out 1s;
     }
 
     .social-media-icons {
@@ -91,7 +93,7 @@
     }
 
     .social-media-icons img:hover {
-        transform: scale(1.3);
+        transform: scale(1.2);
         transition: transform 0.3s ease;
     }
 
