@@ -1,18 +1,57 @@
 <script>
   import { onMount } from "svelte";
-  
+  import { login, auth } from "$lib/stores/auth.js";
+
+  let formData = $state({
+    mail: "",
+    password: "",
+    confirmPassword: ""
+  });
+  let errorMsg = $state("");
+  let successMsg = $state("");
+
+  //API call for registering 
+
+  async function fetchRegisterUser() {
+    try {
+        const response = await fetch("http://localhost:3000/api/auth/register", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(formData)
+        });
+        if (!response.ok) throw new Error("Erreur API : " + response.status);
+        const data = await response.json();
+        login({ token: data.token, mail: formData.mail });
+        formData = { mail: "", password: "", confirmPassword: "" };
+
+        successMsg = "Inscription réussie !";
+        setTimeout(() => { successMsg = ""; }, 3000);
+        return response.json();
+    } catch (error) {
+        errorMsg = "Erreur lors de l'inscription : " + error.message;
+        setTimeout(() => { errorMsg = ""; }, 5000);
+    }
+  };
    onMount(() => {
     document.title = "Créer un compte - GreenRoots";
    }); 
 </script>
+
 <h1 class="signup-title">Créer un compte</h1>
 <section class="signup-form">
-    <form method="POST">
-        <label for="email">Email
-            <input id="email" name="email" type="email">
+    <form 
+      method="POST"
+      onsubmit={(event) => {
+        event.preventDefault();
+        fetchRegisterUser();
+      }}>
+        <label for="mail">Email
+            <input id="mail" name="mail" type="email" bind:value={formData.mail} required>
         </label>
         <label class="password-field" for="password">Mot de passe
-            <input id="password" name="password" type="password">
+            <input id="password" name="password" type="password" bind:value={formData.password} required>
             <div class="password-tooltip">
                 <strong>Exigences du mot de passe :</strong><br>
                 • 6 caractères minimum<br>
@@ -23,10 +62,16 @@
             </div>
         </label>
         <label for="confirmPassword">Confirmer le mot de passe
-            <input id="confirmPassword" name="confirmPassword" type="password">
+            <input id="confirmPassword" name="confirmPassword" type="password" bind:value={formData.confirmPassword} required>
         </label>
         <button type="submit">Créer un compte</button>
     </form>
+    {#if errorMsg}
+        <p style="color: red; margin-top: 1rem;">{errorMsg}</p>
+    {/if}
+    {#if successMsg}
+        <p style="color: green; margin-top: 1rem;">{successMsg}</p>
+    {/if}
 </section>
 <style>
     .signup-title {
