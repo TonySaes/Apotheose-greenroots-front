@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { addToCart } from "$lib/stores/cart.js";
   import { treeProgress } from "$lib/utils/ProgressTree.js";
+  import { formatPriceToDisplay } from "$lib/utils/PriceFormatter.js";
 
   export let params;
 
@@ -27,14 +28,14 @@
 
    onMount(() => {
     fetchTree();
-    document.title = tree ? tree.name : "Détails de l'arbre";
+    document.title = "Détails de l'arbre - GreenRoots";
   });
 </script>
 
 {#if tree}
 <section class="tree-detail" itemscope itemtype="http://schema.org/Product">
   <div class="tree-detail__media">
-    <img src={tree.image} alt={tree.name} itemprop="image" />
+    <img src={tree.image} alt={tree.name} itemprop="image" loading="eager" />
   </div>
 
   <div class="tree-detail__info">
@@ -43,8 +44,8 @@
       <h2 class="latin">{tree.latin_name}</h2>
     </hgroup>
 
-    <div class="buy-panel" aria-live="polite">
-      <p class="price"><strong>{(tree.price/100)} €</strong></p>
+    <div class="buy-panel">
+      <p class="price"><strong>{formatPriceToDisplay(tree.price)}</strong></p>
       <button class="btn-primary" onclick={() => addToCart(tree)}>
         Ajouter au panier
       </button>
@@ -53,7 +54,14 @@
 
     <div class="progress-wrap">
       <p class="progress-label">{treeProgress(tree.stock, tree.quantity)}% de l'objectif atteint</p>
-      <div class="progress-bar">
+      <div 
+        class="progress-bar"
+        role="progressbar" 
+        aria-valuenow={treeProgress(tree.stock, tree.quantity)} 
+        aria-valuemin="0" 
+        aria-valuemax="100" 
+        aria-label="Progression de la plantation"
+      >
         <div class="progress" style="width: {treeProgress(tree.stock, tree.quantity)}%"></div>
       </div>
     </div>
@@ -70,7 +78,7 @@
 
   <!-- Sticky CTA mobile -->
   <div class="sticky-cta" role="region" aria-label="Actions rapides">
-    <span class="sticky-cta__price">{(tree.price/100)} €</span>
+    <span class="sticky-cta__price">{formatPriceToDisplay(tree.price)}</span>
     <button class="btn-primary" onclick={() => addToCart(tree)}>Ajouter au panier</button>
   </div>
 </section>
@@ -206,6 +214,7 @@
 .campaign-link {
   display : flex;
   justify-content: space-between;
+  margin-bottom: 4rem;
 }
 .description p { 
   margin: 0; 
@@ -246,21 +255,20 @@
   font-size: 1.05rem;
 }
 
-/* Responsive */
-@media (max-width: 1024px) {
-  .tree-detail {
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-    padding: clamp(.75rem, 3vw, 1rem);
-  }
-  .buy-panel { grid-template-columns: 1fr auto; }
-}
+
 @media (max-width: 720px) {
   .sticky-cta { 
     display: flex; 
-    padding-bottom: calc(.75rem + env(safe-area-inset-bottom, 0px));
+    bottom: -4rem;
   }
-  /* Masquer le CTA principal, garder le sticky */
   .buy-panel .btn-primary { display: none; }
-}
+  .tree-detail { grid-template-columns: 1fr; margin-top: 5rem;}
+  .tree-detail__media { aspect-ratio: 16 / 9; }
+  .tree-detail__info { gap: .75rem; }
+  .tree-detail__titles h1 { font-size: 1.5rem; }
+  .tree-detail__titles .latin { font-size: 1rem; }
+  .buy-panel { grid-template-columns: 1fr; text-align: center; }
+  .price { font-size: 1.25rem; }
+  .progress-bar { height: 12px; }
+} 
 </style>
