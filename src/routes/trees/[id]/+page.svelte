@@ -63,7 +63,8 @@
     </article>
 
     <p class="campaign-link">
-      <a href="/campaigns/{tree.campaign_id}">{tree?.campaign?.name} →</a>
+      <a href="/campaigns/{tree.campaign_id}">{tree?.campaign?.name}</a>
+      <a href="/trees">Retour</a>
     </p>
   </div>
 
@@ -202,6 +203,10 @@
 }
 
 /* Campaign section */
+.campaign-link {
+  display : flex;
+  justify-content: space-between;
+}
 .description p { 
   margin: 0; 
   line-height: 1.6; 
