@@ -1,7 +1,7 @@
 <script>
   import { cart, removeFromCart, updateQuantity, clearCart } from "$lib/stores/cart";
 	import { onMount } from "svelte";
-  import { get } from "svelte/store";
+  
 
   // 🛒 TEST DE COMMANDE - Pour voir le design en action
   let cartItems = [
