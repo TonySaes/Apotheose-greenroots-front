@@ -69,7 +69,6 @@
       <div class="metric-card">
         <p class="metric-label">Échéance</p>
         <p class="metric-value">{formatDateToDisplay(campaign.end_date)}</p>
-        <p class="metric-hint">date de fin</p>
       </div>
     </section>
 
@@ -105,7 +104,7 @@
     </section>
     <!-- CTA STICKY MOBILE  -->
     <nav class="sticky-cta" aria-label="Actions campagne">
-      <a href={`/campaigns/${campaign.id}/trees`} class="btn btn-cta">Voir la liste des arbres</a>
+      <a href={`/trees?campaignId=${campaign.id}`} class="btn btn-cta">Voir la liste des arbres</a>
     </nav>
   </article>
 {:else}
@@ -113,7 +112,8 @@
 {/if}
 
 <style>
-  :root{
+/* Page wrapper */
+.campaign-page{
   --gr-green:#2e7d32;
   --gr-green-dark:#1b5e20;
   --gr-green-btn:#4CAF50;
@@ -126,17 +126,13 @@
   --radius:10px;
   --shadow:0 8px 24px rgba(0,0,0,.12);
   --pad-x:clamp(16px,4vw,48px);
-}
-
-/* Page wrapper */
-.campaign-page{
   display:block;
   background: #fff;
   color:#111;
   margin-top: 10rem;
 }
 
-
+/* Hero section */
 .campaign-hero{
   position:relative;
   min-height: clamp(240px, 42vw, 520px);
@@ -206,9 +202,6 @@
   font-size: clamp(1.15rem, 2.5vw, 1.6rem);
   font-weight:700; color: var(--gr-green-dark);
 }
-.metric-hint{
-  color:var(--gr-muted); font-size:.95rem; margin-top:.25rem;
-}
 
 /* Progress bar styles */
 .progress-wrap { display: grid; gap: .35rem; }
@@ -235,7 +228,7 @@
   padding: 12px var(--pad-x) 24px;
 }
 .campaign-desc{
-  max-width: none; /* pas de max-width comme demandé */
+  max-width: none; 
   font-size: clamp(1rem, 1.6vw, 1.08rem);
   line-height: 1.65;
   color:#222;
@@ -316,28 +309,17 @@
 }
 .btn-cta:hover{ background: var(--gr-green-dark); }
 
-/* Sticky CTA (mobile), en-dessous du contenu, au-dessus du footer) */
+/* Sticky CTA */
 .sticky-cta{
-  position: sticky; /* s’ancre en bas du viewport quand on scrolle */
   bottom: 0;
-  z-index: 10; /* sous la nav si elle est fixed/top, au-dessus du contenu */
   background: rgba(255,255,255,.85);
   backdrop-filter: blur(6px);
   border-top:1px solid var(--gr-border);
   padding: .6rem var(--pad-x);
-}
-@supports (position: fixed){
-  /* Variante plus ferme en mobile : fixed pour rester collé en bas */
-  @media (max-width: 767px){
-    .sticky-cta{
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      padding-bottom: max(.6rem, env(safe-area-inset-bottom));
-    }
-  }
+  margin-top: 2rem;
 }
 
-/* Utilitaires */
+/* Accessibility */
 .sr-only{
   position:absolute !important; width:1px; height:1px;
   padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0);
