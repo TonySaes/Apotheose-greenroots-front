@@ -70,14 +70,16 @@
 /* === Tree Card === */
 .tree-card {
   background: #ffffff;
+  width : 100%;
   border-radius: 18px;
   overflow: hidden;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
   transition: all 0.25s ease;
-  flex: 1 1 240px;
+  flex: 1 1 340px;
   max-width: 320px;
   display: flex;
   flex-direction: column;
+ margin: 1rem;
 }
 .tree-card:hover {
   transform: translateY(-6px);
@@ -85,7 +87,7 @@
 }
 .tree-img {
   width: 100%;
-  height: 220px;
+  height: 420px;
   object-fit: cover;
   border-bottom: 3px solid #e6e6e6;
   transition: transform 0.35s ease;
