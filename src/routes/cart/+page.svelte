@@ -8,7 +8,7 @@
       id: 1,
       name: "Chêne Royal Premium",
       price: 3250, // 32.50€
-      quantity: 2,
+      quantity: 3,
       image: "/img-trees/acacia.jpg"
     },
     {
