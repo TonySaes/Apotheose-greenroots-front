@@ -8,6 +8,7 @@
   export let begin_date;
   export let end_date;
   export let trees = [];
+  export let country;
 
   // Ensure dates are in ISO format for metadata
   const beginIso = formatDateToIso(begin_date);
@@ -21,7 +22,8 @@
   $: progress = campaignProgress(trees);
 </script>
 
-<article 
+<a
+  href={`/campaigns/${id}`}
   class="campaign-card" 
   aria-labelledby={`title-${id}`} 
   itemscope 
@@ -33,7 +35,10 @@
   <meta itemprop="startDate" content={begin_date}>
   <meta itemprop="endDate" content={end_date}>
   <meta itemprop="url" content={`/campaigns/${id}`}>
+  <meta itemprop="country" content={country}>
 
+
+<h3 class="card-title">{country?.name}</h3>
   <img 
     src={image} 
     alt={`Campagne ${name}`} 
@@ -43,8 +48,9 @@
     fetchpriority="low"
     itemprop="image"
   />
+  
   <div class="overlay">
-    <h3 class="card-title" id={`title-${id}`} itemprop="name">{name}</h3>
+     
     <div class="date-container">
       <p class="date">
         Début: 
@@ -57,40 +63,50 @@
       <div class="progress" style="width: {progress}%;"></div>
     </div>
     <p class="progress-text">{progress}% de l'objectif atteint</p>
-    <a href={`/campaigns/${id}`} class="btn">Voir détails</a>
+     <button 
+      class="btn"
+      on:click|stopPropagation={() => (window.location.href = `/campaigns/${id}`)}
+    >
+      Voir détails
+    </button>
   </div>
-</article>
+</a>
 
 <style>
   /* === CAMPAIGN CARD === */
   .campaign-card {
-    position: relative;
-    overflow: hidden;
-    background-color: #fff;
-    transition: transform .2s ease, box-shadow .2s ease;
-    width: 19vw;
-    aspect-ratio: 4 / 3;
-    padding-bottom: 0.5rem;
-    --overlay-top: clamp(48px, 12%, 80px);
-  }
+   position: relative;
+  overflow: hidden;
+  background: #888080e1;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  transition: transform .25s ease, box-shadow .25s ease;
+  width: 19vw;
+  aspect-ratio: 3 / 4;
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  position: relative;
+  cursor: pointer;
+  margin : 0.1rem;
+}
+  
   .campaign-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.15);
   }
   .campaign-img {
-    position: absolute;
-    inset: 0;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transform: scale(1);
-    transition: transform .35s ease;
-    z-index: 0;
+  height: 90%; 
+  object-fit: cover;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+  transition: transform 0.35s ease;
   }
   .campaign-card:hover .campaign-img,
   .campaign-card:focus-within .campaign-img {
-    transform: scale(1.02);
+    transform: scale(1.03);
   }
   .btn {
     pointer-events: auto;            
@@ -106,6 +122,7 @@
     align-self: end;
     justify-self: center;
     position: static;
+    cursor: pointer;
   }
 
   /* === OVERLAY === */
@@ -118,54 +135,39 @@
     grid-template-rows: 1fr auto auto  auto auto;
     gap: 0.5rem;
     opacity: 0;
-    transform: translateY(8px);
     transition: opacity .24s ease, transform .24s ease;
-
-    /* allow hover and let click on .btn */
+    background: linear-gradient( #ffffff00, gray);
+    
+   
     pointer-events: none;
     z-index: 1;
   }
 
-  /* dark overlay for readability */
-  .overlay::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(to top, rgba(0,0,0,.55) 0%, rgba(0,0,0,.25) 45%, rgba(0,0,0,0) 100%);
-    opacity: 0;
-    transition: opacity .24s ease;
-    z-index: -1;
-  }
-  .campaign-card:hover .overlay,
-  .campaign-card:focus-within .overlay {
+  .campaign-card:hover .overlay {
     opacity: 1;
     transform: translateY(0);
   }
-  .campaign-card:hover .overlay::before,
-  .campaign-card:focus-within .overlay::before {
-    opacity: 1;
-  }
 
   /* Block and text styles in overlay */
-  .overlay .card-title,
   .overlay p,
   .overlay .btn {
     color: #fff;
-    text-shadow: 0 1px 2px rgba(0,0,0,.35);
+    text-shadow: 0 1px 2px rgba(0,0,0,.35); 
   }
-  .overlay .card-title {
-    font-size: 1.1rem;
-    font-weight: 700;
-    background: rgba(0,0,0,.25);
-    margin: 0;
-    padding: 0.5rem 0.75rem;
-    position: absolute;
-    top: 0;
-    left: 0;
-    text-align: center;
-    width: 100%;
+
+  .card-title {
+  text-align: center;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 0.6rem 0;
+  margin: 0;
+  background-color: #00533f;
+  border-bottom: 2px solid #00000000;
   }
+
   .date-container {
     display: flex;
     justify-content: space-between;
