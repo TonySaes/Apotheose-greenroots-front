@@ -32,7 +32,7 @@
     } catch (err) {
       console.error("Erreur fetchUserInfo :", err);
     }
-  }
+  };
 
   async function fetchUserOrders() {
     const token = localStorage.getItem('token');
@@ -84,9 +84,16 @@
       <div><dt>Nom</dt><dd>{user.lastname}</dd></div>
       <div><dt>Prénom</dt><dd>{user.firstname}</dd></div>
       <div><dt>Email</dt><dd>{user.mail}</dd></div>
+      <div><dt>Téléphone</dt><dd>{user.phone_number}</dd></div>
+      <div><dt>Adresse</dt><dd>{user.address_number} {user.address_streetname}</dd></div>
+      <div><dt>Code Postal</dt><dd>{user.postal_code}</dd></div>
+      <div><dt>Ville</dt><dd>{user.city}</dd></div>
+      <!-- <div><dt>Pays</dt><dd>{user.country}</dd></div> -->
     </dl>
-
-  <a href="/auth/mycount/edit" class="profile-edit-cta">Modifier</a>
+  <div class="profile-cta">
+    <a href="/auth/mycount/edit" class="profile-edit-cta">Modifier</a>
+    <button class="profile-delete-cta">Supprimer mon compte</button>
+  </div>
 </section>
 <section class="order-section">
   <h2 class="order-subtitle">Mes commandes</h2>
