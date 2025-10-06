@@ -52,13 +52,12 @@
 
 <style>
   .tree-catalog-container {
-    display: grid;
-    gap: 1.5rem;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    margin-bottom: 2rem;
-  }
-
- /* Override in catalog */
+     display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); 
+  gap: 1.5rem;
+  width: 100%;
+  padding: 2rem;
+}
   :global(.tree-catalog-container .tree-card) {
     max-width: none;
     width: 100%;

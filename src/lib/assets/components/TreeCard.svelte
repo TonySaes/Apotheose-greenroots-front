@@ -36,17 +36,21 @@
     fetchpriority="low"
     itemprop="image" 
   />
-  <h3 class="tree-name" id={`tree-title-${id}`} itemprop="name">{name}</h3>
-  <p class="progress-text" >{progress}% de l'objectif atteint</p>
-  <div 
-    class="progress-bar"
-    role="progressbar" 
-    aria-valuenow={progress} 
-    aria-valuemin="0" 
-    aria-valuemax="100" 
-    aria-label="Progression de la plantation"
-  >
-    <div class="progress" style="width: {progress}%"></div>
+  <div class="tree-info"
+    <h3 class="tree-name" id={`tree-title-${id}`} itemprop="name">{name}</h3>
+    <div class = "progrees-section">
+      <div 
+        class="progress-bar"
+        role="progressbar" 
+        aria-valuenow={progress} 
+        aria-valuemin="0" 
+        aria-valuemax="100" 
+        aria-label="Progression de la plantation"
+      >
+        <div class="progress" style="width: {progress}%">
+      </div>
+      <p class="progress-text" >{progress}% de l'objectif atteint</p>
+    </div>
   </div>
   <p class="tree-price">Prix unitaire : {formattedPrice}</p>
   <div class="btn-container">
@@ -62,98 +66,117 @@
   </div>
 </article>
 
-
 <style>
-  /* === TREE CARD === */
-  .tree-card {
-    flex: 1 1 0%;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    text-align: center;
-    height: auto;
-    max-width: 25%;
-    background-color: #fff;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    position: relative;
-    background-color: #E8EAE7;
-  }
-  .tree-card:hover {
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    transform: translateY(-5px);
-    transition: all 0.3s ease;
-    background: linear-gradient(135deg, #E8EAE7, #DBFEDC);
-  }
-  .tree-img {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-top-left-radius: 8px;
-    border-top-right-radius: 8px;
-  }
-  .tree-name {
-    background-color: #9d9d9d62;
-    text-align: center;
-    display: flex;
-    font-size: large;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    height: 10%;
-    color: white;
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 10;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .tree-price {
-    font-size: 1.2rem;
-    margin: 0.5rem 0;
-    text-decoration: underline;
-    align-self: flex-start;
-    margin-left: 1rem;
-    margin-bottom: 1rem;
-  }
-  .btn-container {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    width: 90%;
-    margin-top: auto;
-    padding: 1rem 0;
-    margin : 0 1rem;
-  }
-  .btn {
-    display: inline-block;
-    text-decoration: none;
-    color: white;
-    background: #2e7d32;
-    padding: 0.2rem 1rem;
-    border-radius: 4px;
-    font-weight: bold;
-    border-radius: 10px 0px 10px 0px;
-  }
-  .btn:hover {
-    background: #1b5e20;
-  }
+/* === Tree Card === */
+.tree-card {
+  background: #ffffff;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+  transition: all 0.25s ease;
+  flex: 1 1 240px;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+}
+.tree-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+.tree-img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-bottom: 3px solid #e6e6e6;
+  transition: transform 0.35s ease;
+}
+.tree-card:hover .tree-img {
+  transform: scale(1.03);
+}
+.tree-info {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex-grow: 1;
+}
 
-  /* === PROGRESS BAR === */
-   .progress-bar {
-    width: 80%;
-    height: 15px;
-    background: #ddd;
-    border-radius: 10px;
-    overflow: hidden;
-    margin : 1rem;
+
+.tree-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #2e7d32;
+  text-align: center;
+  margin: 0.5rem 0 1rem;
+  letter-spacing: 0.5px;
+}
+.tree-price {
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: center;
+  color: #1b5e20;
+  margin-top: 0.5rem;
+}
+.btn-container {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1rem;
+  gap: 0.5rem;
+}
+
+.btn {
+  flex: 1;
+  text-align: center;
+  padding: 0.5rem 0.8rem;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.25s ease;
+  cursor: pointer;
+}
+.btn-outline {
+  border: 2px solid #2e7d32;
+  color: #2e7d32;
+  background: transparent;
+}
+.btn-outline:hover {
+  background: rgba(46, 125, 50, 0.1);
+}
+.btn-fill {
+  border: none;
+  background: linear-gradient(90deg, #43a047, #2e7d32);
+  color: #fff;
+}
+.btn-fill:hover {
+  background: linear-gradient(90deg, #4caf50, #1b5e20);
+}  
+  
+/* === Progress Bar === */
+.progress-section {
+  margin: 0.5rem 0;
+}
+.progress-bar {
+  background: #e0e0e0;
+  border-radius: 999px;
+  height: 10px;
+  overflow: hidden;
+  margin-bottom: 0.3rem;
+}
+.progress {
+  height: 100%;
+  background: linear-gradient(90deg, #43a047, #2e7d32);
+  transition: width 0.4s ease;
+}
+.progress-text {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  color: #444;
+}
+/* Responsive */
+@media (max-width: 700px) {
+  .tree-card {
+    max-width: 100%;
   }
-  .progress {
-    height: 100%;
-    background: #2e7d32;
-    transition: width 0.3s ease;
-  }
+}
 </style>
