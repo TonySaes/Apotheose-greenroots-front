@@ -1,10 +1,11 @@
 <script>
   import { onMount } from "svelte";
-
   import { formatDateToDisplay, formatDateToIso } from "../../../lib/utils/DateFormatter.js";
   import { formatPriceToDisplay } from "../../../lib/utils/PriceFormatter";
+
   let user = {};
   let orders = [];
+  let showConfirmDelete = false;
 
   // Carousel
   let currentIndex = 0;
@@ -77,6 +78,15 @@
   const dateDisplay = (date) => formatDateToDisplay(date);
   const priceDisplay = (price) => formatPriceToDisplay(price);
 
+  // Modal handlers
+  function openConfirmDelete() {
+    showConfirmDelete = true;
+  }
+
+  function closeConfirmDelete() {
+    showConfirmDelete = false;
+  }
+
   onMount(() => {
     fetchMe();
     fetchUserOrders();
@@ -115,7 +125,7 @@
     <a href="/auth/mycount/edit" class="cta edit">Modifier</a>
     <button 
       class="cta delete"
-      onclick={deleteAccount}
+      onclick={openConfirmDelete}
     >Supprimer mon compte
     </button>
   </div>
@@ -168,6 +178,27 @@
     <p>Aucune commande trouvée.</p>
   {/if}
 </section>
+<!-- Modal -->
+{#if showConfirmDelete}
+  <div 
+    class="modal-backdrop" 
+    role="dialog" 
+    aria-modal="true" 
+    aria-labelledby="confirmDeleteTitle"
+  >
+    <div class="modal-content">
+      <h2 id="confirmDeleteTitle">Confirmer la suppression</h2>
+      <p>
+        Êtes-vous sûr de vouloir supprimer votre compte ? 
+        <span class="warning-text">Cette action est irréversible.</span>
+      </p>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick={closeConfirmDelete}>Annuler</button>
+        <button class="btn-confirm" onclick={deleteAccount}>Oui, supprimer</button>
+      </div>
+    </div>
+  </div>
+{/if}
 
 <style>
 
@@ -290,4 +321,74 @@
   color: #ff0000;
   margin-top: 0.5rem;
 }
+
+  /* === Modale backdrop === */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+  }
+
+  /* === Modal container === */
+  .modal-content {
+    background: #fff;
+    padding: 2rem;
+    border-radius: 1rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    width: min(90%, 400px);
+    text-align: center;
+    animation: fadeIn 0.25s ease-in-out;
+  }
+  #confirmDeleteTitle {
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+    color: var(--color-primary, #1c6b48);
+  }
+  .modal-content p {
+    margin-bottom: 1.5rem;
+    line-height: 1.4;
+  }
+  .warning-text {
+    color: #b30000;
+    font-weight: 600;
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+  }
+  .btn-cancel,
+  .btn-confirm {
+    padding: 0.6rem 1.4rem;
+    border-radius: 8px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.15s ease;
+  }
+  .btn-cancel {
+    background-color: #f5f5f5;
+    color: #333;
+  }
+  .btn-cancel:hover {
+    transform: scale(1.05);
+  }
+  .btn-confirm {
+    background-color: #c0392b;
+    color: white;
+  }
+
+  .btn-confirm:hover {
+    transform: scale(1.05);
+    background-color: #a93226;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
 </style>
