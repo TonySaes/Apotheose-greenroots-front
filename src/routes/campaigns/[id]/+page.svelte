@@ -104,7 +104,7 @@
     </section>
     <!-- CTA STICKY MOBILE  -->
     <nav class="sticky-cta" aria-label="Actions campagne">
-      <a href={`/trees?campaignId=${campaign.id}`} class="btn btn-cta">Voir la liste des arbres</a>
+      <a href={`/trees?campaign_id=${campaign.id}`} class="btn btn-cta">Voir la liste des arbres</a>
     </nav>
   </article>
 {:else}

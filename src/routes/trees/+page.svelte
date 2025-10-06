@@ -3,11 +3,26 @@
   import TreeCard from "../../lib/assets/components/TreeCard.svelte";
 
   let trees = [];
-
+  const current = new URL(window.location.href);
+  const campaign_id = Number(current.searchParams.get('campaign_id'));
+  const qs = new URLSearchParams({campaign_id: String(campaign_id)});
 
   // Appel API
   async function fetchTrees() {
     try {
+      // Query param to filter by campaign ID
+      if (campaign_id) {
+        qs.set('campaign_id', campaign_id);
+        const response = await fetch(`http://localhost:3000/api/trees?${qs.toString()}`, {
+          method: 'GET',
+          headers: { "Content-Type": "application/json" }
+          });
+          if (!response.ok) throw new Error ("Erreur API :" + response.status);
+          
+          const data = await response.json();
+          trees = data.trees;
+          return;
+      }
       const response = await fetch('http://localhost:3000/api/trees', {
         method: 'GET',
         headers: { "Content-Type": "application/json" }
