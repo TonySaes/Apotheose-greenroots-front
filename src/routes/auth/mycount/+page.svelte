@@ -49,7 +49,28 @@
     } catch (err) {
       console.error("Erreur fetchUserOrders :", err);
     }
-  }
+  };
+
+  // API calls to delete account
+  async function deleteAccount() {
+    const token = localStorage.getItem('token');
+    try {
+      const response = await fetch('http://localhost:3000/api/users/me', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
+      });
+      if (!response.ok) throw new Error('Erreur : ' + response.status);
+      // Clear user data and token
+      user = {};
+      orders = [];
+      localStorage.removeItem('token');
+      localStorage.removeItem('mail');
+      // Redirect to home page after account deletion
+      window.location.href = '/';
+    } catch (err) {
+      console.error("Erreur lors de la suppression du compte :", err);
+    }
+  };
 
   // date and price formatting for order display
   const dateIso = (date) => formatDateToIso(date);
@@ -92,7 +113,11 @@
     </dl>
   <div class="profile-cta">
     <a href="/auth/mycount/edit" class="profile-edit-cta">Modifier</a>
-    <button class="profile-delete-cta">Supprimer mon compte</button>
+    <button 
+      class="profile-delete-cta"
+      onclick={deleteAccount}
+    >Supprimer mon compte
+    </button>
   </div>
 </section>
 <section class="order-section">
