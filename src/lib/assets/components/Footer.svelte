@@ -64,7 +64,7 @@
     /* === FOOTER === */
     .footer {
       height: 80px;
-      background-color: #9d9d9d;
+      background-color: #ffffff56;
       display: flex;
       align-items: center;
       justify-content: space-between;
