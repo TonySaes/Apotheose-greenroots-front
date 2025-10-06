@@ -3,12 +3,12 @@
   import { formatDateToDisplay, formatDateToIso } from "../../../lib/utils/DateFormatter.js";
   import { formatPriceToDisplay } from "../../../lib/utils/PriceFormatter";
 
-  let user = {};
-  let orders = [];
-  let showConfirmDelete = false;
+  let user = $state({});
+  let orders = $state([]);
+  let showConfirmDelete = $state(false);
 
   // Carousel
-  let currentIndex = 0;
+  let currentIndex = $state(0);
   const slides = [
     { src: "/img-trees/carousel1.webp",},
     { src: "/img-trees/carousel2.webp",},
@@ -82,7 +82,6 @@
   function openConfirmDelete() {
     showConfirmDelete = true;
   }
-
   function closeConfirmDelete() {
     showConfirmDelete = false;
   }
