@@ -2,9 +2,19 @@
   import { login, auth, logout } from '$lib/stores/auth.js';
   import { cart } from "$lib/stores/cart";
   import Icon from "@iconify/svelte";
-    
-  let isConnexionModalOpen=$state(false); 
-  const toggleModal = () => {
+  
+  // State management
+  let isConnexionModalOpen = $state(false);
+  let isMenuOpen = $state(false);
+  let formData = $state({
+       mail: '',
+       password: ''
+   });
+   let errorMsg = $state('');
+   let successMsg = $state('');
+
+  // DOM event handlers
+  function toggleModal() {
     isConnexionModalOpen = !isConnexionModalOpen;
   };
   function closeOnBackdrop(e) {
@@ -17,47 +27,49 @@
       isConnexionModalOpen = false;
     }
   };
-   let formData = $state({
-        mail: '',
-        password: ''
-    });
-    let errorMsg = '';
-    let successMsg = '';
+  function handleLogout() {
+    logout();
+  }
+  function toggleMenu() {
+    isMenuOpen = !isMenuOpen;
+  }
+  function closeMenu() {
+    isMenuOpen = false;
+  }
 
-    // API call for form login
-    async function loginFetch() {
-        const { token } = auth.get();
-        try {
-            const response = await fetch('http://localhost:3000/api/auth/login', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(formData)
-            });
-            if (!response.ok) throw new Error('Erreur API :' + response.status);
-            if (response.status === 401) {
-                logout();
-                throw new Error('Unauthorized');
-            }
-            const data = await response.json();
-            login({ token: data.token, mail: formData.mail });
+  // API call for form login
+  async function loginFetch() {
+      const { token } = auth.get();
+      try {
+          const response = await fetch('http://localhost:3000/api/auth/login', {
+              method: 'POST',
+              headers: {
+                  'Content-Type': 'application/json',
+              },
+              body: JSON.stringify(formData)
+          });
+          if (!response.ok) throw new Error('Erreur API :' + response.status);
+          if (response.status === 401) {
+              logout();
+              throw new Error('Unauthorized');
+          }
+          const data = await response.json();
+          login({ token: data.token, mail: formData.mail });
 
-            // Optionally reset form fields
-            formData = { mail: '', password: '' };
-            successMsg = 'Connexion réussie !';
+          // Optionally reset form fields
+          formData = { mail: '', password: '' };
+          successMsg = 'Connexion réussie !';
 
-            // Clear success message after 3 seconds
-            setTimeout(() => { successMsg = ''; }, 3000);
-            isConnexionModalOpen = false;
-        } catch (err) {
-            console.error('Erreur login :', err);
-            errorMsg = 'Erreur de connexion. Veuillez réessayer.';
-            // Clear error message after 5 seconds
-            setTimeout(() => { errorMsg = ''; }, 5000);
-        }
-    }
-
+          // Clear success message after 3 seconds
+          setTimeout(() => { successMsg = ''; }, 3000);
+          isConnexionModalOpen = false;
+      } catch (err) {
+          console.error('Erreur login :', err);
+          errorMsg = 'Erreur de connexion. Veuillez réessayer.';
+          // Clear error message after 5 seconds
+          setTimeout(() => { errorMsg = ''; }, 5000);
+      }
+  }
 </script>
 
 <nav> 
@@ -66,7 +78,6 @@
     <img src="/greenroots-logo-blanc.webp" alt="logo GreenRoots blanc" class="logo-navbar"/>
     </a>
   </div>
-
   <div class="nav-links">
     <div class="nav-links-pages">
       <ul>
@@ -74,10 +85,9 @@
         <li><a href="/trees">Arbres</a></li>
       </ul>
     </div>
-
-
   <div class="nav-links-log">
-    <ul>        
+    <ul>
+      {#if !$auth.token}        
         <li>
           <button
           class="connexion-button" 
@@ -88,7 +98,17 @@
             Connexion
           </button>
         </li>
-        <li><a href="/auth/signup">Inscription</a></li>    
+        <li><a href="/auth/signup">Inscription</a></li>
+      {:else}
+        <li><a href="/auth/mycount">Mon profil</a></li>
+        <li>
+          <button
+          class="connexion-button" 
+          onclick={handleLogout}>
+            Déconnexion
+          </button>
+        </li>
+      {/if}    
         <li class="cart-wrapper"><a href="/cart" class="cart-link">
           <Icon icon="mdi:cart" width="24" height="24" />
           {#if $cart.length > 0}
@@ -100,6 +120,23 @@
       </ul>
     </div>
   </div>
+  <div class="burger-menu" onClick={toggleMenu}>
+    &#9776;
+  </div>
+  {#if isMenuOpen}
+    <div class="nav-links open">
+      <div class="close-button" onClick={closeMenu}>
+        &times; <!-- croix pour fermer -->
+      </div>
+      <ul>
+        <li><a href="/campaigns" onClick={closeMenu}>Campagnes</a></li>
+        <li><a href="/trees" onClick={closeMenu}>Arbres</a></li>
+        <li><a href="/auth/login" onClick={closeMenu}>Connexion</a></li>
+        <li><a href="/auth/signup" onClick={closeMenu}>Inscription</a></li>
+        <li><a href="/cart" onClick={closeMenu}>Panier</a></li>
+      </ul>
+    </div>
+  {/if}
 </nav>
 {#if isConnexionModalOpen}
   <div 
@@ -141,9 +178,13 @@
             • 1 caractère spécial
           </div>
         </label>
-
+        {#if errorMsg}
+          <p class="error-message" role="alert">{errorMsg}</p>
+        {/if}
+        {#if successMsg}
+          <p class="success-message" role="alert">{successMsg}</p>
+        {/if}
         <button type="submit" class="login-button">Se connecter</button>
-
         <p class="signup-link">
           Pas encore de compte ? 
           <button 
@@ -151,7 +192,7 @@
             class="link-button"
             onclick={() => {
               isConnexionModalOpen = false;
-              // Navigate to signup - you might want to use your router here
+              // Navigate to signup
               window.location.href = '/auth/signup';
             }}
           >
@@ -164,6 +205,7 @@
 {/if}
 
 <style>
+  /* === NAVBAR === */
   nav {
     height : 10vh;
     width :100%;
@@ -189,7 +231,6 @@
     align-items: center;
     width: 50%;
   }
-  
   ul {
     list-style-type: none;
     display: flex;
@@ -197,7 +238,6 @@
     align-items: center;
     padding: 0;
   }
-
   .nav-links-pages li a,
   .nav-links-log li a {
     text-decoration: none;
@@ -220,19 +260,23 @@
     color: #ffffff;
     text-shadow: 0px 0px 12px rgb(255, 255, 255) ;
   }
-
   .logo-navbar:hover {
-        filter : hue-rotate(90deg);
-        filter : saturate(500%);
-        transition : ease-in-out 1s;
-    }
+    filter : hue-rotate(90deg);
+    filter : saturate(500%);
+    transition : ease-in-out 1s;
+  }
 
   li a:hover {
     color: #ffffff;
     text-shadow: 0px 0px 12px rgb(255, 255, 255) ;
-
   }
-
+  /* BURGER MENU */
+  .burger-menu {
+    display: none;
+    font-size: 2rem;
+    cursor: pointer;
+    color: white;
+  }
   img {  background: none;
     border: none;
     color: inherit;
@@ -242,7 +286,7 @@
     font: inherit;
     width: 20%;
   }
-
+  /* Connexion Modal*/
   .modal-backdrop {
     position: fixed;
     top: 0;
@@ -255,7 +299,6 @@
     align-items: center;
     z-index: 1000; /* Plus élevé que la navbar (10) */
   }
-
   .modal-backdrop .login-form {
     background: white;
     padding: 2rem;
@@ -264,13 +307,11 @@
     width: 90%;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
   }
-
   .modal-backdrop label {
     display: block;
     margin-bottom: 1rem;
     font-weight: bold;
   }
-
   .modal-backdrop input {
     width: 100%;
     padding: 0.5rem;
@@ -279,7 +320,6 @@
     margin-top: 0.25rem;
     box-sizing: border-box;
   }
-
   .modal-backdrop .login-button{
     width: 100%;
     padding: 0.75rem;
@@ -291,18 +331,25 @@
     cursor: pointer;
     margin-top: 1rem;
   }
-
   .modal-backdrop .login-button:hover {
     background-color: #45a049;
   }
-
   .signup-link {
     text-align: center;
     margin-top: 1rem;
     color: #666;
     font-size: 0.9rem;
   }
-
+  .error-message {
+    color: red;
+    font-weight: bold;
+    margin-top: 0.5rem;
+  }
+  .success-message {
+    color: green;
+    font-weight: bold;
+    margin-top: 0.5rem;
+  }
   .link-button {
     background: none;
     border: none;
@@ -314,15 +361,12 @@
     font-weight: bold;
     color: #4CAF50;
   }
-
   .link-button:hover {
     text-decoration: none;
   }
-
   .password-field {
     position: relative;
   }
-
   .password-tooltip {
     visibility: hidden;
     opacity: 0;
@@ -341,7 +385,6 @@
     box-shadow: 0 2px 8px rgba(0,0,0,0.2);
     font-weight: normal;
   }
-
   .password-tooltip::before {
     content: "";
     position: absolute;
@@ -351,16 +394,16 @@
     border-right: 5px solid transparent;
     border-bottom: 5px solid #333;
   }
-
   .password-field:hover .password-tooltip {
     visibility: visible;
     opacity: 1;
     transform: translateY(0);
   }
+
+  /* CART */
   .cart-wrapper {
     position: relative;
   }
-
   .cart-count {
     position: absolute;
     top: -6px;
@@ -372,5 +415,54 @@
     font-size: 0.7rem;
     font-weight: bold;
     line-height: 1;
+  }
+
+  /* Responsive : Mobile jusqu’à 425px */
+  @media (max-width: 425px) {
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 56%;
+      overflow: hidden;
+      height: 8vh;
+      padding: 0 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+    .logo {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .logo-navbar {
+      width: 150px;
+      height: auto;
+      margin: 0;
+    }
+    .nav-links {
+      display: none;
+      width: auto;
+    }
+    .burger-menu {
+      display: block;
+      font-size: 2rem;
+      position: absolute;
+      right: 1rem;
+      cursor: pointer;
+      color: white;
+      z-index: 20;
+    }
+    .close-button {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      font-size: 2rem;
+      color: white;
+      cursor: pointer;
+    }
   }
 </style>

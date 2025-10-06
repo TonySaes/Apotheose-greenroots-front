@@ -1,6 +1,7 @@
 <script>
   import { cart, removeFromCart, updateQuantity, clearCart } from "$lib/stores/cart";
-  import { get } from "svelte/store";
+	import { onMount } from "svelte";
+  
 
   
   let cartItems = [ ];
@@ -14,7 +15,9 @@
     (sum, item) => sum + (item.price / 100) * item.quantity,
     0
   );
-
+  onMount(() => {
+    document.title = "Mon Panier - GreenRoots";
+  });
 </script>
 
 <div class="cart-container">

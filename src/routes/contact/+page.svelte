@@ -81,26 +81,22 @@
     .contact h1 {
         margin-bottom: 2rem;
     }
-
     .contact form {
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 1.5rem;
     }
-
     .contact form div {
         width: 100%;
         max-width: 400px;
         text-align: left;
     }
-
     .contact label {
         display: block;
         margin-bottom: 0.5rem;
         font-weight: bold;
     }
-
     .contact input,
     .contact textarea {
         width: 100%;
@@ -109,7 +105,6 @@
         border-radius: 4px;
         font-size: 1rem;
     }
-
     .contact button {
         padding: 0.75rem 2rem;
         background-color: #4CAF50;
@@ -120,7 +115,6 @@
         cursor: pointer;
         transition: background-color 0.3s;
     }
-
     .contact button:hover {
         background-color: #45a049;
     }
