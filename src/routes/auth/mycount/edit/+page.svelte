@@ -2,7 +2,25 @@
     import { onMount } from 'svelte';
     let showConfirmDelete = $state(false);
     let user = $state({});
-    let formData = 
+    let formData = $state({
+        lastname: '',
+        firstname: '',
+        mail: '',
+        phone_number: '',
+        address_number: '',
+        address_streetname: '',
+        postal_code: '',
+        city: ''
+    });
+    let formPasswordData = $state({
+        current_password: '',
+        new_password: '',
+        confirm_password: ''
+    });
+    let errorMsg = $state('');
+    let successMsg = $state('');
+    let errorPasswordMsg = $state('');
+    let successPasswordMsg = $state('');
 
     function openConfirmDelete() {
         showConfirmDelete = true;
@@ -22,7 +40,17 @@
         if (!response.ok) throw new Error('Erreur API : ' + response.status);
         const data = await response.json();
         user = data.user;
-        // Process user info data
+        // Fill formData with fetched user data
+        formData = {
+            lastname: user.lastname || '',
+            firstname: user.firstname || '',
+            mail: user.mail || '',
+            phone_number: user.phone_number || '',
+            address_number: user.address_number || '',
+            address_streetname: user.address_streetname || '',
+            postal_code: user.postal_code || '',
+            city: user.city || ''
+        };
         } catch (err) {
         console.error("Erreur fetchUserInfo :", err);
         }
@@ -31,18 +59,19 @@
     async function deleteAccount() {
         const token = localStorage.getItem('token');
         try {
-        const response = await fetch('http://localhost:3000/api/users/me', {
-            method: 'DELETE',
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
-        });
-        if (!response.ok) throw new Error('Erreur : ' + response.status);
-        // Clear user data and token
-        user = {};
-        orders = [];
-        localStorage.removeItem('token');
-        localStorage.removeItem('mail');
-        // Redirect to home page after account deletion
-        window.location.href = '/';
+            const response = await fetch('http://localhost:3000/api/users/me', {
+                method: 'DELETE',
+                headers: { 
+                    'Content-Type': 'application/json', 
+                    'Authorization': `Bearer ${token}` 
+                }
+            });
+            if (!response.ok) throw new Error('Erreur : ' + response.status);
+            // Clear user data and token
+            localStorage.removeItem('token');
+            localStorage.removeItem('mail');
+            // Redirect to home page after account deletion
+            window.location.href = '/';
         } catch (err) {
         console.error("Erreur lors de la suppression du compte :", err);
         }
@@ -53,18 +82,22 @@
         try {
         const response = await fetch('http://localhost:3000/api/users/me', {
             method: 'PATCH',
-            headers: { 'Authorization': `Bearer ${token}` },
-            body: formData
+            headers: { 
+                'Content-Type': 'application/json', 
+                'Authorization': `Bearer ${token}` 
+            },
+            body: JSON.stringify(formData)
         });
-        const result = await response.json();
-        const alertBox = form.querySelector('.form-alert');
+        await response.json();
         if (response.ok) {
-            alertBox.textContent = "Informations mises à jour avec succès.";
-            alertBox.style.color = "#0b3d22"; // Green for success
-            fetchMe(); // Refresh user data
+            successMsg = "Données mises à jour avec succès.";
+            await fetchMe(); // Refresh user data
+            if (formData.mail && formData.mail !== user.mail && response.token) {
+                localStorage.setItem('mail', formData.mail);
+                localStorage.setItem('token', response.token);
+            }
         } else {
-            alertBox.textContent = result.message || "Erreur lors de la mise à jour.";
-            alertBox.style.color = "#b30000"; // Red for error
+            errorMsg = "Erreur lors de la mise à jour.";
         }
         } catch (err) {
         console.error("Erreur updateUserDatas :", err);
@@ -81,34 +114,37 @@
 <p class="page-sub">Mets à jour tes données personnelles et coordonnées.</p>
 </header>
 
-<form class="edit-form main-container" method="post" action="/api/users/me" novalidate>
+<form class="edit-form main-container" method="post" onsubmit={event => {
+        event.preventDefault();
+        updateUserDatas();
+    }}>
 <!-- Identity -->
 <fieldset class="fs">
     <legend class="fs-legend">Identité</legend>
 
     <div class="field">
     <label for="lastname">Nom</label>
-    <input id="lastname" name="lastname" type="text" required
-            autocomplete="family-name" placeholder="{user.lastname}" value="{user.lastname}" />
+    <input id="lastname" name="lastname" type="text"
+            autocomplete="family-name" placeholder={user.lastname} bind:value={formData.lastname} />
     </div>
 
     <div class="field">
     <label for="firstname">Prénom</label>
-    <input id="firstname" name="firstname" type="text" required
-            autocomplete="given-name" placeholder="{user.firstname}" value="{user.firstname}" />
+    <input id="firstname" name="firstname" type="text"
+            autocomplete="given-name" placeholder={user.firstname} bind:value={formData.firstname} />
     </div>
 
     <div class="field">
     <label for="mail">Email</label>
-    <input id="mail" name="mail" type="email" required
-            autocomplete="email" placeholder="{user.mail}"
-            value="{user.mail}" inputmode="email" />
+    <input id="mail" name="mail" type="email"
+            autocomplete="email" placeholder={user.mail}
+            bind:value={formData.mail} inputmode="email" />
     </div>
 
     <div class="field">
     <label for="phone_number">Téléphone</label>
     <input id="phone_number" name="phone_number" type="tel"
-            autocomplete="tel" placeholder="{user.phone_number}" value="{user.phone_number}"
+            autocomplete="tel" placeholder={user.phone_number} bind:value={formData.phone_number}
             inputmode="tel" />
     </div>
 </fieldset>
@@ -120,39 +156,46 @@
     <div class="field">
     <label for="address_number">Numéro</label>
     <input id="address_number" name="address_number" type="text"
-            autocomplete="address-line1" placeholder="{user.address_number}" value="{user.address_number}" />
+            autocomplete="address-line1" placeholder={user.address_number} bind:value={formData.address_number} />
     </div>
 
     <div class="field">
     <label for="address_streetname">Rue</label>
     <input id="address_streetname" name="address_streetname" type="text"
-            autocomplete="address-line2" placeholder="{user.address_streetname}" value="{user.address_streetname}" />
+            autocomplete="address-line2" placeholder={user.address_streetname} bind:value={formData.address_streetname} />
     </div>
 
     <div class="field">
     <label for="postal_code">Code postal</label>
-    <input id="postal_code" name="postal_code" type="text" pattern="\\d{5}"
-            autocomplete="postal-code" placeholder="{user.postal_code}" value="{user.postal_code}"
-            inputmode="numeric" />
+    <input id="postal_code" name="postal_code" type="text"
+            autocomplete="postal-code" placeholder={user.postal_code} bind:value={formData.postal_code}
+    />
     </div>
 
     <div class="field">
     <label for="city">Ville</label>
     <input id="city" name="city" type="text"
-            autocomplete="address-level2" placeholder="{user.city}" value="{user.city}" />
+            autocomplete="address-level2" placeholder={user.city} bind:value={formData.city} />
     </div>
 
     <!--
     <div class="field">
     <label for="country">Pays</label>
     <input id="country" name="country" type="text" autocomplete="country-name"
-            placeholder="France" value="France" />
+            placeholder={user.country} bind:value={formData.country} />
     </div> -->
 </fieldset>
 
 
-<!-- Messages (tu pourras les remplir côté Svelte) -->
-<div class="form-alert" role="alert" aria-live="polite"></div>
+<!-- Messages -->
+<div class="form-alert" role="alert" aria-live="polite">
+    {#if errorMsg}
+        <p class="error-text">{errorMsg}</p>
+    {/if}
+    {#if successMsg}
+        <p class="success-text">{successMsg}</p>
+    {/if}
+</div>
 
 <!-- CTA -->
 <div class="form-actions">
@@ -162,7 +205,7 @@
 </form>
 
 <!-- Password -->
-<form class="main-container">
+<form class="main-container" method="post">
     <legend class="fs-legend">Sécurité</legend>
     <div class="field">
     <label for="current_password">Mot de passe actuel</label>
@@ -182,9 +225,15 @@
                 autocomplete="new-password" placeholder="••••••••" />
     </div>
     </div>
-    <!-- Messages (tu pourras les remplir côté Svelte) -->
-    <div class="form-alert" role="alert" aria-live="polite"></div>
-
+    <!-- Messages -->
+    <div class="form-alert" role="alert" aria-live="polite">
+        {#if errorPasswordMsg}
+            <p class="error-text">{errorPasswordMsg}</p>
+        {/if}
+        {#if successPasswordMsg}
+            <p class="success-text">{successPasswordMsg}</p>
+        {/if}
+    </div>
     <!-- CTA -->
     <div class="form-actions">
         <a href="/auth/mycount" class="btn ghost">Annuler</a>
@@ -194,8 +243,11 @@
 
 <!-- delete zone -->
 <section class="danger modern-card" aria-labelledby="danger-title">
-<p>La suppression du compte est <strong>définitive</strong>. Toutes tes données associées seront effacées.</p>
-<button type="button" class="btn danger" onclick={openConfirmDelete}>Supprimer mon compte</button>
+    <p>La suppression du compte est <span>définitive</span>. Toutes tes données associées seront effacées.</p>
+    <button type="button" class="btn danger" onclick={event => {
+        event.preventDefault();
+        openConfirmDelete();
+    }}>Supprimer mon compte</button>
 </section>
 
 <!-- Modal -->
@@ -302,6 +354,8 @@ input:focus {
   font-size: .95rem;
   color: #0b3d22;
 }
+.error-text{ color: #b30000; margin: 0; }
+.success-text{ color: #0b3d22; margin: 0; }
 
 /* CTA */
 .form-actions{
@@ -341,12 +395,85 @@ input:focus {
 .btn.danger:hover{ filter: brightness(.95); }
 
 /* ===== Delete zone ===== */
-.danger h2{
-  font-size: 1.05rem;
-  margin: 0 0 .25rem;
-  color: #5a1010;
+.danger{ 
+  border: 1px solid rgba(179,0,0,.18);
+  background: #fff0f0;
+  box-shadow: 0 4px 12px rgba(179,0,0,.06);
+  margin-top: 2rem;
+  text-align: center;
+  padding : 1rem;
 }
 .danger p{ margin: 0 0 .8rem; }
+.danger span{ font-weight: 700; color: #b30000; }
+
+/* === Modale backdrop === */
+.modal-backdrop {
+position: fixed;
+inset: 0;
+background-color: rgba(0,0,0,0.5);
+display: flex;
+align-items: center;
+justify-content: center;
+z-index: 2000;
+}
+
+/* === Modal container === */
+.modal-content {
+background: #fff;
+padding: 2rem;
+border-radius: 1rem;
+box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+width: min(90%, 400px);
+text-align: center;
+animation: fadeIn 0.25s ease-in-out;
+}
+#confirmDeleteTitle {
+font-size: 1.25rem;
+margin-bottom: 1rem;
+color: var(--color-primary, #1c6b48);
+}
+.modal-content p {
+margin-bottom: 1.5rem;
+line-height: 1.4;
+}
+.warning-text {
+color: #b30000;
+font-weight: 600;
+}
+.modal-actions {
+display: flex;
+justify-content: center;
+gap: 1rem;
+}
+.btn-cancel,
+.btn-confirm {
+padding: 0.6rem 1.4rem;
+border-radius: 8px;
+font-weight: 500;
+cursor: pointer;
+border: none;
+transition: transform 0.15s ease;
+}
+.btn-cancel {
+background-color: #f5f5f5;
+color: #333;
+}
+.btn-cancel:hover {
+transform: scale(1.05);
+}
+.btn-confirm {
+background-color: #c0392b;
+color: white;
+}
+.btn-confirm:hover {
+transform: scale(1.05);
+background-color: #a93226;
+}
+
+@keyframes fadeIn {
+from { opacity: 0; transform: scale(0.95); }
+to { opacity: 1; transform: scale(1); }
+}
 
 /* ===== Responsive ===== */
 @media (min-width: 640px){

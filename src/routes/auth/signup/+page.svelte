@@ -28,6 +28,7 @@
 
         successMsg = "Inscription réussie !";
         setTimeout(() => { successMsg = ""; }, 3000);
+        setTimeout(() => { window.location.href = "/"; }, 3500); // Redirect after showing success message
         return response.json();
     } catch (error) {
         errorMsg = "Erreur lors de l'inscription : " + error.message;

@@ -28,7 +28,8 @@
     }
   };
   function handleLogout() {
-    logout();
+    logout()
+    window.location.href = '/'; // Redirect to homepage after logout
   }
   function toggleMenu() {
     isMenuOpen = !isMenuOpen;
