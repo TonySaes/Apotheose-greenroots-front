@@ -38,6 +38,7 @@
 		"vite": "^7.0.4"
 	},
 	"dependencies": {
+		"@stripe/stripe-js": "^8.0.0",
 		"jwt-decode": "^4.0.0"
 	}
 }

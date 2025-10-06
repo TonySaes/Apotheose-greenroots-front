@@ -2,11 +2,10 @@
   import { onMount } from "svelte";
   import { get } from "svelte/store";
   import { cart } from "$lib/stores/cart";
-
   import { formatPriceToDisplay } from "$lib/utils/PriceFormatter.js";
+  import Payment from "$lib/assets/components/Payment.svelte";
 
   let cartItems = get(cart);
-  let paymentMethod = "card";
   let sameAsDelivery = true;
   let billing = {
     firstname: "",
@@ -19,8 +18,10 @@
     postal_code: "",
     // country: "France",
   };
+  
   $: total = cartItems.reduce((sum, item) => sum + (item.price) * item.quantity, 0);
 
+  // Fetch user data to prefill billing info
   async function fetchCurrentUser() {
     const token = localStorage.getItem("token");
     if (!token) {
@@ -50,7 +51,7 @@
     } catch (error) {
       console.error("Erreur lors de la récupération de l'utilisateur :", error);
     }
-  }
+  };
 
   function confirmOrder() {
     const order = {
@@ -62,8 +63,9 @@
     };
     console.log("🎯 Commande confirmée :", order);
     alert("Commande confirmée ! Merci pour votre achat 🌱");
-  }
- onMount(() => {
+  };
+
+  onMount(async () => {
     document.title = "Finaliser ma commande - GreenRoots";
     fetchCurrentUser();
   });
@@ -131,34 +133,10 @@
       </section>
 
       <!-- Payment section -->
-      <section class="checkout-section">
-        <div class="section-header">
-          <h2>💳 Méthode de paiement</h2>
-        </div>
-        <div class="payment-options">
-          <label class="payment-option">
-            <input type="radio" bind:group={paymentMethod} value="card" />
-            <div class="payment-content">
-              <span class="payment-icon">💳</span>
-              <span>Carte bancaire</span>
-            </div>
-          </label>
-          <label class="payment-option">
-            <input type="radio" bind:group={paymentMethod} value="paypal" />
-            <div class="payment-content">
-              <span class="payment-icon">💰</span>
-              <span>PayPal</span>
-            </div>
-          </label>
-          <label class="payment-option">
-            <input type="radio" bind:group={paymentMethod} value="transfer" />
-            <div class="payment-content">
-              <span class="payment-icon">🏦</span>
-              <span>Virement bancaire</span>
-            </div>
-          </label>
-        </div>
-      </section>
+      <Payment
+        createIntentUrl="http://localhost:3000/api/payments/create-payment-intent"
+        returnPath="/order/confirm"
+      />
     </div>
 
     <!-- Summary -->
