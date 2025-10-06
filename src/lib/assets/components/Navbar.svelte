@@ -35,7 +35,8 @@
     isMenuOpen = !isMenuOpen;
   }
   function closeMenu() {
-    isMenuOpen = false;
+    if (isMenuOpen) isMenuOpen = false;
+    window.scrollTo({top: 0, behavior: 'smooth'});
   }
 
   // API call for form login
@@ -73,45 +74,52 @@
   }
 </script>
 
-<nav> 
+<nav class="{isMenuOpen ? 'menu-open' : ''}"> 
   <div class="logo">
     <a href="/" aria-label="Retour à l’accueil">
     <img src="/greenroots-logo-blanc.webp" alt="logo GreenRoots blanc" class="logo-navbar"/>
     </a>
   </div>
-  <div class="nav-links">
+  
+  <div class="nav-links {isMenuOpen ? 'open' : ''}">
     <div class="nav-links-pages">
       <ul>
-        <li><a href="/campaigns">Campagnes</a></li>
-        <li><a href="/trees">Arbres</a></li>
+        <li><a href="/campaigns" onclick={closeMenu}>Campagnes</a></li>
+        <li><a href="/trees" onclick={closeMenu}>Arbres</a></li>
       </ul>
     </div>
-  <div class="nav-links-log">
-    <ul>
-      {#if !$auth.token}        
-        <li>
-          <button
-          class="connexion-button" 
-          onclick={event => {
-            event.preventDefault(); 
-            toggleModal();
-            }}>
-            Connexion
-          </button>
-        </li>
-        <li><a href="/auth/signup">Inscription</a></li>
-      {:else}
-        <li><a href="/auth/mycount">Mon profil</a></li>
-        <li>
-          <button
-          class="connexion-button" 
-          onclick={handleLogout}>
-            Déconnexion
-          </button>
-        </li>
-      {/if}    
-        <li class="cart-wrapper"><a href="/cart" class="cart-link">
+
+    <div class="nav-links-log">
+      <ul>
+        {#if !$auth.token}        
+          <li>
+            <button
+              class="connexion-button" 
+              onclick={event => {
+                event.preventDefault(); 
+                toggleModal();
+              }}>
+              Connexion
+            </button>
+          </li>
+          <li><a href="/auth/signup" onclick={closeMenu}>Inscription</a></li>
+        {:else}
+          <li><a href="/auth/mycount" onclick={closeMenu}>Mon profil</a></li>
+          <li>
+            <button
+            class="connexion-button" 
+            onclick={handleLogout}>
+              Déconnexion
+            </button>
+          </li>
+        {/if}    
+        <li class="cart-wrapper"><a href="/cart" class="cart-link"  onclick={closeMenu}>
           <Icon icon="mdi:cart" width="24" height="24" />
+          <!-- <span class="cart-label">
+            <Icon icon="mdi:cart" width="24" height="24" />
+            <span class="cart-text">Panier</span>
+          </span> -->
+
           {#if $cart.length > 0}
             <span class="cart-count">
               {$cart.reduce((sum, item) => sum + item.quantity, 0)}
@@ -121,24 +129,14 @@
       </ul>
     </div>
   </div>
-  <div class="burger-menu" onClick={toggleMenu}>
-    &#9776;
+
+  <div class="burger-menu {isMenuOpen ? 'open' : ''}" onclick={toggleMenu}>
+    <div class="bar"></div>
+    <div class="bar"></div>
+    <div class="bar"></div>
   </div>
-  {#if isMenuOpen}
-    <div class="nav-links open">
-      <div class="close-button" onClick={closeMenu}>
-        &times; <!-- croix pour fermer -->
-      </div>
-      <ul>
-        <li><a href="/campaigns" onClick={closeMenu}>Campagnes</a></li>
-        <li><a href="/trees" onClick={closeMenu}>Arbres</a></li>
-        <li><a href="/auth/login" onClick={closeMenu}>Connexion</a></li>
-        <li><a href="/auth/signup" onClick={closeMenu}>Inscription</a></li>
-        <li><a href="/cart" onClick={closeMenu}>Panier</a></li>
-      </ul>
-    </div>
-  {/if}
 </nav>
+
 {#if isConnexionModalOpen}
   <div 
     class="modal-backdrop" 
@@ -417,6 +415,12 @@
     font-weight: bold;
     line-height: 1;
   }
+  /* .cart-text {
+    display: none;
+    margin-left: .25rem;
+    font-weight: bold;
+    color: white;
+  } */
 
   /* Responsive : Mobile jusqu’à 425px */
   @media (max-width: 425px) {
@@ -424,46 +428,112 @@
       position: fixed;
       top: 0;
       left: 0;
-      width: 56%;
-      overflow: hidden;
+      width: 100vw;
       height: 8vh;
-      padding: 0 2rem;
+      padding: 0 1rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      background-color: rgba(157, 157, 157, 0.38);
+      transition: height 0.4s ease;
+      overflow: hidden;
       z-index: 10;
     }
+
+    nav.menu-open {
+      /* height: 60vh; */
+      overflow: visible;
+      background-color: rgba(100, 100, 100, 0.9);
+    }
+
     .logo {
       flex: 1;
       display: flex;
       justify-content: center;
       align-items: center;
+      z-index: 100;
+      top: 0;
     }
     .logo-navbar {
-      width: 150px;
+      top: 0;
+      width: 13rem;
       height: auto;
-      margin: 0;
     }
+
     .nav-links {
       display: none;
-      width: auto;
     }
+    
+    .nav-links.open {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      top: 8vh;
+      left: 0;
+      width: 100vw;
+      height: calc(60vh - 8vh);
+      background: rgba(100, 100, 100, 0.95);
+      z-index: 9;
+      padding-top: 2rem;
+    }
+
+    .nav-links.open ul {
+      flex-direction: column;
+      gap: .8rem;
+    }
+
+    .nav-links.open a, .nav-links.open .connexion-button {
+      color: white;
+      font-size: 1.4rem;
+      text-decoration: none;
+    }
+
     .burger-menu {
       display: block;
-      font-size: 2rem;
+      width: 2rem;
+      height: 1.8rem;
       position: absolute;
       right: 1rem;
+      top: 1.5rem;
+      transform: translateY(-50%);
       cursor: pointer;
-      color: white;
-      z-index: 20;
+      z-index: 101;
     }
-    .close-button {
-      position: absolute;
+
+    .burger-menu .bar {
+      width: 100%;
+      height: .2rem;
+      background-color: white;
+      margin: 4px 0;
+      transition: all 0.4s ease;
+    }
+    .burger-menu.open .bar:nth-child(1) {
+      transform: rotate(45deg) translate(5px, 5px);
+    }
+    .burger-menu.open .bar:nth-child(2) {
+      opacity: 0;
+    }
+    .burger-menu.open .bar:nth-child(3) {
+      transform: rotate(-45deg) translate(5px, -5px);
+    }
+
+    .cart-count {
       top: 1rem;
-      right: 1rem;
-      font-size: 2rem;
+      right: -4rem;
+      width: 1.5rem;
+      height: 1.5rem;
+      background: red;
       color: white;
-      cursor: pointer;
+      border-radius: 80%;
+      /* padding: 0; */
+      font-size: 0.6rem;
+      font-weight: bold;
+      line-height: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
     }
   }
 </style>
