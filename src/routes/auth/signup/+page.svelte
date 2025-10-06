@@ -1,13 +1,56 @@
 <script>
+  import { onMount } from "svelte";
+  import { login, auth } from "$lib/stores/auth.js";
+
+  let formData = $state({
+    mail: "",
+    password: "",
+    confirmPassword: ""
+  });
+  let errorMsg = $state("");
+  let successMsg = $state("");
+
+
+  async function fetchRegisterUser() {
+    try {
+        const response = await fetch("http://localhost:3000/api/auth/register", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(formData)
+        });
+        if (!response.ok) throw new Error("Erreur API : " + response.status);
+        const data = await response.json();
+        login({ token: data.token, mail: formData.mail });
+        formData = { mail: "", password: "", confirmPassword: "" };
+
+        successMsg = "Inscription réussie !";
+        setTimeout(() => { successMsg = ""; }, 3000);
+        return response.json();
+    } catch (error) {
+        errorMsg = "Erreur lors de l'inscription : " + error.message;
+        setTimeout(() => { errorMsg = ""; }, 5000);
+    }
+  };
+   onMount(() => {
+    document.title = "Créer un compte - GreenRoots";
+   }); 
 </script>
-<section class="form">
-<h1>Créer un compte</h1>
-<form method="POST">
-        <label for="email">Email
-            <input id="email" name="email" type="email">
+
+<h1 class="signup-title">Créer un compte</h1>
+<section class="signup-form">
+    <form 
+      method="POST"
+      onsubmit={(event) => {
+        event.preventDefault();
+        fetchRegisterUser();
+      }}>
+        <label for="mail">Email
+            <input id="mail" name="mail" type="email" bind:value={formData.mail} required>
         </label>
         <label class="password-field" for="password">Mot de passe
-            <input id="password" name="password" type="password">
+            <input id="password" name="password" type="password" bind:value={formData.password} required>
             <div class="password-tooltip">
                 <strong>Exigences du mot de passe :</strong><br>
                 • 6 caractères minimum<br>
@@ -18,14 +61,27 @@
             </div>
         </label>
         <label for="confirmPassword">Confirmer le mot de passe
-            <input id="confirmPassword" name="confirmPassword" type="password">
+            <input id="confirmPassword" name="confirmPassword" type="password" bind:value={formData.confirmPassword} required>
         </label>
         <button type="submit">Créer un compte</button>
     </form>
+    {#if errorMsg}
+        <p style="color: red; margin-top: 1rem;">{errorMsg}</p>
+    {/if}
+    {#if successMsg}
+        <p style="color: green; margin-top: 1rem;">{successMsg}</p>
+    {/if}
 </section>
-
 <style>
-    .form{
+    .signup-title {
+        font-size: 2.5rem;
+        background: linear-gradient(90deg, #246e15, #000000);
+        -webkit-background-clip: text; /* nécessaire pour Chrome, Safari */
+        -webkit-text-fill-color: transparent;
+        background-clip: text; /* support expérimental sur Firefox */
+        color: transparent; /* fallback */
+    }
+    .signup-form {
         background-color: blanchedalmond;
         max-width: 500px;
         margin: 4rem auto;
@@ -35,24 +91,13 @@
         box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
         border: 1px solid rgba(255, 255, 255, 0.2);
     }
-
-        h1 {
-    font-size: 2.5rem;
-    background: linear-gradient(90deg, #246e15, #000000);
-  -webkit-background-clip: text; /* nécessaire pour Chrome, Safari */
-  -webkit-text-fill-color: transparent; /* rend le texte transparent pour laisser apparaître le bg */
-  background-clip: text; /* support expérimental sur Firefox */
-  color: transparent; /* fallback */
-}
-
-    .form form {
+    .signup-form form {
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 1.5rem;
     }
-
-    .form label {
+    .signup-form label {
         width: 100%;
         max-width: 350px;
         text-align: left;
@@ -60,8 +105,7 @@
         font-weight: bold;
         margin-bottom: 0.5rem;
     }
-
-    .form input {
+    .signup-form input {
         width: 100%;
         padding: 0.75rem;
         border: 1px solid #ccc;
@@ -70,8 +114,7 @@
         margin-top: 0.5rem;
         box-sizing: border-box;
     }
-
-    .form button {
+    .signup-form button {
         padding: 0.75rem 2rem;
         background-color: #4CAF50;
         color: white;
@@ -82,17 +125,14 @@
         transition: background-color 0.3s;
         margin-top: 1rem;
     }
-
-    .form button:hover {
+    .signup-form button:hover {
         background-color: #45a049;
     }
-
     .password-field {
         position: relative;
         display: block;
         width: 100%;
     }
-
     .password-tooltip {
         visibility: hidden;
         opacity: 0;
@@ -110,7 +150,6 @@
         transition: opacity 0.3s, visibility 0.3s, transform 0.3s;
         box-shadow: 0 2px 8px rgba(0,0,0,0.2);
     }
-
     .password-tooltip::before {
         content: "";
         position: absolute;
@@ -120,12 +159,10 @@
         border-right: 5px solid transparent;
         border-bottom: 5px solid #333;
     }
-
     .password-field:hover .password-tooltip {
         visibility: visible;
         opacity: 1;
         transform: translateY(0);
     }
 </style>
-
 
