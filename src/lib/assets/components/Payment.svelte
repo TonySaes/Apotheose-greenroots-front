@@ -1,6 +1,11 @@
 <script>
-  import { getStripe } from "$lib/utils/stripeClient.js";
   import { onMount } from "svelte";
+  import { get } from "svelte/store";
+  import { getStripe } from "$lib/utils/stripeClient.js";
+  import { cart } from "$lib/stores/cart";
+
+  export let createIntentUrl = "http://localhost:3000/api/payments/create-payment-intent";
+  export let returnPath = "/order/confirm";
 
   let stripe = null;
   let elements = null;
@@ -8,98 +13,135 @@
   let isReady = false;
   let isProcessing = false;
   let message = "";
-  
+  let disabledReason = "initialisation en cours…";
 
-    // Handle Stripe payment
-  async function handlePayment() {
+  function makeItemsPayload() {
     const cartItems = get(cart) || [];
     const items = cartItems.map((it) => ({
       tree_id: Number(it.id),
       quantity: Number(it.quantity)
     }));
+    return items.filter(i =>
+      Number.isInteger(i.tree_id) && i.tree_id > 0 &&
+      Number.isInteger(i.quantity) && i.quantity > 0
+    );
+  }
 
-    stripe = await getStripe();
-    if (!stripe) {
-      message = "Erreur de connexion au service de paiement.";
-      return;
-    };
+  async function safeJson(res) {
+    try { return await res.json(); } catch { return null; }
+  }
 
-    const token = localStorage.getItem("token");
-    if (!token) {
-      message = "Vous devez être connecté pour passer une commande.";
-      return;
-    };
-    console.log("[PaymentForm] payload envoyé au back:", { items });
-    // Create PaymentIntent on the server
+  async function initStripe() {
     try {
-      const response = await fetch("http://localhost:3000/api/payments/create-payment-intent", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-        body: JSON.stringify({ items }),
-      });
-      if (!response.ok) {
-        throw new Error("Erreur lors de la création du paiement.");
-      };
-      const data = await response.json();
-      clientSecret = data.clientSecret;
+      message = "";
+      isReady = false;
+      disabledReason = "initialisation Stripe…";
+      clientSecret = "";
+      elements = null;
 
+      // 1) Charger Stripe
+      stripe = await getStripe();
+      if (!stripe) {
+        message = "Stripe non initialisé (clé publique manquante ?)";
+        disabledReason = message;
+        return;
+      }
+
+      // 2) Vérifier JWT
+      const token = localStorage.getItem("token");
+      if (!token) {
+        message = "Vous devez être connecté(e) pour payer.";
+        disabledReason = message;
+        return;
+      }
+
+      // 3) Créer le PaymentIntent
+      const payload = { items: makeItemsPayload() };
+      disabledReason = "création du paiement…";
+      const res = await fetch(createIntentUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const err = await safeJson(res);
+        message = err?.message || `Erreur création paiement (${res.status})`;
+        disabledReason = message;
+        return;
+      }
+
+      const data = await res.json();
+      clientSecret = data.clientSecret;
+      if (!clientSecret) {
+        message = "Client secret manquant.";
+        disabledReason = message;
+        return;
+      }
+
+      // 4) Monter Payment Element
       elements = stripe.elements({ clientSecret });
       const paymentElement = elements.create("payment");
       paymentElement.mount("#payment-element");
-      isReady = true;
-    } catch (error) {
-      console.error("Erreur lors de la création du PaymentIntent :", error);
-      message = "Erreur lors de la création du paiement.";
-    }
-  };
 
-  // Submit payment
-  async function submitPayment() {
-    if (!stripe || !elements || !clientSecret) {
-      message = "Le service de paiement n'est pas prêt.";
-      return;
+      // 5) Prêt
+      isReady = true;
+      disabledReason = "";
+    } catch (e) {
+      console.error("[PaymentForm] initStripe error:", e);
+      message = "Erreur d'initialisation du paiement.";
+      disabledReason = message;
     }
+  }
+
+  async function submitPayment(e) {
+    e?.preventDefault?.();
+    if (!stripe || !elements || !clientSecret) return;
+
     isProcessing = true;
     message = "";
+
     const { error } = await stripe.confirmPayment({
       elements,
       confirmParams: {
-        return_url: window.location.origin + "/orders/confirmation",
-        receipt_email: billing.mail,
+        return_url: `${window.location.origin}${returnPath}`
       },
     });
-    if (error) {
-      message = error.message || "Erreur lors du traitement du paiement.";
-      isProcessing = false;
-    } else {
-      message = "Paiement en cours de traitement...";
-    }
-  };
 
-    onMount(() => {
-        handlePayment();
-    });
+    if (error) {
+      message = error.message || "Le paiement n'a pas abouti.";
+      isProcessing = false;
+    }
+  }
+
+  onMount(() => {
+    document.title = "Paiement - GreenRoots";
+    initStripe();
+  });
 </script>
 
-<form 
-  onsubmit={(event) => { 
-    event.preventDefault(); 
-    submitPayment(); 
-  }} 
-  aria-label="Paiement" 
-  style="margin-block:1rem"
->
+<form on:submit|preventDefault={submitPayment} aria-label="Paiement" style="margin-block:1rem">
   <div id="payment-element" aria-busy={!isReady}></div>
+
   <button
     type="submit"
     class="btn-pay"
     disabled={!isReady || isProcessing}
-    onclick={submitPayment}
+    on:click={submitPayment}
+    title={!isReady ? (disabledReason || "initialisation…") : ""}
   >
     {isProcessing ? "Traitement…" : "Payer maintenant"}
   </button>
+
   {#if message}
     <p class="msg" role="alert" aria-live="polite">{message}</p>
+  {/if}
+
+  {#if !isReady && disabledReason}
+    <p class="hint">⏳ {disabledReason}</p>
   {/if}
 </form>
 
@@ -115,4 +157,5 @@
   }
   .btn-pay:disabled { opacity: .6; cursor: not-allowed; }
   .msg { margin-top: .5rem; }
+  .hint { margin-top: .25rem; opacity: .8; font-size: .9rem; }
 </style>
