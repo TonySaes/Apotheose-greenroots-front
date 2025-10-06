@@ -91,6 +91,7 @@
         await response.json();
         if (response.ok) {
             successMsg = "Données mises à jour avec succès.";
+            setTimeout(() => { successMsg = ""; }, 3000);
             await fetchMe(); // Refresh user data
             if (formData.mail && formData.mail !== user.mail && response.token) {
                 localStorage.setItem('mail', formData.mail);
@@ -98,11 +99,42 @@
             }
         } else {
             errorMsg = "Erreur lors de la mise à jour.";
+            setTimeout(() => { errorMsg = ""; }, 5000);
         }
         } catch (err) {
         console.error("Erreur updateUserDatas :", err);
         }
-    }
+    };
+
+    async function updatePassword() {
+        const token = localStorage.getItem('token');
+        if (formPasswordData.new_password !== formPasswordData.confirm_password) {
+            errorPasswordMsg = "Les nouveaux mots de passe ne correspondent pas.";
+            setTimeout(() => { errorPasswordMsg = ""; }, 5000);
+            return;
+        }
+        try {
+            const response = await fetch('http://localhost:3000/api/users/me/password', {
+                method: 'PATCH',
+                headers: { 
+                    'Content-Type': 'application/json', 
+                    'Authorization': `Bearer ${token}` 
+                },
+                body: JSON.stringify(formPasswordData)
+            });
+            const data = await response.json();
+            if (response.ok) {
+                successPasswordMsg = "Mot de passe mis à jour avec succès.";
+                formPasswordData = { current_password: '', new_password: '', confirm_password: '' };
+                setTimeout(() => { successPasswordMsg = ""; }, 3000);
+            } else {
+                errorPasswordMsg = data.message || "Erreur lors de la mise à jour du mot de passe.";
+                setTimeout(() => { errorPasswordMsg = ""; }, 5000);
+            }
+        } catch (err) {
+            console.error("Erreur updatePassword :", err);
+        }
+    };
 
     onMount(() => {
         fetchMe();
@@ -205,24 +237,27 @@
 </form>
 
 <!-- Password -->
-<form class="main-container" method="post">
+<form class="main-container" method="post" onsubmit={event => {
+        event.preventDefault();
+        updatePassword();
+    }}>
     <legend class="fs-legend">Sécurité</legend>
     <div class="field">
     <label for="current_password">Mot de passe actuel</label>
     <input id="current_password" name="current_password" type="password"
-            autocomplete="current-password" placeholder="••••••••" />
+            autocomplete="current-password" placeholder="••••••••" bind:value={formPasswordData.current_password} />
     <small class="help">Requis si tu changes ton mot de passe ou ton email.</small>
     </div>
     <div class="grid-2">
     <div class="field">
         <label for="new_password">Nouveau mot de passe</label>
         <input id="new_password" name="new_password" type="password"
-                autocomplete="new-password" placeholder="••••••••" />
+                autocomplete="new-password" placeholder="••••••••" bind:value={formPasswordData.new_password} />
     </div>
     <div class="field">
         <label for="confirm_password">Confirmer le mot de passe</label>
         <input id="confirm_password" name="confirm_password" type="password"
-                autocomplete="new-password" placeholder="••••••••" />
+                autocomplete="new-password" placeholder="••••••••" bind:value={formPasswordData.confirm_password} />
     </div>
     </div>
     <!-- Messages -->
