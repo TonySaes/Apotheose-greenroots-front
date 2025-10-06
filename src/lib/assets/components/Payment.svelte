@@ -146,14 +146,21 @@
 </form>
 
 <style>
-  #payment-element { margin: 1rem 0; }
+  #payment-element { margin: 1rem 0; border-radius: 12px; }
   .btn-pay {
     inline-size: 100%;
     padding: .875rem 1rem;
     font-weight: 600;
     border: none;
-    border-radius: .5rem;
+    border-radius: 8px;
     cursor: pointer;
+    background-color: #4CAF50;
+    color: white;
+  }
+  .btn-pay:hover { 
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(39, 174, 96, 0.4);
+    background: linear-gradient(135deg, #219a52, #27ae60);
   }
   .btn-pay:disabled { opacity: .6; cursor: not-allowed; }
   .msg { margin-top: .5rem; }

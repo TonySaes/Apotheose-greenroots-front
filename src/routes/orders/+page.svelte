@@ -6,7 +6,6 @@
   import Payment from "$lib/assets/components/Payment.svelte";
 
   let cartItems = get(cart);
-  let sameAsDelivery = true;
   let billing = {
     firstname: "",
     lastname: "",
@@ -51,18 +50,6 @@
     } catch (error) {
       console.error("Erreur lors de la récupération de l'utilisateur :", error);
     }
-  };
-
-  function confirmOrder() {
-    const order = {
-      items: cartItems,
-      total,
-      billing,
-      paymentMethod,
-      timestamp: new Date().toISOString()
-    };
-    console.log("🎯 Commande confirmée :", order);
-    alert("Commande confirmée ! Merci pour votre achat 🌱");
   };
 
   onMount(async () => {
@@ -135,7 +122,7 @@
       <!-- Payment section -->
       <Payment
         createIntentUrl="http://localhost:3000/api/payments/create-payment-intent"
-        returnPath="/order/confirm"
+        returnPath="/orders/confirm"
       />
     </div>
 
@@ -165,10 +152,6 @@
           <span>Total</span>
           <span class="total-amount">{formatPriceToDisplay(total)}</span>
         </div>
-
-        <button class="confirm-btn" on:click={confirmOrder}>
-          🌱 Confirmer et planter mes arbres !
-        </button>
       </section>
     </div>
   </div>
@@ -263,40 +246,6 @@
     box-shadow: 0 0 0 2px rgba(39, 174, 96, 0.1);
   }
 
-  /* Payment options */
-  .payment-options {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-  .payment-option {
-    display: flex;
-    align-items: center;
-    padding: 1rem;
-    border: 2px solid #f0f0f0;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    background: #fafafa;
-  }
-  .payment-option:hover {
-    border-color: #27ae60;
-    background: rgba(39, 174, 96, 0.05);
-  }
-  .payment-option input[type="radio"] {
-    margin-right: 1rem;
-    accent-color: #27ae60;
-  }
-  .payment-content {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    font-weight: 500;
-  }
-  .payment-icon {
-    font-size: 1.2rem;
-  }
-
   /* Summary */
   .order-summary {
     position: sticky;
@@ -354,27 +303,6 @@
   .total-amount {
     font-size: 1.3rem;
     color: #27ae60;
-  }
-
-  /* Confirmation button */
-  .confirm-btn {
-    width: 100%;
-    padding: 1rem;
-    background: linear-gradient(135deg, #27ae60, #2ecc71);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 1.1rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 16px rgba(39, 174, 96, 0.3);
-    margin-top: 1rem;
-  }
-  .confirm-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(39, 174, 96, 0.4);
-    background: linear-gradient(135deg, #219a52, #27ae60);
   }
 
   /* Responsive */
