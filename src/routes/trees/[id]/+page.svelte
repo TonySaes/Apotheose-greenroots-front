@@ -25,7 +25,7 @@
       console.error( "Erreur fetchTree :", err)
     }
   }
-
+  
    onMount(() => {
     fetchTree();
     document.title = "Détails de l'arbre - GreenRoots";

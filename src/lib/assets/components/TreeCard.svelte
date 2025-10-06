@@ -36,9 +36,9 @@
     fetchpriority="low"
     itemprop="image" 
   />
-  <div class="tree-info"
+  <div class="tree-info">
     <h3 class="tree-name" id={`tree-title-${id}`} itemprop="name">{name}</h3>
-    <div class = "progrees-section">
+    <div class="progress-section">
       <div 
         class="progress-bar"
         role="progressbar" 
@@ -47,21 +47,21 @@
         aria-valuemax="100" 
         aria-label="Progression de la plantation"
       >
-        <div class="progress" style="width: {progress}%">
+        <div class="progress" style="width: {progress}%"></div>
       </div>
       <p class="progress-text" >{progress}% de l'objectif atteint</p>
     </div>
   </div>
   <p class="tree-price">Prix unitaire : {formattedPrice}</p>
   <div class="btn-container">
-    <a href={`/trees/${id}`} class="btn">Voir détails</a>
+    <a href={`/trees/${id}`} class="btn btn-outline">Voir détails</a>
     <button 
       on:click={() => addToCart(tree)} 
       type="button" 
-      class="btn"
+      class="btn btn-fill"
       aria-label="Ajouter {name} au panier"
     >
-      Ajouter au panier
+      Ajouter
     </button>
   </div>
 </article>
@@ -100,8 +100,6 @@
   justify-content: space-between;
   flex-grow: 1;
 }
-
-
 .tree-name {
   font-size: 1.2rem;
   font-weight: 700;
@@ -122,8 +120,8 @@
   justify-content: space-between;
   margin-top: 1rem;
   gap: 0.5rem;
+  padding: 0.5rem;
 }
-
 .btn {
   flex: 1;
   text-align: center;
@@ -149,7 +147,7 @@
 }
 .btn-fill:hover {
   background: linear-gradient(90deg, #4caf50, #1b5e20);
-}  
+}
   
 /* === Progress Bar === */
 .progress-section {
