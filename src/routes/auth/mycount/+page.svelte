@@ -112,9 +112,9 @@
       <!-- <div><dt>Pays</dt><dd>{user.country}</dd></div> -->
     </dl>
   <div class="profile-cta">
-    <a href="/auth/mycount/edit" class="profile-edit-cta">Modifier</a>
+    <a href="/auth/mycount/edit" class="cta edit">Modifier</a>
     <button 
-      class="profile-delete-cta"
+      class="cta delete"
       onclick={deleteAccount}
     >Supprimer mon compte
     </button>
@@ -218,7 +218,11 @@
 }
 .profile-info dt { font-weight: 700; }
 .profile-info dd { margin: 0; }
-.profile-edit-cta {
+
+.profile-cta {
+  display: flex; gap: 1rem; margin-top: 1.5rem;
+}
+.cta {
   margin-top: 1.5rem;
   padding: 0.6rem 1.2rem;
   background-color: #246e15;
@@ -227,6 +231,9 @@
   border-radius: 5px;
   cursor: pointer;
   text-decoration: none;
+}
+.delete {
+  background-color: #b30000;
 }
 
 /* Order Styles */
