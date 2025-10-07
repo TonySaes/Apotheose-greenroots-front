@@ -98,7 +98,7 @@
   }
   .campaign-img {
     width: 100%;
-  height: 90%; 
+    height: 100%; 
   object-fit: cover;
   border-bottom-left-radius: 12px;
   border-bottom-right-radius: 12px;
@@ -112,7 +112,7 @@
     pointer-events: auto;            
     justify-self: start;
     text-decoration: none;
-    background: linear-gradient(to right, #2e7d32, #2e7d32a6);
+    background: linear-gradient(to right, #5c975f, #2e7d32a6);
     color: #fff;
     padding: .5rem 1rem;
     border-radius: 15px 0 15px 0;

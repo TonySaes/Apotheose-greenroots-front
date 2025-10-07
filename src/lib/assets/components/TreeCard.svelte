@@ -61,7 +61,7 @@
       class="btn btn-fill"
       aria-label="Ajouter {name} au panier"
     >
-      Ajouter
+      Ajouter  🛒
     </button>
   </div>
 </article>
@@ -136,7 +136,7 @@
 }
 .btn-outline {
   border: 2px solid #2e7d32;
-  color: #2e7d32;
+  color: #63aa67;
   background: transparent;
 }
 .btn-outline:hover {
