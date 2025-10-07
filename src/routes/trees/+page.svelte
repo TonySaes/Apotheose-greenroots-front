@@ -1,11 +1,6 @@
 <script>
   import { onMount } from "svelte";
   import TreeCard from "../../lib/assets/components/TreeCard.svelte";
- 
-
-  
-
-
   let trees = [];
   const current = new URL(window.location.href);
   const campaign_id = Number(current.searchParams.get('campaign_id'));

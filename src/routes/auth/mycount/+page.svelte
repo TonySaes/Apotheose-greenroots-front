@@ -91,9 +91,6 @@
   });
 </script>
 
-<header>
-<Carousel slides={slides} variant="page" />
-</header>
 <h1 class="profile-title">Mon compte</h1>
 <section class="profile-section" aria-labelledby="profile-info-title">
   <header class="profile-head">
