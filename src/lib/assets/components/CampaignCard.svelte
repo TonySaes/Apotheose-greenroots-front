@@ -1,6 +1,8 @@
 <script>
+  import ProgressBar from "$lib/assets/components/ProgressBar.svelte";
   import { campaignProgress } from "../../utils/ProgressCampaign.js";
   import { formatDateToDisplay, formatDateToIso } from "../../utils/DateFormatter.js";
+  
 
   export let id;
   export let name;
@@ -59,10 +61,12 @@
         Fin: 
         <time datetime={endIso}></time>{endDisplay}</p>
     </div>
-    <div class="progress-bar" role="progressbar" aria-valuenow={progress} aria-valuemin="0" aria-valuemax="100" aria-label="Progression de la campagne">
-      <div class="progress" style="width: {progress}%;"></div>
-    </div>
-    <p class="progress-text">{progress}% de l'objectif atteint</p>
+   <div class="progress-wrap">
+  <ProgressBar
+    value={progress}
+    showPercent={true}
+  />
+</div>
      <button 
       class="btn"
       on:click|stopPropagation={() => (window.location.href = `/campaigns/${id}`)}
@@ -80,7 +84,7 @@
   background: #888080e1;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
   transition: transform .25s ease, box-shadow .25s ease;
-  width: 19vw;
+  width: 100%;
   aspect-ratio: 3 / 4;
   display: flex;
   flex-direction: column;
@@ -98,7 +102,7 @@
   }
   .campaign-img {
     width: 100%;
-  height: 90%; 
+    height: 100%; 
   object-fit: cover;
   border-bottom-left-radius: 12px;
   border-bottom-right-radius: 12px;
@@ -112,7 +116,7 @@
     pointer-events: auto;            
     justify-self: start;
     text-decoration: none;
-    background: linear-gradient(to right, #2e7d32, #2e7d32a6);
+    background: linear-gradient(to right, #5c975f, #2e7d32a6);
     color: #fff;
     padding: .5rem 1rem;
     border-radius: 15px 0 15px 0;
@@ -133,6 +137,7 @@
     padding-top: var(--overlay-top);
     display: grid;
     grid-template-rows: 1fr auto auto  auto auto;
+    align-items: end;
     gap: 0.5rem;
     opacity: 0;
     transition: opacity .24s ease, transform .24s ease;
@@ -147,6 +152,16 @@
     opacity: 1;
     transform: translateY(0);
   }
+
+
+.overlay .progress-wrap {
+  grid-row: 3;              
+  align-self: end;          
+  width: 100%;
+  margin-top: 0.5rem;
+  z-index: 2;               
+}
+
 
   /* Block and text styles in overlay */
   .overlay p,
@@ -180,25 +195,5 @@
     background: transparent;
   }
 
-  /* === Progress Bar Styles === */
-  .progress-bar {
-    align-self: end;
-    width: 100%;
-    height: 14px;
-    background: rgba(255,255,255,.35);
-    border-radius: 999px;
-    overflow: hidden;
-    margin-top: 4px;
-    grid-row: 3;
-  }
-  .progress {
-    height: 100%;
-    background: #2e7d32;
-    transition: width .4s ease;
-  }
-  .progress-text {
-    font-weight: 700;
-    justify-self: center;
-    grid-row: 4;
-  }
+
 </style>

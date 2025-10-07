@@ -6,11 +6,7 @@
 	let campaigns = [];
 	let trees = [];
 
-	const slides = [
-		{ src: '/img-trees/carousel1.webp', text: ["Petits gestes" , 'Grandes Forêts'] },
-		{ src: '/img-trees/carousel2.webp', text: ["Un arbre aujourd'hui", 'Des forêts demain'] },
-		{ src: '/img-trees/carousel3.webp', text: ['Planter un arbre', "C'est écrire une histoire"] }
-	];
+	
 
 	function next() {
 		currentIndex = (currentIndex + 1) % slides.length;
@@ -20,10 +16,7 @@
 		currentIndex = (currentIndex - 1 + slides.length) % slides.length;
 	}
 
-	// Changement automatique toutes les 15 secondes
-	setInterval(() => {
-		next();
-	}, 15000);
+	
 
 	// Appel API
 	async function fetchCampaigns() {
@@ -61,20 +54,7 @@
   });
 </script>
 
-<header>
-<div class="carousel">
-  	{#each slides as slide, index}
-		<div class="slide" class:active={index === currentIndex}>
-			<img src={slide.src} alt={slide.text[0]} />
-			<div class="slide-text">
-				{#each slide.text as line}
-					<p>{line}</p>
-				{/each}
-			</div>
-		</div>
-	{/each}
-</div>
-</header>
+
 
 
 
@@ -129,41 +109,7 @@ Notre vision : un monde plus vert, solidaire et durable 🌍💚.. </p>
 		font-family: 'Inter', sans-serif;
 		box-sizing: border-box;
 	}
-	.carousel {
-		height: 80vh;
-		width: 100vw;
-		left: 0;
-		position: relative;
-		z-index: 1;
-		margin-bottom: 4rem;
-	}
-
-	.slide {
-		position: absolute;
-		height: 100%;
-		width: 100%;
-		opacity: 0;
-		transition: 0.7s ease-in-out;
-	}
-
-	.slide.active {
-		opacity: 1;
-	}
-	.slide img {
-		display: block;
-		height: 100%;
-		width: 100%;
-		object-fit: cover;
-	}
-
-	.slide-text {
-		position: absolute;
-		width : 36vw;
-		color: white;
-		font-size: 2rem;
-		font-weight: bold;
-		text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);	
-	}
+	
 
 	h1 {
 		font-size: 2.5rem;
@@ -186,6 +132,7 @@ Notre vision : un monde plus vert, solidaire et durable 🌍💚.. </p>
 		border-radius : 20px 0px 30px 0px;
 		box-shadow: 1px 1px 10px gray;
 		text-align: center;
+		margin-top: 5rem;
 	}
 
 		.presentation-text img {
@@ -239,14 +186,6 @@ Notre vision : un monde plus vert, solidaire et durable 🌍💚.. </p>
 		margin-bottom: 5rem;
 	}
 
-	.slide-text {
-		position: absolute;
-		bottom: 50px;
-		left: 50px;
-		color: white;
-		font-size: 1.8rem;
-		text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
-	}
 
 	.card-campaign-container {
 		margin-top : 2rem;
@@ -272,10 +211,7 @@ Notre vision : un monde plus vert, solidaire et durable 🌍💚.. </p>
 
 	/* Responsive : Mobile jusqu’à 425px */
 	@media (max-width: 425px) {
-		.carousel {
-			height: 60vh;
-			width: 100vw;
-		}
+		
 		.presentation-text {
 			flex-direction: column;
 		}
@@ -285,11 +221,7 @@ Notre vision : un monde plus vert, solidaire et durable 🌍💚.. </p>
 			font-size: 1rem;
 			text-align: justify;
 		}
-		.slide-text {
-			font-size: 1.2rem;
-			bottom: 20%;
-			left: 20px;
-		}
+		
 		h1 {
 			font-size: 1.8rem;
 			margin-left: 1rem;
