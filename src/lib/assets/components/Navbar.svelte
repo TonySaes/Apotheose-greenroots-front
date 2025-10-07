@@ -422,8 +422,8 @@
     color: white;
   } */
 
-  /* Responsive : Mobile jusqu’à 425px */
-  @media (max-width: 425px) {
+  /* Responsive : Mobile jusqu’à 480px */
+  @media (max-width: 480px) {
     nav {
       position: fixed;
       top: 0;
