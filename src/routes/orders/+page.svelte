@@ -6,7 +6,6 @@
   import Payment from "$lib/assets/components/Payment.svelte";
 
   let cartItems = get(cart);
-
   let billing = {
     firstname: "",
     lastname: "",
@@ -27,10 +26,12 @@
     "postal_code",
     "city"
   ];
+  let errorMsg = "";
+  let successMsg = "";
+  let billingSaved = false;
   // Helpers
   let touched = Object.fromEntries(requiredFields.map(k => [k, false]));
   const isPresent = (v) => String(v ?? "").trim() !== "";
-  
   function presenceErrors(b) {
     const e = {};
     for (const k of requiredFields) {
@@ -41,7 +42,6 @@
   function touchAll() { 
     for (const k of requiredFields) touched[k] = true; 
   };
-
   // Reactive statements
   $: total = cartItems.reduce((sum, item) => sum + (item.price) * item.quantity, 0);
   $: pErrors = presenceErrors(billing);
@@ -74,10 +74,48 @@
         postal_code: user.postal_code || "",
         // country: user.country || "",
       };
+      for (const key in billing) {
+        if (key !== null && key !== undefined && key !== "" && requiredFields.includes(key)) {
+          billingSaved = true;
+        }
+      }
     } catch (error) {
       console.error("Erreur lors de la récupération de l'utilisateur :", error);
     }
   };
+
+  // API call to update billing info on server
+  async function updateBillingInfo() {
+    const token = localStorage.getItem('token');
+    if (!token) {
+        errorMsg = "Vous devez être connecté pour mettre à jour vos informations.";
+        setTimeout(() => { errorMsg = ""; }, 5000);
+        return;
+    }
+        try {
+        const response = await fetch('http://localhost:3000/api/users/me', {
+            method: 'PATCH',
+            headers: { 
+                'Content-Type': 'application/json', 
+                'Authorization': `Bearer ${token}` 
+            },
+            body: JSON.stringify(billing)
+        });
+        await response.json();
+        if (response.ok) {
+            successMsg = "Données mises à jour avec succès.";
+            setTimeout(() => { successMsg = ""; }, 3000);
+            await fetchCurrentUser(); // Refresh user data
+            billingSaved = true;
+        } else {
+            errorMsg = "Erreur lors de la mise à jour.";
+            setTimeout(() => { errorMsg = ""; }, 5000);
+        }
+        } catch (err) {
+        console.error("Erreur updateUserDatas :", err);
+        }
+    };
+
 
   onMount(async () => {
     document.title = "Finaliser ma commande - GreenRoots";
@@ -93,144 +131,168 @@
     <div class="forms-column">
 
       <!-- Personal data -->
-      <section class="checkout-section">
-        <div class="section-header">
-          <h2> Informations personnelles</h2>
+      <form 
+        class="billing-form" 
+        onsubmit={event => { 
+          event.preventDefault(); 
+          updateBillingInfo(); 
+        }}>
+        <fieldset class="checkout-section">
+          <div class="section-header">
+            <h2> Informations personnelles</h2>
+          </div>
+          <div class="form-grid">
+            <div class="input-group">
+              <label for="firstname">Prénom *</label>
+              <input
+                type="text"
+                id="firstname"
+                bind:value={billing.firstname}
+                onblur={() => touched.firstname = true}
+                oninput={() => billingSaved = false}
+                aria-invalid={touched.firstname && !!pErrors.firstname}
+                aria-describedby="firstname-error"
+                required />
+              {#if touched.firstname && pErrors.firstname}
+                <small id="firstname-error" class="field-error">Champ requis</small>
+              {/if}
+            </div>
+            <div class="input-group">
+              <label for="lastname">Nom *</label>
+              <input
+                type="text"
+                id="lastname"
+                bind:value={billing.lastname}
+                onblur={() => touched.lastname = true}
+                oninput={() => billingSaved = false}
+                aria-invalid={touched.lastname && !!pErrors.lastname}
+                aria-describedby="lastname-error"
+                required />
+              {#if touched.lastname && pErrors.lastname}
+                <small id="lastname-error" class="field-error">Champ requis</small>
+              {/if}
+            </div>
+            <div class="input-group full-width">
+              <label for="mail">Email *</label>
+              <input
+                type="email"
+                id="mail"
+                bind:value={billing.mail}
+                onblur={() => touched.mail = true}
+                oninput={() => billingSaved = false}
+                aria-invalid={touched.mail && !!pErrors.mail}
+                aria-describedby="mail-error"
+                required />
+              {#if touched.mail && pErrors.mail}
+                <small id="mail-error" class="field-error">Champ requis</small>
+              {/if}
+            </div>
+            <div class="input-group full-width">
+              <label for="phone_number">Téléphone</label>
+              <input
+                type="tel"
+                id="phone_number"
+                bind:value={billing.phone_number}
+                oninput={() => billingSaved = false} />
+            </div>
+          </div>
+        </fieldset>
+        <!-- Address section -->
+        <fieldset class="checkout-section">
+          <div class="section-header">
+            <h2>📍 Adresse de facturation</h2>
+          </div>
+          <div class="form-grid">
+            <div class="input-group">
+              <label for="address_number">Numéro d'adresse *</label>
+              <input
+                type="text"
+                id="address_number"
+                bind:value={billing.address_number}
+                onblur={() => touched.address_number = true}
+                oninput={() => billingSaved = false}
+                aria-invalid={touched.address_number && !!pErrors.address_number}
+                aria-describedby="address_number-error"
+                required />
+              {#if touched.address_number && pErrors.address_number}
+                <small id="address_number-error" class="field-error">Champ requis</small>
+              {/if}
+            </div>
+            <div class="input-group full-width">
+              <label for="address_streetname">Adresse complète *</label>
+              <input
+                type="text"
+                id="address_streetname"
+                bind:value={billing.address_streetname}
+                onblur={() => touched.address_streetname = true}
+                oninput={() => billingSaved = false}
+                aria-invalid={touched.address_streetname && !!pErrors.address_streetname}
+                aria-describedby="address_streetname-error"
+                required />
+              {#if touched.address_streetname && pErrors.address_streetname}
+                <small id="address_streetname-error" class="field-error">Champ requis</small>
+              {/if}
+            </div>
+            <div class="input-group">
+              <label for="postal_code">Code postal *</label>
+              <input
+                type="text"
+                id="postal_code"
+                bind:value={billing.postal_code}
+                onblur={() => touched.postal_code = true}
+                oninput={() => billingSaved = false}
+                aria-invalid={touched.postal_code && !!pErrors.postal_code}
+                aria-describedby="postal_code-error"
+                required />
+              {#if touched.postal_code && pErrors.postal_code}
+                <small id="postal_code-error" class="field-error">Champ requis</small>
+              {/if}
+            </div>
+            <div class="input-group">
+              <label for="city">Ville *</label>
+              <input
+                type="text"
+                id="city"
+                bind:value={billing.city}
+                onblur={() => touched.city = true}
+                oninput={() => billingSaved = false}
+                aria-invalid={touched.city && !!pErrors.city}
+                aria-describedby="city-error"
+                required />
+              {#if touched.city && pErrors.city}
+                <small id="city-error" class="field-error">Champ requis</small>
+              {/if}
+            </div>
+            <!-- <div class="input-group full-width">
+              <label for="country">Pays</label>
+              <input
+                type="text"
+                id="country"
+                bind:value={billing.country}
+                onblur={() => touched.country = true}
+                oninput={() => billingSaved = false}
+                aria-invalid={touched.country && !!pErrors.country}
+                aria-describedby="country-error"
+                required />
+              {#if touched.country && pErrors.country}
+                <small id="country-error" class="field-error">Champ requis</small>
+              {/if}
+            </div> -->
+          </div>
+        </fieldset>
+        <div class="form-alert" role="alert">
+          {#if errorMsg}
+            <div class="error-text">{errorMsg}</div>
+          {/if}
+          {#if successMsg}
+            <div class="success-text">{successMsg}</div>
+          {/if}
         </div>
-        <div class="form-grid">
-          <div class="input-group">
-            <label for="firstname">Prénom *</label>
-            <input 
-              type="text" 
-              id="firstname" 
-              bind:value={billing.firstname}
-              on:blur={() => touched.firstname = true}
-              aria-invalid={touched.firstname && !!pErrors.firstname}
-              aria-describedby="firstname-error" 
-              required />
-            {#if touched.firstname && pErrors.firstname}
-              <small id="firstname-error" class="field-error">Champ requis</small>
-            {/if}
-          </div>
-          <div class="input-group">
-            <label for="lastname">Nom *</label>
-            <input 
-              type="text" 
-              id="lastname" 
-              bind:value={billing.lastname}
-              on:blur={() => touched.lastname = true}
-              aria-invalid={touched.lastname && !!pErrors.lastname}
-              aria-describedby="lastname-error" 
-              required />
-            {#if touched.lastname && pErrors.lastname}
-              <small id="lastname-error" class="field-error">Champ requis</small>
-            {/if}
-          </div>
-          <div class="input-group full-width">
-            <label for="mail">Email *</label>
-            <input 
-              type="email" 
-              id="mail"  
-              bind:value={billing.mail} 
-              on:blur={() => touched.mail = true}
-              aria-invalid={touched.mail && !!pErrors.mail}
-              aria-describedby="mail-error"
-              required />
-            {#if touched.mail && pErrors.mail}
-              <small id="mail-error" class="field-error">Champ requis</small>
-            {/if}
-          </div>
-          <div class="input-group full-width">
-            <label for="phone_number">Téléphone</label>
-            <input 
-              type="tel" 
-              id="phone_number" 
-              bind:value={billing.phone_number} />
-          </div>
-        </div>
-      </section>
-
-      <!-- Address section -->
-      <section class="checkout-section">
-        <div class="section-header">
-          <h2>📍 Adresse de facturation</h2>
-        </div>
-        <div class="form-grid">
-          <div class="input-group">
-            <label for="address_number">Numéro d'adresse *</label>
-            <input 
-              type="text" 
-              id="address_number" 
-              bind:value={billing.address_number}
-              on:blur={() => touched.address_number = true}
-              aria-invalid={touched.address_number && !!pErrors.address_number}
-              aria-describedby="address_number-error" 
-              required />
-            {#if touched.address_number && pErrors.address_number}
-              <small id="address_number-error" class="field-error">Champ requis</small>
-            {/if}
-          </div>
-          <div class="input-group full-width">
-            <label for="address_streetname">Adresse complète *</label>
-            <input 
-              type="text" 
-              id="address_streetname" 
-              bind:value={billing.address_streetname} 
-              on:blur={() => touched.address_streetname = true}
-              aria-invalid={touched.address_streetname && !!pErrors.address_streetname}
-              aria-describedby="address_streetname-error"
-              required />
-            {#if touched.address_streetname && pErrors.address_streetname}
-              <small id="address_streetname-error" class="field-error">Champ requis</small>
-            {/if}
-          </div>
-          <div class="input-group">
-            <label for="postal_code">Code postal *</label>
-            <input 
-              type="text" 
-              id="postal_code" 
-              bind:value={billing.postal_code} 
-              on:blur={() => touched.postal_code = true}
-              aria-invalid={touched.postal_code && !!pErrors.postal_code}
-              aria-describedby="postal_code-error"
-              required />
-            {#if touched.postal_code && pErrors.postal_code}
-              <small id="postal_code-error" class="field-error">Champ requis</small>
-            {/if}
-          </div>
-          <div class="input-group">
-            <label for="city">Ville *</label>
-            <input 
-              type="text" 
-              id="city" 
-              bind:value={billing.city} 
-              on:blur={() => touched.city = true}
-              aria-invalid={touched.city && !!pErrors.city}
-              aria-describedby="city-error"
-              required />
-            {#if touched.city && pErrors.city}
-              <small id="city-error" class="field-error">Champ requis</small>
-            {/if}
-          </div>
-          <!-- <div class="input-group full-width">
-            <label for="country">Pays</label>
-            <input 
-              type="text" 
-              id="country" 
-              bind:value={billing.country}
-              on:blur={() => touched.country = true}
-              aria-invalid={touched.country && !!pErrors.country}
-              aria-describedby="country-error"
-              required />
-            {#if touched.country && pErrors.country}
-              <small id="country-error" class="field-error">Champ requis</small>
-            {/if}
-          </div> -->
-        </div>
-      </section>
+        <button type="submit" class="btn">Enregistrer les informations</button>
+      </form>
 
       <!-- Payment section -->
-      {#if isBillingReady}
+      {#if isBillingReady && billingSaved}
       <Payment
         createIntentUrl="http://localhost:3000/api/payments/create-payment-intent"
         returnPath="/orders/confirm"
@@ -241,10 +303,10 @@
           <button
             class="pay-disabled"
             disabled
-            on:click={() => touchAll()}
+            onclick={() => touchAll()}
             title="Veuillez compléter les champs requis"
           >
-            Complétez les informations requises pour payer
+            Complétez les informations requises pour procéder au paiement
           </button>
           <p class="hint">Les champs marqués * sont requis.</p>
         </section>
@@ -330,7 +392,34 @@
     color: #2c3e50;
     font-weight: 600;
   }
+  /* Form alerts */
+  .form-alert{
+    min-height: 1.25rem;
+    font-size: .95rem;
+    color: #0b3d22;
+  }
+  .error-text{ color: #b30000; margin: 0; }
+  .success-text{ color: #0b3d22; margin: 0; }
 
+  /* Buttons */
+  .btn{
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: .4rem;
+    padding: .65rem 1.1rem;
+    margin-bottom: 1.5rem;
+    width: 100%;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    text-decoration: none;
+    background: #246e15; color: #fff;
+    transition: transform .15s ease, box-shadow .15s ease, filter .15s ease, background-color .15s ease;
+  }
+  .btn:hover{ 
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(36,110,21,.22);
+  }
   /* Form grid */
   .form-grid {
     display: grid;
