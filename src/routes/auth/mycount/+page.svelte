@@ -68,13 +68,7 @@
 </script>
 
 <header>
-<div class="carousel">
-  {#each slides as slide, index}
-    <div class="slide" class:active={index === currentIndex}>
-      <img src={slide.src} alt="" loading="lazy" decoding="async" fetchpriority="low"/> 
-    </div>
-  {/each}
-</div>
+<Carousel slides={slides} variant="page" />
 </header>
 
 <h1 class="profile-title">Mon compte</h1>
@@ -139,31 +133,7 @@
 
 <style>
 
-/* Carousel Styles */
-.carousel {
-  height: 30vh;
-  width: 100vw;
-  left : 0;
-  position: relative;
-  z-index: 1;
-  margin-bottom : 4rem;
-}
-.slide {
-  position: absolute;
-  height: 100%;
-  width: 100%;
-  opacity: 0;
-  transition: 0.4s ease-in-out;
-}
-.slide.active {
-  opacity: 1;
-}
-.slide img {
-  display: block;
-  height: 100%;
-  width: 100%;
-  object-fit: cover;
-}
+
 
 /* Profile Styles */
 .profile-title{
