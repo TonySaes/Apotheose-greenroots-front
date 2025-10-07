@@ -4,9 +4,10 @@
   import { cart } from "$lib/stores/cart.js";
 
   let title = "Vérification du paiement…";
-  let order = null; let error = "";
+  let order = null; 
+  let error = "";
 
-  onMount(async () => {
+  async function fetchOrder() {
     const stripe = await getStripe();
     const params = new URLSearchParams(location.search);
     const pi = params.get("payment_intent");
@@ -28,12 +29,17 @@
       title = "Traitement en cours…";
       return;
     }
-    order = await res.json();
+    const data = await res.json();
+    order = data.order;
     title = "Paiement confirmé ✅";
 
     // empty cart after successful order
     cart.set([]);
     localStorage.removeItem("cart");
+  };
+
+  onMount(async () => {
+    fetchOrder();
   });
 </script>
 
@@ -42,9 +48,9 @@
 {#if order}
   <p>Commande <strong>{order.order_number}</strong></p>
   <ul>
-    {#each order.lines as line}
+    {#each order.order_lines as line}
       <li>{line.tree.name} × {line.quantity}</li>
     {/each}
   </ul>
 {/if}
-<p><a href="/orders">Retour</a></p>
+<p><a href="/auth/mycount">Retour à mon compte</a></p>
