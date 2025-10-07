@@ -2,7 +2,11 @@
   import { campaignProgress } from "$lib/utils/ProgressCampaign.js"
   import { onMount } from "svelte";
   import { formatDateToDisplay } from "$lib/utils/DateFormatter.js";
+   import ProgressBar from "$lib/assets/components/ProgressBar.svelte";
   export let params;
+
+
+
 
   let campaign = [];
   const campaignId = params.id;
@@ -53,19 +57,11 @@
 
     <!-- Campaign metrics -->
     <section class="campaign-metrics" aria-label="Indicateurs de la campagne">
-      <div class="progress-wrap">
-      <p class="progress-label">{campaignProgress(campaign.trees)}% de l'objectif atteint</p>
-      <div 
-        class="progress-bar"
-        role="progressbar" 
-        aria-valuenow={campaignProgress(campaign.trees)} 
-        aria-valuemin="0" 
-        aria-valuemax="100" 
-        aria-label="Progression de la plantation"
-      >
-        <div class="progress" style="width: {campaignProgress(campaign.trees)}%"></div>
-      </div>
-    </div>
+      <ProgressBar
+  value={campaignProgress(campaign.trees)}
+  showPercent={true}
+/>
+    
       <div class="metric-card">
         <p class="metric-label">Échéance</p>
         <p class="metric-value">{formatDateToDisplay(campaign.end_date)}</p>
@@ -110,6 +106,7 @@
 {:else}
   <p>Campagne introuvable 🚫</p>
 {/if}
+
 
 <style>
 /* Page wrapper */
@@ -203,25 +200,7 @@
   font-weight:700; color: var(--gr-green-dark);
 }
 
-/* Progress bar styles */
-.progress-wrap { display: grid; gap: .35rem; }
-.progress-label { 
-  margin: 0; 
-  font-size: .95rem; 
-  color: var(--gr-muted); 
-}
-.progress-bar {
-  width: 100%;
-  height: 14px;
-  background: #e2e8f0;
-  border-radius: 999px;
-  overflow: hidden;
-}
-.progress {
-  height: 100%;
-  background: var(--gr-green);
-  transition: width .3s ease;
-}
+
 
 /* Body */
 .campaign-body{

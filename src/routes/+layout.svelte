@@ -5,14 +5,36 @@
 </svelte:head>
 
 <script>
+  import { page } from '$app/stores';
   import "../app.css"; 
   import Navbar from "$lib/assets/components/Navbar.svelte";
   import Footer from "$lib/assets/components/Footer.svelte";
+  import Carousel from "$lib/assets/components/Carousel.svelte";
+
+  const slidesHome = [
+    { src: '/img-trees/carousel1.webp', text: ["Petits gestes", "Grandes Forêts"] },
+    { src: '/img-trees/carousel2.webp', text: ["Un arbre aujourd'hui", "Des forêts demain"] },
+    { src: '/img-trees/carousel3.webp', text: ["Planter un arbre", "C'est écrire une histoire"] }
+  ];
+
+
+  const slidesSmall = [
+    { src: '/img-trees/carousel1.webp' },
+    { src: '/img-trees/carousel2.webp' },
+    { src: '/img-trees/carousel3.webp' }
+  ];
+
 </script>
 
 
 
 <Navbar />
+
+{#if $page.url.pathname === '/'}
+  <Carousel slides={slidesHome} variant="home" />
+{:else}
+  <Carousel slides={slidesSmall} variant="page" />
+{/if}
 
 <main>
   <slot /> 

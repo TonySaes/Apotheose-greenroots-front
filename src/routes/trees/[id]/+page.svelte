@@ -1,10 +1,14 @@
 <script>
+  import ProgressBar from "$lib/assets/components/ProgressBar.svelte";
   import { onMount } from "svelte";
   import { addToCart } from "$lib/stores/cart.js";
   import { treeProgress } from "$lib/utils/ProgressTree.js";
   import { formatPriceToDisplay } from "$lib/utils/PriceFormatter.js";
 
   export let params;
+
+
+ 
 
   let tree = [];
   const treeId = params.id;
@@ -32,6 +36,8 @@
   });
 </script>
 
+
+
 {#if tree}
 <section class="tree-detail" itemscope itemtype="http://schema.org/Product">
   <div class="tree-detail__media">
@@ -52,19 +58,10 @@
       <p class="stock-hint">{tree.stock-tree.quantity} / {tree.stock} financés</p>
     </div>
 
-    <div class="progress-wrap">
-      <p class="progress-label">{treeProgress(tree.stock, tree.quantity)}% de l'objectif atteint</p>
-      <div 
-        class="progress-bar"
-        role="progressbar" 
-        aria-valuenow={treeProgress(tree.stock, tree.quantity)} 
-        aria-valuemin="0" 
-        aria-valuemax="100" 
-        aria-label="Progression de la plantation"
-      >
-        <div class="progress" style="width: {treeProgress(tree.stock, tree.quantity)}%"></div>
-      </div>
-    </div>
+    <ProgressBar
+  value={treeProgress(tree.stock, tree.quantity)}
+  showPercent={true}
+/>
 
     <article class="description" itemprop="description">
       <p>{tree?.specie?.description}</p>
@@ -190,26 +187,6 @@
   font-size: .95rem;
 }
 
-/* Progress bar */
-.progress-wrap { display: grid; gap: .35rem; }
-.progress-label { 
-  margin: 0; 
-  font-size: .95rem; 
-  color: var(--gr-muted); 
-}
-.progress-bar {
-  width: 100%;
-  height: 14px;
-  background: #e2e8f0;
-  border-radius: 999px;
-  overflow: hidden;
-}
-.progress {
-  height: 100%;
-  background: var(--gr-green);
-  transition: width .3s ease;
-}
-
 /* Campaign section */
 .campaign-link {
   display : flex;
@@ -269,6 +246,6 @@
   .tree-detail__titles .latin { font-size: 1rem; }
   .buy-panel { grid-template-columns: 1fr; text-align: center; }
   .price { font-size: 1.25rem; }
-  .progress-bar { height: 12px; }
+  
 } 
 </style>

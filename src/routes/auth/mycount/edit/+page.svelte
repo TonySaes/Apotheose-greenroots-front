@@ -261,7 +261,7 @@
     </div>
     </div>
     <!-- Messages -->
-    <div class="form-alert" role="alert" aria-live="polite">
+    <div class="form-alert" role="alert">
         {#if errorPasswordMsg}
             <p class="error-text">{errorPasswordMsg}</p>
         {/if}

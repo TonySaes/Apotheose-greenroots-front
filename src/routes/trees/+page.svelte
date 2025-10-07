@@ -1,7 +1,6 @@
 <script>
   import { onMount } from "svelte";
   import TreeCard from "../../lib/assets/components/TreeCard.svelte";
-
   let trees = [];
   let campaigns = [];
   let selectedCampaign = '';
@@ -112,7 +111,7 @@
     width: 100%;
   }
   .tree-catalog-title {
-    font-size: 2.5rem;
+    font-size: 2,5rem;
     background: linear-gradient(90deg, #246e15, #000000);
     -webkit-background-clip: text; /* Chrome, Safari */
     -webkit-text-fill-color: transparent; /* make text transparent to show background */

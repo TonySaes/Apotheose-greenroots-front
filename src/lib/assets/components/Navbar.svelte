@@ -422,8 +422,8 @@
     color: white;
   } */
 
-  /* Responsive : Mobile jusqu’à 425px */
-  @media (max-width: 425px) {
+  /* Responsive : Mobile jusqu’à 480px */
+  @media (max-width: 480px) {
     nav {
       position: fixed;
       top: 0;
@@ -518,7 +518,6 @@
     .burger-menu.open .bar:nth-child(3) {
       transform: rotate(-45deg) translate(5px, -5px);
     }
-
     .cart-count {
       top: 1rem;
       right: -4rem;
