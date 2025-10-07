@@ -187,15 +187,15 @@
 	.tree-card-container {
  		display: grid;
  		grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-	    gap: 2.5rem; /* espace entre les cartes */
+	    gap: 2.5rem; 
   	 	justify-items: center;
   		width: 100%;
-	 	 max-width: 1800px; /* limite la largeur totale pour plus d’équilibre */
-  		margin: 2rem auto 2rem auto; /* centre le bloc dans la page */
+	 	max-width: 1800px; 
+  		margin: 2rem auto 2rem auto; 
   		padding: 0 1rem;
 	}
 
-	/* Responsive : Mobile jusqu’à 425px */
+	/* Responsive */
 	@media (max-width: 425px) {
 		
 		.presentation-text {

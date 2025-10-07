@@ -341,7 +341,6 @@
 
 /* ===== Form ===== */
 .edit-form{ display: grid; gap: 1rem; }
-
 .fs{ border: none; margin: 0; padding: 0; }
 .fs-legend{
   font-weight: 700;
@@ -413,17 +412,14 @@ input:focus {
   transition: transform .15s ease, box-shadow .15s ease, filter .15s ease, background-color .15s ease;
 }
 .btn:hover{ transform: translateY(-1px); }
-
 .btn.primary{
   background: #246e15; color: #fff;
 }
 .btn.primary:hover{ box-shadow: 0 6px 14px rgba(36,110,21,.22); }
-
 .btn.ghost{
   background: #fff; color: #246e15; border-color: #246e15;
 }
 .btn.ghost:hover{ box-shadow: 0 6px 14px rgba(36,110,21,.16); }
-
 .btn.danger{
   background: #b30000; color: #fff;
 }
