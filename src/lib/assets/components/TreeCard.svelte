@@ -2,6 +2,7 @@
   import { treeProgress } from "../../utils/ProgressTree.js"
   import { addToCart } from "$lib/stores/cart.js"
   import { formatPriceToDisplay } from "../../utils/PriceFormatter.js"
+  import ProgressBar from "$lib/assets/components/ProgressBar.svelte";
 
   export let tree;
   let { id, name, image, price, stock, quantity } = tree;
@@ -38,19 +39,10 @@
   />
   <div class="tree-info">
     <h3 class="tree-name" id={`tree-title-${id}`} itemprop="name">{name}</h3>
-    <div class="progress-section">
-      <div 
-        class="progress-bar"
-        role="progressbar" 
-        aria-valuenow={progress} 
-        aria-valuemin="0" 
-        aria-valuemax="100" 
-        aria-label="Progression de la plantation"
-      >
-        <div class="progress" style="width: {progress}%"></div>
-      </div>
-      <p class="progress-text" >{progress}% de l'objectif atteint</p>
-    </div>
+    <ProgressBar
+  value={treeProgress(tree.stock, tree.quantity)}
+  showPercent={true}
+/>
   </div>
   <p class="tree-price">Prix unitaire : {formattedPrice}</p>
   <div class="btn-container">
@@ -151,28 +143,7 @@
   background: linear-gradient(90deg, #4caf50, #1b5e20);
 }
   
-/* === Progress Bar === */
-.progress-section {
-  margin: 0.5rem 0;
-}
-.progress-bar {
-  background: #e0e0e0;
-  border-radius: 999px;
-  height: 10px;
-  overflow: hidden;
-  margin-bottom: 0.3rem;
-}
-.progress {
-  height: 100%;
-  background: linear-gradient(90deg, #43a047, #2e7d32);
-  transition: width 0.4s ease;
-}
-.progress-text {
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-align: center;
-  color: #444;
-}
+
 /* Responsive */
 @media (max-width: 700px) {
   .tree-card {
