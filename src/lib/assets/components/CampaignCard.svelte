@@ -80,22 +80,21 @@
   /* === CAMPAIGN CARD === */
   .campaign-card {
    position: relative;
-  overflow: hidden;
-  background: #888080e1;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-  transition: transform .25s ease, box-shadow .25s ease;
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  display: flex;
-  flex-direction: column;
-  text-decoration: none;
-  color: inherit;
-  display: block;
-  position: relative;
-  cursor: pointer;
-  margin : 0.1rem;
-}
-  
+    overflow: hidden;
+    background: #888080e1;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    transition: transform .25s ease, box-shadow .25s ease;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    position: relative;
+    cursor: pointer;
+    margin : 0.1rem;
+  }
   .campaign-card:hover {
     transform: translateY(-5px);
     box-shadow: 0 8px 22px rgba(0,0,0,0.15);
@@ -103,10 +102,10 @@
   .campaign-img {
     width: 100%;
     height: 100%; 
-  object-fit: cover;
-  border-bottom-left-radius: 12px;
-  border-bottom-right-radius: 12px;
-  transition: transform 0.35s ease;
+    object-fit: cover;
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+    transition: transform 0.35s ease;
   }
   .campaign-card:hover .campaign-img,
   .campaign-card:focus-within .campaign-img {
@@ -142,26 +141,20 @@
     opacity: 0;
     transition: opacity .24s ease, transform .24s ease;
     background: linear-gradient( #ffffff00, gray);
-    
-   
     pointer-events: none;
     z-index: 1;
   }
-
   .campaign-card:hover .overlay {
     opacity: 1;
     transform: translateY(0);
   }
-
-
-.overlay .progress-wrap {
-  grid-row: 3;              
-  align-self: end;          
-  width: 100%;
-  margin-top: 0.5rem;
-  z-index: 2;               
-}
-
+  .overlay .progress-wrap {
+    grid-row: 3;              
+    align-self: end;          
+    width: 100%;
+    margin-top: 0.5rem;
+    z-index: 2;               
+  }
 
   /* Block and text styles in overlay */
   .overlay p,
@@ -171,18 +164,17 @@
   }
 
   .card-title {
-  text-align: center;
-  font-size: 1.6rem;
-  font-weight: 700;
-  color: #ffffff;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  padding: 0.6rem 0;
-  margin: 0;
-  background-color: #00533f;
-  border-bottom: 2px solid #00000000;
+    text-align: center;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 0.6rem 0;
+    margin: 0;
+    background-color: #00533f;
+    border-bottom: 2px solid #00000000;
   }
-
   .date-container {
     display: flex;
     justify-content: space-between;
@@ -195,5 +187,10 @@
     background: transparent;
   }
 
-
+  /* Responsive adjustments */
+  @media (max-width: 600px) {
+    .overlay {
+      opacity:1;
+    }
+  }
 </style>
