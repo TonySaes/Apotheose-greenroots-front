@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { getStripe } from "$lib/utils/stripeClient.js";
   import { cart } from "$lib/stores/cart.js";
+  import OrderCard from "$lib/assets/components/OrderCard.svelte";
 
   let title = "Vérification du paiement…";
   let order = null; 
@@ -46,11 +47,6 @@
 <h1>{title}</h1>
 {#if error}<p>{error}</p>{/if}
 {#if order}
-  <p>Commande <strong>{order.order_number}</strong></p>
-  <ul>
-    {#each order.order_lines as line}
-      <li>{line.tree.name} × {line.quantity}</li>
-    {/each}
-  </ul>
+  <OrderCard {order} />
 {/if}
 <p><a href="/auth/mycount">Retour à mon compte</a></p>

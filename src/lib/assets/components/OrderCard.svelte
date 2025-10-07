@@ -1,5 +1,4 @@
 <script>
-  // Svelte 5 (Runes)
   import { formatDateToDisplay, formatDateToIso } from "$lib/utils/DateFormatter.js";
   import { formatPriceToDisplay } from "$lib/utils/PriceFormatter";
 
