@@ -45,7 +45,7 @@
         width: 100%;
         display: grid;
         gap: 1.2rem;
-        grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
         margin: 2rem 0;
         padding: 0 2rem;
     }
@@ -64,4 +64,21 @@
         margin: 15vh 0 3rem 0;
         text-align: center;
     }
+
+    @media (max-width: 480px) {
+  .campaign-catalog-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 0 1rem;
+  }
+
+  :global(.campaign-catalog-container .campaign-card) {
+    width: 90%;
+    max-width: 400px;
+    aspect-ratio: 3 / 4;
+  }
+}
 </style>

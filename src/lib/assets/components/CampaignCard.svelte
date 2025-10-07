@@ -84,7 +84,7 @@
   background: #888080e1;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
   transition: transform .25s ease, box-shadow .25s ease;
-  width: 19vw;
+  width: 100%;
   aspect-ratio: 3 / 4;
   display: flex;
   flex-direction: column;
@@ -195,5 +195,5 @@
     background: transparent;
   }
 
-  
+
 </style>
