@@ -2,9 +2,19 @@
   import { login, auth, logout } from '$lib/stores/auth.js';
   import { cart } from "$lib/stores/cart";
   import Icon from "@iconify/svelte";
-    
-  let isConnexionModalOpen=$state(false); 
-  const toggleModal = () => {
+  
+  // State management
+  let isConnexionModalOpen = $state(false);
+  let isMenuOpen = $state(false);
+  let formData = $state({
+       mail: '',
+       password: ''
+   });
+   let errorMsg = $state('');
+   let successMsg = $state('');
+
+  // DOM event handlers
+  function toggleModal() {
     isConnexionModalOpen = !isConnexionModalOpen;
   };
   function closeOnBackdrop(e) {
@@ -17,80 +27,99 @@
       isConnexionModalOpen = false;
     }
   };
-   let formData = $state({
-        mail: '',
-        password: ''
-    });
-    let errorMsg = '';
-    let successMsg = '';
+  function handleLogout() {
+    logout()
+    window.location.href = '/'; // Redirect to homepage after logout
+  }
+  function toggleMenu() {
+    isMenuOpen = !isMenuOpen;
+  }
+  function closeMenu() {
+    if (isMenuOpen) isMenuOpen = false;
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
 
-    // API call for form login
-    async function loginFetch() {
-        const { token } = auth.get();
-        try {
-            const response = await fetch('http://localhost:3000/api/auth/login', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(formData)
-            });
-            if (!response.ok) throw new Error('Erreur API :' + response.status);
-            if (response.status === 401) {
-                logout();
-                throw new Error('Unauthorized');
-            }
-            const data = await response.json();
-            login({ token: data.token, mail: formData.mail });
+  // API call for form login
+  async function loginFetch() {
+      const { token } = auth.get();
+      try {
+          const response = await fetch('http://localhost:3000/api/auth/login', {
+              method: 'POST',
+              headers: {
+                  'Content-Type': 'application/json',
+              },
+              body: JSON.stringify(formData)
+          });
+          if (!response.ok) throw new Error('Erreur API :' + response.status);
+          if (response.status === 401) {
+              logout();
+              throw new Error('Unauthorized');
+          }
+          const data = await response.json();
+          login({ token: data.token, mail: formData.mail });
 
-            // Optionally reset form fields
-            formData = { mail: '', password: '' };
-            successMsg = 'Connexion réussie !';
+          // Optionally reset form fields
+          formData = { mail: '', password: '' };
+          successMsg = 'Connexion réussie !';
 
-            // Clear success message after 3 seconds
-            setTimeout(() => { successMsg = ''; }, 3000);
-            isConnexionModalOpen = false;
-        } catch (err) {
-            console.error('Erreur login :', err);
-            errorMsg = 'Erreur de connexion. Veuillez réessayer.';
-            // Clear error message after 5 seconds
-            setTimeout(() => { errorMsg = ''; }, 5000);
-        }
-    }
-
+          // Clear success message after 3 seconds
+          setTimeout(() => { successMsg = ''; }, 3000);
+          isConnexionModalOpen = false;
+      } catch (err) {
+          console.error('Erreur login :', err);
+          errorMsg = 'Erreur de connexion. Veuillez réessayer.';
+          // Clear error message after 5 seconds
+          setTimeout(() => { errorMsg = ''; }, 5000);
+      }
+  }
 </script>
 
-<nav> 
+<nav class="{isMenuOpen ? 'menu-open' : ''}"> 
   <div class="logo">
     <a href="/" aria-label="Retour à l’accueil">
     <img src="/greenroots-logo-blanc.webp" alt="logo GreenRoots blanc" class="logo-navbar"/>
     </a>
   </div>
-
-  <div class="nav-links">
+  
+  <div class="nav-links {isMenuOpen ? 'open' : ''}">
     <div class="nav-links-pages">
       <ul>
-        <li><a href="/campaigns">Campagnes</a></li>
-        <li><a href="/trees">Arbres</a></li>
+        <li><a href="/campaigns" onclick={closeMenu}>Campagnes</a></li>
+        <li><a href="/trees" onclick={closeMenu}>Arbres</a></li>
       </ul>
     </div>
 
-
-  <div class="nav-links-log">
-    <ul>        
-        <li>
-          <button
-          class="connexion-button" 
-          onclick={event => {
-            event.preventDefault(); 
-            toggleModal();
-            }}>
-            Connexion
-          </button>
-        </li>
-        <li><a href="/auth/signup">Inscription</a></li>    
-        <li class="cart-wrapper"><a href="/cart" class="cart-link">
+    <div class="nav-links-log">
+      <ul>
+        {#if !$auth.token}        
+          <li>
+            <button
+              class="connexion-button" 
+              onclick={event => {
+                event.preventDefault(); 
+                toggleModal();
+              }}>
+              Connexion
+            </button>
+          </li>
+          <li><a href="/auth/signup" onclick={closeMenu}>Inscription</a></li>
+        {:else}
+          <li><a href="/auth/mycount" onclick={closeMenu}>Mon profil</a></li>
+          <li>
+            <button
+            class="connexion-button" 
+            onclick={handleLogout}>
+              Déconnexion
+            </button>
+          </li>
+        {/if}    
+        <li class="cart-wrapper"><a href="/cart" class="cart-link"  onclick={closeMenu}>
           <Icon icon="mdi:cart" width="24" height="24" />
+          <!-- <span class="cart-label">
+            <Icon icon="mdi:cart" width="24" height="24" />
+            <span class="cart-text">Panier</span>
+          </span> -->
+
           {#if $cart.length > 0}
             <span class="cart-count">
               {$cart.reduce((sum, item) => sum + item.quantity, 0)}
@@ -100,7 +129,14 @@
       </ul>
     </div>
   </div>
+
+  <div class="burger-menu {isMenuOpen ? 'open' : ''}" onclick={toggleMenu}>
+    <div class="bar"></div>
+    <div class="bar"></div>
+    <div class="bar"></div>
+  </div>
 </nav>
+
 {#if isConnexionModalOpen}
   <div 
     class="modal-backdrop" 
@@ -141,9 +177,13 @@
             • 1 caractère spécial
           </div>
         </label>
-
+        {#if errorMsg}
+          <p class="error-message" role="alert">{errorMsg}</p>
+        {/if}
+        {#if successMsg}
+          <p class="success-message" role="alert">{successMsg}</p>
+        {/if}
         <button type="submit" class="login-button">Se connecter</button>
-
         <p class="signup-link">
           Pas encore de compte ? 
           <button 
@@ -151,7 +191,7 @@
             class="link-button"
             onclick={() => {
               isConnexionModalOpen = false;
-              // Navigate to signup - you might want to use your router here
+              // Navigate to signup
               window.location.href = '/auth/signup';
             }}
           >
@@ -164,6 +204,7 @@
 {/if}
 
 <style>
+  /* === NAVBAR === */
   nav {
     height : 10vh;
     width :100%;
@@ -189,7 +230,6 @@
     align-items: center;
     width: 50%;
   }
-  
   ul {
     list-style-type: none;
     display: flex;
@@ -197,7 +237,6 @@
     align-items: center;
     padding: 0;
   }
-
   .nav-links-pages li a,
   .nav-links-log li a {
     text-decoration: none;
@@ -220,19 +259,23 @@
     color: #ffffff;
     text-shadow: 0px 0px 12px rgb(255, 255, 255) ;
   }
-
   .logo-navbar:hover {
-        filter : hue-rotate(90deg);
-        filter : saturate(500%);
-        transition : ease-in-out 1s;
-    }
+    filter : hue-rotate(90deg);
+    filter : saturate(500%);
+    transition : ease-in-out 1s;
+  }
 
   li a:hover {
     color: #ffffff;
     text-shadow: 0px 0px 12px rgb(255, 255, 255) ;
-
   }
-
+  /* BURGER MENU */
+  .burger-menu {
+    display: none;
+    font-size: 2rem;
+    cursor: pointer;
+    color: white;
+  }
   img {  background: none;
     border: none;
     color: inherit;
@@ -242,7 +285,7 @@
     font: inherit;
     width: 20%;
   }
-
+  /* Connexion Modal*/
   .modal-backdrop {
     position: fixed;
     top: 0;
@@ -255,7 +298,6 @@
     align-items: center;
     z-index: 1000; /* Plus élevé que la navbar (10) */
   }
-
   .modal-backdrop .login-form {
     background: linear-gradient(#f3f3f3, #8BC34A);
     padding: 2rem;
@@ -264,13 +306,11 @@
     width: 90%;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
   }
-
   .modal-backdrop label {
     display: block;
     margin-bottom: 1rem;
     font-weight: bold;
   }
-
   .modal-backdrop input {
     width: 100%;
     padding: 0.5rem;
@@ -279,7 +319,6 @@
     margin-top: 0.25rem;
     box-sizing: border-box;
   }
-
   .modal-backdrop .login-button{
     width: 100%;
     padding: 0.75rem;
@@ -291,18 +330,25 @@
     cursor: pointer;
     margin-top: 1rem;
   }
-
   .modal-backdrop .login-button:hover {
     background-color: #45a049;
   }
-
   .signup-link {
     text-align: center;
     margin-top: 1rem;
     color: #666;
     font-size: 0.9rem;
   }
-
+  .error-message {
+    color: red;
+    font-weight: bold;
+    margin-top: 0.5rem;
+  }
+  .success-message {
+    color: green;
+    font-weight: bold;
+    margin-top: 0.5rem;
+  }
   .link-button {
     background: none;
     border: none;
@@ -314,15 +360,12 @@
     font-weight: bold;
     color: #4CAF50;
   }
-
   .link-button:hover {
     text-decoration: none;
   }
-
   .password-field {
     position: relative;
   }
-
   .password-tooltip {
     visibility: hidden;
     opacity: 0;
@@ -341,7 +384,6 @@
     box-shadow: 0 2px 8px rgba(0,0,0,0.2);
     font-weight: normal;
   }
-
   .password-tooltip::before {
     content: "";
     position: absolute;
@@ -351,16 +393,16 @@
     border-right: 5px solid transparent;
     border-bottom: 5px solid #333;
   }
-
   .password-field:hover .password-tooltip {
     visibility: visible;
     opacity: 1;
     transform: translateY(0);
   }
+
+  /* CART */
   .cart-wrapper {
     position: relative;
   }
-
   .cart-count {
     position: absolute;
     top: -6px;
@@ -372,5 +414,126 @@
     font-size: 0.7rem;
     font-weight: bold;
     line-height: 1;
+  }
+  /* .cart-text {
+    display: none;
+    margin-left: .25rem;
+    font-weight: bold;
+    color: white;
+  } */
+
+  /* Responsive : Mobile jusqu’à 425px */
+  @media (max-width: 425px) {
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 8vh;
+      padding: 0 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: rgba(157, 157, 157, 0.38);
+      transition: height 0.4s ease;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    nav.menu-open {
+      /* height: 60vh; */
+      overflow: visible;
+      background-color: rgba(100, 100, 100, 0.9);
+    }
+
+    .logo {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      top: 0;
+    }
+    .logo-navbar {
+      top: 0;
+      width: 13rem;
+      height: auto;
+    }
+
+    .nav-links {
+      display: none;
+    }
+    
+    .nav-links.open {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      top: 8vh;
+      left: 0;
+      width: 100vw;
+      height: calc(60vh - 8vh);
+      background: rgba(100, 100, 100, 0.95);
+      z-index: 9;
+      padding-top: 2rem;
+    }
+
+    .nav-links.open ul {
+      flex-direction: column;
+      gap: .8rem;
+    }
+
+    .nav-links.open a, .nav-links.open .connexion-button {
+      color: white;
+      font-size: 1.4rem;
+      text-decoration: none;
+    }
+
+    .burger-menu {
+      display: block;
+      width: 2rem;
+      height: 1.8rem;
+      position: absolute;
+      right: 1rem;
+      top: 1.5rem;
+      transform: translateY(-50%);
+      cursor: pointer;
+      z-index: 101;
+    }
+
+    .burger-menu .bar {
+      width: 100%;
+      height: .2rem;
+      background-color: white;
+      margin: 4px 0;
+      transition: all 0.4s ease;
+    }
+    .burger-menu.open .bar:nth-child(1) {
+      transform: rotate(45deg) translate(5px, 5px);
+    }
+    .burger-menu.open .bar:nth-child(2) {
+      opacity: 0;
+    }
+    .burger-menu.open .bar:nth-child(3) {
+      transform: rotate(-45deg) translate(5px, -5px);
+    }
+
+    .cart-count {
+      top: 1rem;
+      right: -4rem;
+      width: 1.5rem;
+      height: 1.5rem;
+      background: red;
+      color: white;
+      border-radius: 80%;
+      /* padding: 0; */
+      font-size: 0.6rem;
+      font-weight: bold;
+      line-height: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
   }
 </style>

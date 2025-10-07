@@ -1,3 +1,9 @@
+<script>
+    import { onMount } from "svelte";
+    onMount(() => {
+        document.title = "Mentions Légales - GreenRoots";
+    });
+</script>
 <section class="legal-notice">
     <div class="header-section">
         <h1>Mentions légales</h1>

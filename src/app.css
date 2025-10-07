@@ -22,6 +22,8 @@ body {
   line-height: 1.5;
   /* 5. Improve text rendering */
   -webkit-font-smoothing: antialiased;
+  background: linear-gradient(to right top, #bbd2c5, 95%, #86abbe);
+
 }
 
 /* 6. Improve media defaults */
@@ -54,3 +56,4 @@ h1, h2, h3, h4, h5, h6 {
 #root, #__next {
   isolation: isolate;
 }
+

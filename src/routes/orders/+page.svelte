@@ -1,5 +1,6 @@
 <script>
   import { cart } from "$lib/stores/cart";
+	import { onMount } from "svelte";
   import { get } from "svelte/store";
 
   // 🛒 TEST - Utilise les même données que le panier pour cohérence
@@ -60,6 +61,9 @@
       showConfirmation = false;
     }, 5000);
   }
+ onMount(() => {
+    document.title = "Finaliser ma commande - GreenRoots";
+  });
 </script>
 
 <div class="checkout-container">
@@ -76,20 +80,20 @@
         </div>
         <div class="form-grid">
           <div class="input-group">
-            <label>Prénom *</label>
-            <input type="text" placeholder="Votre prénom" bind:value={billing.firstname} required />
+            <label for="firstname">Prénom *</label>
+            <input type="text" id="firstname" placeholder="Votre prénom" bind:value={billing.firstname} required />
           </div>
           <div class="input-group">
-            <label>Nom *</label>
-            <input type="text" placeholder="Votre nom" bind:value={billing.lastname} required />
+            <label for="lastname">Nom *</label>
+            <input type="text" id="lastname" placeholder="Votre nom" bind:value={billing.lastname} required />
           </div>
           <div class="input-group full-width">
-            <label>Email *</label>
-            <input type="email" placeholder="votre.email@exemple.com" bind:value={billing.email} required />
+            <label for="mail">Email *</label>
+            <input type="email" id="mail" placeholder="votre.email@exemple.com" bind:value={billing.email} required />
           </div>
           <div class="input-group full-width">
-            <label>Téléphone</label>
-            <input type="tel" placeholder="06 12 34 56 78" bind:value={billing.phone} />
+            <label for="phone_number">Téléphone</label>
+            <input type="tel" id="phone_number" placeholder="06 12 34 56 78" bind:value={billing.phone} />
           </div>
         </div>
       </section>
@@ -100,21 +104,25 @@
           <h2>📍 Adresse de livraison</h2>
         </div>
         <div class="form-grid">
-          <div class="input-group full-width">
-            <label>Adresse complète *</label>
-            <input type="text" placeholder="123 Rue de la Forêt" bind:value={billing.address} required />
-          </div>
           <div class="input-group">
-            <label>Code postal *</label>
-            <input type="text" placeholder="75001" bind:value={billing.zip} required />
-          </div>
-          <div class="input-group">
-            <label>Ville *</label>
-            <input type="text" placeholder="Paris" bind:value={billing.city} required />
+            <label for="address_number">Numéro d'adresse *</label>
+            <input type="text" id="address_number" placeholder="123" bind:value={billing.address_number} required />
           </div>
           <div class="input-group full-width">
-            <label>Pays</label>
-            <select bind:value={billing.country}>
+            <label for="address_streetname">Adresse complète *</label>
+            <input type="text" id="address_streetname" placeholder="123 Rue de la Forêt" bind:value={billing.address} required />
+          </div>
+          <div class="input-group">
+            <label for="postal_code">Code postal *</label>
+            <input type="text" id="postal_code" placeholder="75001" bind:value={billing.zip} required />
+          </div>
+          <div class="input-group">
+            <label for="city">Ville *</label>
+            <input type="text" id="city" placeholder="Paris" bind:value={billing.city} required />
+          </div>
+          <div class="input-group full-width">
+            <label for="country">Pays</label>
+            <select id="country" bind:value={billing.country}>
               <option value="France">France</option>
               <option value="Belgique">Belgique</option>
               <option value="Suisse">Suisse</option>
