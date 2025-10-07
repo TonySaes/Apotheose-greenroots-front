@@ -230,11 +230,25 @@
       </section>
 
       <!-- Payment section -->
-       
+      {#if isBillingReady}
       <Payment
         createIntentUrl="http://localhost:3000/api/payments/create-payment-intent"
         returnPath="/orders/confirm"
       />
+      {:else}
+        <section class="checkout-section">
+          <div class="section-header"><h2>💳 Paiement</h2></div>
+          <button
+            class="pay-disabled"
+            disabled
+            on:click={() => touchAll()}
+            title="Veuillez compléter les champs requis"
+          >
+            Complétez les informations requises pour payer
+          </button>
+          <p class="hint">Les champs marqués * sont requis.</p>
+        </section>
+      {/if}
     </div>
 
     <!-- Summary -->
@@ -410,6 +424,14 @@
     font-size: 1.3rem;
     color: #27ae60;
   }
+  /* Disabled pay button */
+  .field-error { color:#c0392b; font-size:.8rem; margin-top:.25rem; }
+  .input-group input[aria-invalid="true"] { border-color:#c0392b; box-shadow:0 0 0 2px rgba(192,57,43,.08); }
+  .pay-disabled {
+    width:100%; padding:.9rem 1.2rem; border-radius:10px;
+    border:1px dashed #ccc; background:#f7f7f7; cursor:not-allowed;
+  }
+  .hint { font-size:.9rem; color:#7f8c8d; margin-top:.5rem; }
 
   /* Responsive */
   @media (max-width: 768px) {
