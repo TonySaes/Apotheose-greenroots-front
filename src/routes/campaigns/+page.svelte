@@ -1,8 +1,9 @@
 <script>
     import { onMount } from "svelte";
-    import CampaignCard from "../../lib/assets/components/CampaignCard.svelte";
+    import CampaignCard from "$lib/assets/components/CampaignCard.svelte";
     let campaigns = [];
-   
+
+
    async function fetchCampaigns() {
     try {
         const response = await fetch('http://localhost:3000/api/campaigns', {
@@ -22,7 +23,6 @@
     document.title = "Nos Campagnes";
    });
 </script>
-
 
 <h1 class="campaign-catalog-title">Nos Campagnes</h1>
 <div class="campaign-catalog-container">
