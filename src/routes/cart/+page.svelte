@@ -2,8 +2,6 @@
   import { cart, removeFromCart, updateQuantity, clearCart } from "$lib/stores/cart";
 	import { onMount } from "svelte";
   
-
-  
   let cartItems = [ ];
   
    

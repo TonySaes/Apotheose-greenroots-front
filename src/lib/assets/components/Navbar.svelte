@@ -299,7 +299,7 @@
     z-index: 1000; /* Plus élevé que la navbar (10) */
   }
   .modal-backdrop .login-form {
-    background: white;
+    background: linear-gradient(#f3f3f3, #8BC34A);
     padding: 2rem;
     border-radius: 8px;
     max-width: 400px;

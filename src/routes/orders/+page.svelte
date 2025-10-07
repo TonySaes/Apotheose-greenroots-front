@@ -9,7 +9,7 @@
       id: 1,
       name: "Chêne Royal Premium",
       price: 3250, // 32.50€
-      quantity: 2,
+      quantity: 5,
       image: "/img-trees/acacia.jpg"
     },
     {
@@ -43,6 +43,7 @@
 
   let paymentMethod = "card";
   let sameAsDelivery = true;
+  let showConfirmation = false;
 
   function confirmOrder() {
     const order = {
@@ -53,7 +54,12 @@
       timestamp: new Date().toISOString()
     };
     console.log("🎯 Commande confirmée :", order);
-    alert("Commande confirmée ! Merci pour votre achat 🌱");
+    showConfirmation = true;
+    
+    // Auto-fermer après 5 secondes
+    setTimeout(() => {
+      showConfirmation = false;
+    }, 5000);
   }
  onMount(() => {
     document.title = "Finaliser ma commande - GreenRoots";
@@ -70,7 +76,7 @@
       <!-- Section informations personnelles -->
       <section class="checkout-section">
         <div class="section-header">
-          <h2>👤 Informations personnelles</h2>
+          <h2> Informations personnelles</h2>
         </div>
         <div class="form-grid">
           <div class="input-group">
@@ -140,16 +146,16 @@
             </div>
           </label>
           <label class="payment-option">
-            <input type="radio" bind:group={paymentMethod} value="paypal" />
+            <input type="radio" bind:group={paymentMethod} value="stripe" />
             <div class="payment-content">
-              <span class="payment-icon">💰</span>
-              <span>PayPal</span>
+              <!--span class="payment-icon" image="static/logos--stripe.png">💰</span-->
+              <span>Stripe</span>
             </div>
           </label>
           <label class="payment-option">
             <input type="radio" bind:group={paymentMethod} value="transfer" />
             <div class="payment-content">
-              <span class="payment-icon">🏦</span>
+              <!--span class="payment-icon">🏦</span-->
               <span>Virement bancaire</span>
             </div>
           </label>
@@ -191,6 +197,23 @@
     </div>
   </div>
 </div>
+
+<!-- Modal de confirmation -->
+{#if showConfirmation}
+  <div class="confirmation-overlay">
+    <div class="confirmation-modal">
+      <div class="confirmation-content">
+        <div class="success-icon">✅</div>
+        <h2>Commande confirmée !</h2>
+        <p>Merci pour votre achat 🌱</p>
+        <p class="success-message">Vos arbres seront plantés très bientôt !</p>
+        <button class="close-btn" on:click={() => showConfirmation = false}>
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+{/if}
 
 <style>
   /* Background cohérent avec le panier */
@@ -435,6 +458,106 @@
     
     .order-summary {
       position: static;
+    }
+  }
+
+  /* Modal de confirmation */
+  .confirmation-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  .confirmation-modal {
+    background: white;
+    border-radius: 16px;
+    padding: 0;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    max-width: 400px;
+    width: 90%;
+    animation: slideIn 0.3s ease-out;
+  }
+
+  .confirmation-content {
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .success-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    animation: bounce 0.6s ease-out;
+  }
+
+  .confirmation-content h2 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.8rem;
+    color: #27ae60;
+    font-weight: 600;
+  }
+
+  .confirmation-content p {
+    margin: 0.5rem 0;
+    color: #2c3e50;
+    font-size: 1.1rem;
+  }
+
+  .success-message {
+    color: #7f8c8d !important;
+    font-size: 0.95rem !important;
+    margin-bottom: 1.5rem !important;
+  }
+
+  .close-btn {
+    padding: 0.75rem 2rem;
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+  }
+
+  .close-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(39, 174, 96, 0.4);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes slideIn {
+    from { 
+      opacity: 0;
+      transform: scale(0.8) translateY(-20px); 
+    }
+    to { 
+      opacity: 1;
+      transform: scale(1) translateY(0); 
+    }
+  }
+
+  @keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+      transform: translateY(0);
+    }
+    40% {
+      transform: translateY(-10px);
+    }
+    60% {
+      transform: translateY(-5px);
     }
   }
 </style>
