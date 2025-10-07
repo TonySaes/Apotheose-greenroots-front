@@ -518,7 +518,6 @@
     .burger-menu.open .bar:nth-child(3) {
       transform: rotate(-45deg) translate(5px, -5px);
     }
-
     .cart-count {
       top: 1rem;
       right: -4rem;

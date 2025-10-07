@@ -1,7 +1,6 @@
 <script>
   import { onMount } from "svelte";
-  import { formatDateToDisplay, formatDateToIso } from "../../../lib/utils/DateFormatter.js";
-  import { formatPriceToDisplay } from "../../../lib/utils/PriceFormatter";
+  import OrderCard from "$lib/assets/components/OrderCard.svelte";
 
   let user = $state({});
   let orders = $state([]);
@@ -73,11 +72,6 @@
     }
   };
 
-  // date and price formatting for order display
-  const dateIso = (date) => formatDateToIso(date);
-  const dateDisplay = (date) => formatDateToDisplay(date);
-  const priceDisplay = (price) => formatPriceToDisplay(price);
-
   // Modal handlers
   function openConfirmDelete() {
     showConfirmDelete = true;
@@ -141,46 +135,8 @@
   <h2 class="order-subtitle">Mes commandes</h2>
   {#if orders && orders.length > 0}
     {#each orders as order}
-    <article class="order-card">
-      <h3 id={`order-${order.id}-title`} class="order-number">
-          {order.order_number}
-        </h3>
-
-        <p class="order-date">
-          Date :
-          <time datetime={dateIso(order.created_at)}>{dateDisplay(order.created_at)}</time>
-        </p>
-        <div class="order-details">
-          <table>
-            <caption class="sr-only">Détail de la commande {order.order_number}</caption>
-            <thead>
-              <tr>
-                <th scope="col">Produit</th>
-                <th scope="col">Quantité</th>
-                <th scope="col">Prix unitaire</th>
-                <th scope="col">Sous-total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {#each order.order_lines as line}
-                <tr>
-                  <td>{line.tree?.name}</td>
-                  <td>{line.quantity}</td>
-                  <td>{priceDisplay(line.unit_price)}</td>
-                  <td>{priceDisplay(line.total_price)}</td>
-                </tr>
-              {/each}
-            </tbody>
-            <tfoot>
-              <tr>
-                <th scope="row" colspan="3" class="total-label">Total</th>
-                <td class="total-order">{priceDisplay(order.total_price)}</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-    </article>
-  {/each}
+      <OrderCard {order} />
+    {/each}
   {:else}
     <p>Aucune commande trouvée.</p>
   {/if}
@@ -210,226 +166,120 @@
 <style>
 
 
+  /* ===Profile Styles=== */
+  .profile-section{
+    width: min(960px, 94%);
+    margin: 2rem auto;
+    padding: 1.5rem 1.5rem 1.75rem;
+    background: #fff;
+    border: 1px solid rgba(36,110,21,.12);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.06);
+  }
+  .profile-title{
+    font-size: clamp(2rem, 3.2vw, 2.6rem);
+    background: linear-gradient(90deg, #246e15, #000000);
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:transparent;
+    margin: 0 auto 1.25rem;
+    width:min(960px, 94%);
+  }
 
-/* ===Profile Styles=== */
-.profile-section{
-  width: min(960px, 94%);
-  margin: 2rem auto;
-  padding: 1.5rem 1.5rem 1.75rem;
-  background: #fff;
-  border: 1px solid rgba(36,110,21,.12);
-  border-radius: 16px;
-  box-shadow: 0 8px 24px rgba(0,0,0,.06);
-}
-.profile-title{
-  font-size: clamp(2rem, 3.2vw, 2.6rem);
-  background: linear-gradient(90deg, #246e15, #000000);
-  -webkit-background-clip:text; background-clip:text;
-  -webkit-text-fill-color:transparent; color:transparent;
-  margin: 0 auto 1.25rem;
-  width:min(960px, 94%);
-}
+  /* Header */
+  .profile-head{
+    display:flex; gap:1rem; align-items:center;
+    padding-bottom: .75rem; margin-bottom: 1rem;
+    border-bottom: 1px dashed rgba(36,110,21,.25);
+  }
+  .head-text .profile-subtitle{
+    margin:0; font-size:1.25rem; line-height:1.2;
+    background: linear-gradient(90deg, #246e15, #0b2512);
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:transparent;
+  }
+  .head-sub{
+    margin:.25rem 0 0; font-size:.95rem; color:#3b4a3f;
+    opacity:.9;
+  }
 
-/* Header */
-.profile-head{
-  display:flex; gap:1rem; align-items:center;
-  padding-bottom: .75rem; margin-bottom: 1rem;
-  border-bottom: 1px dashed rgba(36,110,21,.25);
-}
-.head-text .profile-subtitle{
-  margin:0; font-size:1.25rem; line-height:1.2;
-  background: linear-gradient(90deg, #246e15, #0b2512);
-  -webkit-background-clip:text; background-clip:text;
-  -webkit-text-fill-color:transparent; color:transparent;
-}
-.head-sub{
-  margin:.25rem 0 0; font-size:.95rem; color:#3b4a3f;
-  opacity:.9;
-}
-
-/* Data Grid */
-.profile-grid{
-  display:grid;
-  grid-template-columns: repeat(2, minmax(0,1fr));
-  gap: .9rem 1rem;
-  margin-top:.25rem;
-}
-@media (min-width: 720px){
-  .profile-grid{ grid-template-columns: repeat(3, minmax(0,1fr)); }
-}
-.profile-grid .item{
-  padding:.9rem 1rem;
-  background:#f7fbf8;
-  border:1px solid rgba(36,110,21,.12);
-  border-radius:10px;
-  transition: box-shadow .2s ease, transform .2s ease;
-}
-.profile-grid .item:hover{
-  box-shadow:0 6px 16px rgba(0,0,0,.06);
-  transform: translateY(-1px);
-}
-.profile-grid .item.span-2{ grid-column: span 2; }
-@media (min-width: 720px){
+  /* Data Grid */
+  .profile-grid{
+    display:grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: .9rem 1rem;
+    margin-top:.25rem;
+  }
+  @media (min-width: 720px){
+    .profile-grid{ grid-template-columns: repeat(3, minmax(0,1fr)); }
+  }
+  .profile-grid .item{
+    padding:.9rem 1rem;
+    background:#f7fbf8;
+    border:1px solid rgba(36,110,21,.12);
+    border-radius:10px;
+    transition: box-shadow .2s ease, transform .2s ease;
+  }
+  .profile-grid .item:hover{
+    box-shadow:0 6px 16px rgba(0,0,0,.06);
+    transform: translateY(-1px);
+  }
   .profile-grid .item.span-2{ grid-column: span 2; }
-}
+  @media (min-width: 720px){
+    .profile-grid .item.span-2{ grid-column: span 2; }
+  }
 
-.profile-grid dt{
-  font-size:.78rem;
-  text-transform:uppercase;
-  letter-spacing:.06em;
-  color:#2a5b2b;
-  opacity:.8;
-  margin-bottom:.25rem;
-}
-.profile-grid dd{
-  margin:0; font-size:1.02rem; color:#132016;
-  word-break: break-word;
-}
+  .profile-grid dt{
+    font-size:.78rem;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:#2a5b2b;
+    opacity:.8;
+    margin-bottom:.25rem;
+  }
+  .profile-grid dd{
+    margin:0; font-size:1.02rem; color:#132016;
+    word-break: break-word;
+  }
 
-/* CTA */
-.profile-cta{
-  display:flex; gap:.75rem; margin-top:1.25rem; justify-content:flex-end; width:100%;
-}
-.cta{
-  padding:.6rem 1.1rem; border-radius:10px; border:1px solid transparent;
-  font-weight:600; text-decoration:none; cursor:pointer;
-  transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, border-color .15s ease;
-}
-.cta.edit{
-  background:#ffffff; color:#246e15; border-color:#246e15;
-}
-.cta.edit:hover{
-  box-shadow:0 4px 12px rgba(36,110,21,.18);
-  transform: translateY(-1px);
-}
-.cta.delete{
-  background:#b30000; color:#fff;
-}
-.cta.delete:hover{
-  filter: brightness(0.95);
-  transform: translateY(-1px);
-}
+  /* CTA */
+  .profile-cta{
+    display:flex; gap:.75rem; margin-top:1.25rem; justify-content:flex-end; width:100%;
+  }
+  .cta{
+    padding:.6rem 1.1rem; border-radius:10px; border:1px solid transparent;
+    font-weight:600; text-decoration:none; cursor:pointer;
+    transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, border-color .15s ease;
+  }
+  .cta.edit{
+    background:#ffffff; color:#246e15; border-color:#246e15;
+  }
+  .cta.edit:hover{
+    box-shadow:0 4px 12px rgba(36,110,21,.18);
+    transform: translateY(-1px);
+  }
+  .cta.delete{
+    background:#b30000; color:#fff;
+  }
+  .cta.delete:hover{
+    filter: brightness(0.95);
+    transform: translateY(-1px);
+  }
 
-/* Order Styles */
-/* ====== Section commandes : conteneur ====== */
-.order-section{
-  width: min(960px, 94%);
-  margin: 1.25rem auto 0;
-}
+  /* Order Styles */
+  /* ====== Section commandes : conteneur ====== */
+  .order-section{
+    width: min(960px, 94%);
+    margin: 1.25rem auto 0;
+  }
 
-.order-subtitle{
-  font-size: clamp(1.25rem, 2.4vw, 1.6rem);
-  margin: 0 0 .75rem;
-  background: linear-gradient(90deg, #246e15, #0b2512);
-  -webkit-background-clip:text; background-clip:text;
-  -webkit-text-fill-color:transparent; color:transparent;
-  letter-spacing: .2px;
-}
-
-/* ====== Order card ====== */
-.order-card{
-  background:#fff;
-  border:1px solid rgba(36,110,21,.12);
-  border-radius:16px;
-  box-shadow:0 8px 24px rgba(0,0,0,.06);
-  padding:1rem 1.1rem 1.25rem;
-  margin: .9rem 0;
-  transition: box-shadow .2s ease, transform .2s ease;
-}
-.order-card:hover{
-  box-shadow:0 12px 28px rgba(0,0,0,.08);
-  transform: translateY(-1px);
-}
-
-/* Card header */
-.order-number{
-  margin:.25rem 0 .25rem;
-  font-size:1.05rem;
-  font-weight:700;
-  letter-spacing:.3px;
-  color:#17351b;
-}
-.order-date{
-  margin:0 0 .75rem;
-  font-size:.92rem;
-  color:#3b4a3f;
-}
-.order-date time{
-  padding:.15rem .5rem;
-  border-radius:999px;
-  background:#f1f8f3;
-  border:1px solid rgba(36,110,21,.16);
-  display:inline-block;
-  margin-left:.35rem;
-}
-
-/* order table */
-.order-details{
-  border:1px solid rgba(36,110,21,.12);
-  border-radius:12px;
-  overflow:hidden;              
-  background:#f9fbfa;
-}
-.order-details{
-  overflow-x:auto;
-  -webkit-overflow-scrolling: touch;
-}
-.order-details table{
-  width:100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  min-width: 620px;          
-  background:#fff;
-}
-
-/* Table header */
-.order-details thead th{
-  text-align:left;
-  font-size:.85rem;
-  text-transform:uppercase;
-  letter-spacing:.06em;
-  color:#2a5b2b;
-  background:#f3f8f5;
-  border-bottom:1px solid rgba(36,110,21,.18);
-  padding:.8rem .9rem;
-}
-
-/* Lignes */
-.order-details tbody td{
-  padding:.85rem .9rem;
-  border-bottom:1px solid rgba(36,110,21,.08);
-  color:#132016;
-  font-size:1rem;
-}
-.order-details tbody tr:nth-child(odd) td{
-  background:#fbfdfc;
-}
-
-/* Tablefooter */
-.order-details tfoot th,
-.order-details tfoot td{
-  padding:.9rem .9rem;
-  font-weight:700;
-  background:#f7fbf8;
-  border-top:1px solid rgba(36,110,21,.18);
-}
-.total-label{
-  text-transform:uppercase;
-  letter-spacing:.05em;
-  color:#2a5b2b;
-}
-.total-order{
-  font-size:1.05rem;
-  color:#17351b;
-}
-
-/* Accessibility */
-.sr-only{
-  position:absolute !important;
-  height:1px; width:1px;
-  overflow:hidden; clip:rect(1px,1px,1px,1px);
-  white-space:nowrap; border:0; padding:0; margin:-1px;
-}
+  .order-subtitle{
+    font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+    margin: 0 0 .75rem;
+    background: linear-gradient(90deg, #246e15, #0b2512);
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:transparent;
+    letter-spacing: .2px;
+  }
 
   /* === Modale backdrop === */
   .modal-backdrop {

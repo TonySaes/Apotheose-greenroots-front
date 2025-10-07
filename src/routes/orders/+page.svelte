@@ -1,161 +1,319 @@
 <script>
-  import { cart } from "$lib/stores/cart";
+  import { onMount } from "svelte";
   import { get } from "svelte/store";
+  import { cart } from "$lib/stores/cart";
+  import { formatPriceToDisplay } from "$lib/utils/PriceFormatter.js";
+  import Payment from "$lib/assets/components/Payment.svelte";
 
-  // 🛒 TEST - Utilise les même données que le panier pour cohérence
-  let cartItems = [
-    {
-      id: 1,
-      name: "Chêne Royal Premium",
-      price: 3250, // 32.50€
-      quantity: 5,
-      image: "/img-trees/acacia.jpg"
-    },
-    {
-      id: 2,
-      name: "Érable du Canada", 
-      price: 2400, // 24.00€
-      quantity: 1,
-      image: "/img-trees/erable.jpg"
-    },
-    {
-      id: 3,
-      name: "Hêtre Centenaire Bio",
-      price: 2800, // 28.00€
-      quantity: 1,
-      image: "/img-trees/hetre_commun.jpg"
-    }
-  ];
-
-  $: total = cartItems.reduce((sum, item) => sum + (item.price / 100) * item.quantity, 0);
-
+  let cartItems = get(cart);
   let billing = {
     firstname: "",
     lastname: "",
-    email: "",
-    phone: "",
-    address: "",
-    city: "", 
-    zip: "",
-    country: "France",
+    mail: "",
+    phone_number: "",
+    address_number: "",
+    address_streetname: "",
+    city: "",
+    postal_code: "",
+    // country: "France",
+  };
+  const requiredFields = [
+    "firstname",
+    "lastname",
+    "mail",
+    "address_number",
+    "address_streetname",
+    "postal_code",
+    "city"
+  ];
+  let errorMsg = "";
+  let successMsg = "";
+  let billingSaved = false;
+  // Helpers
+  let touched = Object.fromEntries(requiredFields.map(k => [k, false]));
+  const isPresent = (v) => String(v ?? "").trim() !== "";
+  function presenceErrors(b) {
+    const e = {};
+    for (const k of requiredFields) {
+      e[k] = isPresent(b[k]) ? null : "Champ requis";
+    }
+    return e;
+  };
+  function touchAll() { 
+    for (const k of requiredFields) touched[k] = true; 
+  };
+  // Reactive statements
+  $: total = cartItems.reduce((sum, item) => sum + (item.price) * item.quantity, 0);
+  $: pErrors = presenceErrors(billing);
+  $: isBillingReady = Object.values(pErrors).every(v => v === null);
+
+  // Fetch user data to prefill billing info
+  async function fetchCurrentUser() {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      return;
+    };
+    try {
+      const response = await fetch("http://localhost:3000/api/users/me", {
+        method: "GET",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+      });
+      if (!response.ok) {
+        throw new Error("Utilisateur introuvable");
+      }
+      const data = await response.json();
+      const user = data.user;
+      billing = {
+        firstname: user.firstname || "",
+        lastname: user.lastname || "",
+        mail: user.mail || "",
+        phone_number: user.phone_number || "",
+        address_number: user.address_number || "",
+        address_streetname: user.address_streetname || "",
+        city: user.city || "",
+        postal_code: user.postal_code || "",
+        // country: user.country || "",
+      };
+      for (const key in billing) {
+        if (key !== null && key !== undefined && key !== "" && requiredFields.includes(key)) {
+          billingSaved = true;
+        }
+      }
+    } catch (error) {
+      console.error("Erreur lors de la récupération de l'utilisateur :", error);
+    }
   };
 
-  let paymentMethod = "card";
-  let sameAsDelivery = true;
-  let showConfirmation = false;
-
-  function confirmOrder() {
-    const order = {
-      items: cartItems,
-      total,
-      billing,
-      paymentMethod,
-      timestamp: new Date().toISOString()
+  // API call to update billing info on server
+  async function updateBillingInfo() {
+    const token = localStorage.getItem('token');
+    if (!token) {
+        errorMsg = "Vous devez être connecté pour mettre à jour vos informations.";
+        setTimeout(() => { errorMsg = ""; }, 5000);
+        return;
+    }
+        try {
+        const response = await fetch('http://localhost:3000/api/users/me', {
+            method: 'PATCH',
+            headers: { 
+                'Content-Type': 'application/json', 
+                'Authorization': `Bearer ${token}` 
+            },
+            body: JSON.stringify(billing)
+        });
+        await response.json();
+        if (response.ok) {
+            successMsg = "Données mises à jour avec succès.";
+            setTimeout(() => { successMsg = ""; }, 3000);
+            await fetchCurrentUser(); // Refresh user data
+            billingSaved = true;
+        } else {
+            errorMsg = "Erreur lors de la mise à jour.";
+            setTimeout(() => { errorMsg = ""; }, 5000);
+        }
+        } catch (err) {
+        console.error("Erreur updateUserDatas :", err);
+        }
     };
-    console.log("🎯 Commande confirmée :", order);
-    showConfirmation = true;
-    
-    // Auto-fermer après 5 secondes
-    setTimeout(() => {
-      showConfirmation = false;
-    }, 5000);
-  }
+
+
+  onMount(async () => {
+    document.title = "Finaliser ma commande - GreenRoots";
+    fetchCurrentUser();
+  });
 </script>
 
 <div class="checkout-container">
-  <h1>🌱 Finaliser ma commande</h1>
+  <h1 class="main-title">🌱 Finaliser ma commande</h1>
 
   <div class="checkout-grid">
-    <!-- Colonne gauche : Formulaire -->
+    <!-- Forms -->
     <div class="forms-column">
-      
-      <!-- Section informations personnelles -->
-      <section class="checkout-section">
-        <div class="section-header">
-          <h2> Informations personnelles</h2>
-        </div>
-        <div class="form-grid">
-          <div class="input-group">
-            <label>Prénom *</label>
-            <input type="text" placeholder="Votre prénom" bind:value={billing.firstname} required />
-          </div>
-          <div class="input-group">
-            <label>Nom *</label>
-            <input type="text" placeholder="Votre nom" bind:value={billing.lastname} required />
-          </div>
-          <div class="input-group full-width">
-            <label>Email *</label>
-            <input type="email" placeholder="votre.email@exemple.com" bind:value={billing.email} required />
-          </div>
-          <div class="input-group full-width">
-            <label>Téléphone</label>
-            <input type="tel" placeholder="06 12 34 56 78" bind:value={billing.phone} />
-          </div>
-        </div>
-      </section>
 
-      <!-- Section adresse -->
-      <section class="checkout-section">
-        <div class="section-header">
-          <h2>📍 Adresse de livraison</h2>
+      <!-- Personal data -->
+      <form 
+        class="billing-form" 
+        onsubmit={event => { 
+          event.preventDefault(); 
+          updateBillingInfo(); 
+        }}>
+        <fieldset class="checkout-section">
+          <div class="section-header">
+            <h2> Informations personnelles</h2>
+          </div>
+          <div class="form-grid">
+            <div class="input-group">
+              <label for="firstname">Prénom *</label>
+              <input
+                type="text"
+                id="firstname"
+                bind:value={billing.firstname}
+                onblur={() => touched.firstname = true}
+                oninput={() => billingSaved = false}
+                aria-invalid={touched.firstname && !!pErrors.firstname}
+                aria-describedby="firstname-error"
+                required />
+              {#if touched.firstname && pErrors.firstname}
+                <small id="firstname-error" class="field-error">Champ requis</small>
+              {/if}
+            </div>
+            <div class="input-group">
+              <label for="lastname">Nom *</label>
+              <input
+                type="text"
+                id="lastname"
+                bind:value={billing.lastname}
+                onblur={() => touched.lastname = true}
+                oninput={() => billingSaved = false}
+                aria-invalid={touched.lastname && !!pErrors.lastname}
+                aria-describedby="lastname-error"
+                required />
+              {#if touched.lastname && pErrors.lastname}
+                <small id="lastname-error" class="field-error">Champ requis</small>
+              {/if}
+            </div>
+            <div class="input-group full-width">
+              <label for="mail">Email *</label>
+              <input
+                type="email"
+                id="mail"
+                bind:value={billing.mail}
+                onblur={() => touched.mail = true}
+                oninput={() => billingSaved = false}
+                aria-invalid={touched.mail && !!pErrors.mail}
+                aria-describedby="mail-error"
+                required />
+              {#if touched.mail && pErrors.mail}
+                <small id="mail-error" class="field-error">Champ requis</small>
+              {/if}
+            </div>
+            <div class="input-group full-width">
+              <label for="phone_number">Téléphone</label>
+              <input
+                type="tel"
+                id="phone_number"
+                bind:value={billing.phone_number}
+                oninput={() => billingSaved = false} />
+            </div>
+          </div>
+        </fieldset>
+        <!-- Address section -->
+        <fieldset class="checkout-section">
+          <div class="section-header">
+            <h2>📍 Adresse de facturation</h2>
+          </div>
+          <div class="form-grid">
+            <div class="input-group">
+              <label for="address_number">Numéro d'adresse *</label>
+              <input
+                type="text"
+                id="address_number"
+                bind:value={billing.address_number}
+                onblur={() => touched.address_number = true}
+                oninput={() => billingSaved = false}
+                aria-invalid={touched.address_number && !!pErrors.address_number}
+                aria-describedby="address_number-error"
+                required />
+              {#if touched.address_number && pErrors.address_number}
+                <small id="address_number-error" class="field-error">Champ requis</small>
+              {/if}
+            </div>
+            <div class="input-group full-width">
+              <label for="address_streetname">Adresse complète *</label>
+              <input
+                type="text"
+                id="address_streetname"
+                bind:value={billing.address_streetname}
+                onblur={() => touched.address_streetname = true}
+                oninput={() => billingSaved = false}
+                aria-invalid={touched.address_streetname && !!pErrors.address_streetname}
+                aria-describedby="address_streetname-error"
+                required />
+              {#if touched.address_streetname && pErrors.address_streetname}
+                <small id="address_streetname-error" class="field-error">Champ requis</small>
+              {/if}
+            </div>
+            <div class="input-group">
+              <label for="postal_code">Code postal *</label>
+              <input
+                type="text"
+                id="postal_code"
+                bind:value={billing.postal_code}
+                onblur={() => touched.postal_code = true}
+                oninput={() => billingSaved = false}
+                aria-invalid={touched.postal_code && !!pErrors.postal_code}
+                aria-describedby="postal_code-error"
+                required />
+              {#if touched.postal_code && pErrors.postal_code}
+                <small id="postal_code-error" class="field-error">Champ requis</small>
+              {/if}
+            </div>
+            <div class="input-group">
+              <label for="city">Ville *</label>
+              <input
+                type="text"
+                id="city"
+                bind:value={billing.city}
+                onblur={() => touched.city = true}
+                oninput={() => billingSaved = false}
+                aria-invalid={touched.city && !!pErrors.city}
+                aria-describedby="city-error"
+                required />
+              {#if touched.city && pErrors.city}
+                <small id="city-error" class="field-error">Champ requis</small>
+              {/if}
+            </div>
+            <!-- <div class="input-group full-width">
+              <label for="country">Pays</label>
+              <input
+                type="text"
+                id="country"
+                bind:value={billing.country}
+                onblur={() => touched.country = true}
+                oninput={() => billingSaved = false}
+                aria-invalid={touched.country && !!pErrors.country}
+                aria-describedby="country-error"
+                required />
+              {#if touched.country && pErrors.country}
+                <small id="country-error" class="field-error">Champ requis</small>
+              {/if}
+            </div> -->
+          </div>
+        </fieldset>
+        <div class="form-alert" role="alert">
+          {#if errorMsg}
+            <div class="error-text">{errorMsg}</div>
+          {/if}
+          {#if successMsg}
+            <div class="success-text">{successMsg}</div>
+          {/if}
         </div>
-        <div class="form-grid">
-          <div class="input-group full-width">
-            <label>Adresse complète *</label>
-            <input type="text" placeholder="123 Rue de la Forêt" bind:value={billing.address} required />
-          </div>
-          <div class="input-group">
-            <label>Code postal *</label>
-            <input type="text" placeholder="75001" bind:value={billing.zip} required />
-          </div>
-          <div class="input-group">
-            <label>Ville *</label>
-            <input type="text" placeholder="Paris" bind:value={billing.city} required />
-          </div>
-          <div class="input-group full-width">
-            <label>Pays</label>
-            <select bind:value={billing.country}>
-              <option value="France">France</option>
-              <option value="Belgique">Belgique</option>
-              <option value="Suisse">Suisse</option>
-              <option value="Canada">Canada</option>
-            </select>
-          </div>
-        </div>
-      </section>
+        <button type="submit" class="btn">Enregistrer les informations</button>
+      </form>
 
-      <!-- Section paiement -->
-      <section class="checkout-section">
-        <div class="section-header">
-          <h2>💳 Méthode de paiement</h2>
-        </div>
-        <div class="payment-options">
-          <label class="payment-option">
-            <input type="radio" bind:group={paymentMethod} value="card" />
-            <div class="payment-content">
-              <span class="payment-icon">💳</span>
-              <span>Carte bancaire</span>
-            </div>
-          </label>
-          <label class="payment-option">
-            <input type="radio" bind:group={paymentMethod} value="stripe" />
-            <div class="payment-content">
-              <!--span class="payment-icon" image="static/logos--stripe.png">💰</span-->
-              <span>Stripe</span>
-            </div>
-          </label>
-          <label class="payment-option">
-            <input type="radio" bind:group={paymentMethod} value="transfer" />
-            <div class="payment-content">
-              <!--span class="payment-icon">🏦</span-->
-              <span>Virement bancaire</span>
-            </div>
-          </label>
-        </div>
-      </section>
+      <!-- Payment section -->
+      {#if isBillingReady && billingSaved}
+      <Payment
+        createIntentUrl="http://localhost:3000/api/payments/create-payment-intent"
+        returnPath="/orders/confirm"
+      />
+      {:else}
+        <section class="checkout-section">
+          <div class="section-header"><h2>💳 Paiement</h2></div>
+          <button
+            class="pay-disabled"
+            disabled
+            onclick={() => touchAll()}
+            title="Veuillez compléter les champs requis"
+          >
+            Complétez les informations requises pour procéder au paiement
+          </button>
+          <p class="hint">Les champs marqués * sont requis.</p>
+        </section>
+      {/if}
     </div>
 
-    <!-- Colonne droite : Récapitulatif -->
+    <!-- Summary -->
     <div class="summary-column">
       <section class="order-summary">
         <div class="section-header">
@@ -171,7 +329,7 @@
                 <p>Quantité: {item.quantity}</p>
               </div>
               <div class="item-price">
-                {((item.price / 100) * item.quantity).toFixed(2)} €
+                {formatPriceToDisplay(item.price * item.quantity)}
               </div>
             </div>
           {/each}
@@ -179,52 +337,25 @@
 
         <div class="total-line">
           <span>Total</span>
-          <span class="total-amount">{total.toFixed(2)} €</span>
+          <span class="total-amount">{formatPriceToDisplay(total)}</span>
         </div>
-
-        <button class="confirm-btn" on:click={confirmOrder}>
-          🌱 Confirmer et planter mes arbres !
-        </button>
       </section>
     </div>
   </div>
 </div>
 
-<!-- Modal de confirmation -->
-{#if showConfirmation}
-  <div class="confirmation-overlay">
-    <div class="confirmation-modal">
-      <div class="confirmation-content">
-        <div class="success-icon">✅</div>
-        <h2>Commande confirmée !</h2>
-        <p>Merci pour votre achat 🌱</p>
-        <p class="success-message">Vos arbres seront plantés très bientôt !</p>
-        <button class="close-btn" on:click={() => showConfirmation = false}>
-          Fermer
-        </button>
-      </div>
-    </div>
-  </div>
-{/if}
-
 <style>
-  /* Background cohérent avec le panier */
-  :global(body) {
-    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-    min-height: 100vh;
-  }
 
-  /* Container principal */
+  /* Main container */
   .checkout-container {
     max-width: 1200px;
     margin: 0 auto;
     padding: 1rem;
-    padding-top: 12vh; /* Espace pour navbar */
+    padding-top: 12vh;
     min-height: 100vh;
     box-sizing: border-box;
   }
-
-  h1 {
+  .main-title {
     text-align: center;
     margin-bottom: 2rem;
     font-size: 2.2rem;
@@ -233,14 +364,14 @@
     text-shadow: 0 2px 4px rgba(0,0,0,0.1);
   }
 
-  /* Layout en colonnes */
+  /* Column layout */
   .checkout-grid {
     display: grid;
     grid-template-columns: 2fr 1fr;
     gap: 2rem;
   }
 
-  /* Sections communes */
+  /* Common sections */
   .checkout-section, .order-summary {
     background: white;
     border-radius: 12px;
@@ -250,45 +381,65 @@
     border: 1px solid rgba(255, 255, 255, 0.2);
     backdrop-filter: blur(10px);
   }
-
   .section-header {
     margin-bottom: 1.5rem;
     border-bottom: 1px solid #f0f0f0;
     padding-bottom: 0.75rem;
   }
-
   .section-header h2 {
     margin: 0;
     font-size: 1.3rem;
     color: #2c3e50;
     font-weight: 600;
   }
+  /* Form alerts */
+  .form-alert{
+    min-height: 1.25rem;
+    font-size: .95rem;
+    color: #0b3d22;
+  }
+  .error-text{ color: #b30000; margin: 0; }
+  .success-text{ color: #0b3d22; margin: 0; }
 
-  /* Grille formulaire */
+  /* Buttons */
+  .btn{
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: .4rem;
+    padding: .65rem 1.1rem;
+    margin-bottom: 1.5rem;
+    width: 100%;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    text-decoration: none;
+    background: #246e15; color: #fff;
+    transition: transform .15s ease, box-shadow .15s ease, filter .15s ease, background-color .15s ease;
+  }
+  .btn:hover{ 
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(36,110,21,.22);
+  }
+  /* Form grid */
   .form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1rem;
   }
-
   .input-group {
     display: flex;
     flex-direction: column;
   }
-
   .input-group.full-width {
     grid-column: 1 / -1;
   }
-
   .input-group label {
     margin-bottom: 0.5rem;
     font-weight: 600;
     color: #2c3e50;
     font-size: 0.9rem;
   }
-
-  .input-group input,
-  .input-group select {
+  .input-group input {
     padding: 0.75rem;
     border: 1px solid #ddd;
     border-radius: 8px;
@@ -297,65 +448,22 @@
     transition: all 0.3s ease;
     box-sizing: border-box;
   }
-
-  .input-group input:focus,
-  .input-group select:focus {
+  .input-group input:focus {
     outline: none;
     border-color: #27ae60;
     background: white;
     box-shadow: 0 0 0 2px rgba(39, 174, 96, 0.1);
   }
 
-  /* Options de paiement */
-  .payment-options {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .payment-option {
-    display: flex;
-    align-items: center;
-    padding: 1rem;
-    border: 2px solid #f0f0f0;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    background: #fafafa;
-  }
-
-  .payment-option:hover {
-    border-color: #27ae60;
-    background: rgba(39, 174, 96, 0.05);
-  }
-
-  .payment-option input[type="radio"] {
-    margin-right: 1rem;
-    accent-color: #27ae60;
-  }
-
-  .payment-content {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    font-weight: 500;
-  }
-
-  .payment-icon {
-    font-size: 1.2rem;
-  }
-
-  /* Récapitulatif commande */
+  /* Summary */
   .order-summary {
     position: sticky;
     top: 1rem;
     height: fit-content;
   }
-
   .cart-items {
     margin-bottom: 1.5rem;
   }
-
   .summary-item {
     display: grid;
     grid-template-columns: 60px 1fr auto;
@@ -364,11 +472,9 @@
     padding: 0.75rem 0;
     border-bottom: 1px solid #f0f0f0;
   }
-
   .summary-item:last-child {
     border-bottom: none;
   }
-
   .summary-item img {
     width: 60px;
     height: 60px;
@@ -376,26 +482,23 @@
     border-radius: 6px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
   }
-
   .item-details h4 {
     margin: 0 0 0.25rem 0;
     font-size: 0.95rem;
     color: #2c3e50;
     font-weight: 600;
   }
-
   .item-details p {
     margin: 0;
     font-size: 0.85rem;
     color: #7f8c8d;
   }
-
   .item-price {
     font-weight: 600;
     color: #27ae60;
   }
 
-  /* Ligne total */
+  /* Total line */
   .total-line {
     display: flex;
     justify-content: space-between;
@@ -406,124 +509,35 @@
     font-weight: 600;
     color: #2c3e50;
   }
-
   .total-amount {
     font-size: 1.3rem;
     color: #27ae60;
   }
-
-  /* Bouton confirmation */
-  .confirm-btn {
-    width: 100%;
-    padding: 1rem;
-    background: linear-gradient(135deg, #27ae60, #2ecc71);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 1.1rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 16px rgba(39, 174, 96, 0.3);
-    margin-top: 1rem;
+  /* Disabled pay button */
+  .field-error { color:#c0392b; font-size:.8rem; margin-top:.25rem; }
+  .input-group input[aria-invalid="true"] { border-color:#c0392b; box-shadow:0 0 0 2px rgba(192,57,43,.08); }
+  .pay-disabled {
+    width:100%; padding:.9rem 1.2rem; border-radius:10px;
+    border:1px dashed #ccc; background:#f7f7f7; cursor:not-allowed;
   }
-
-  .confirm-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(39, 174, 96, 0.4);
-    background: linear-gradient(135deg, #219a52, #27ae60);
-  }
+  .hint { font-size:.9rem; color:#7f8c8d; margin-top:.5rem; }
 
   /* Responsive */
   @media (max-width: 768px) {
     .checkout-grid {
       grid-template-columns: 1fr;
     }
-    
     .form-grid {
       grid-template-columns: 1fr;
     }
-    
     .input-group.full-width {
       grid-column: 1;
     }
-    
     .order-summary {
       position: static;
     }
   }
 
-  /* Modal de confirmation */
-  .confirmation-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.6);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-    animation: fadeIn 0.3s ease-out;
-  }
-
-  .confirmation-modal {
-    background: white;
-    border-radius: 16px;
-    padding: 0;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-    max-width: 400px;
-    width: 90%;
-    animation: slideIn 0.3s ease-out;
-  }
-
-  .confirmation-content {
-    text-align: center;
-    padding: 2rem;
-  }
-
-  .success-icon {
-    font-size: 4rem;
-    margin-bottom: 1rem;
-    animation: bounce 0.6s ease-out;
-  }
-
-  .confirmation-content h2 {
-    margin: 0 0 0.5rem 0;
-    font-size: 1.8rem;
-    color: #27ae60;
-    font-weight: 600;
-  }
-
-  .confirmation-content p {
-    margin: 0.5rem 0;
-    color: #2c3e50;
-    font-size: 1.1rem;
-  }
-
-  .success-message {
-    color: #7f8c8d !important;
-    font-size: 0.95rem !important;
-    margin-bottom: 1.5rem !important;
-  }
-
-  .close-btn {
-    padding: 0.75rem 2rem;
-    background: linear-gradient(135deg, #27ae60, #2ecc71);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    font-size: 1rem;
-  }
-
-  .close-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(39, 174, 96, 0.4);
-  }
 
   @keyframes fadeIn {
     from { opacity: 0; }
