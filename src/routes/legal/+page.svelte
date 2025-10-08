@@ -97,7 +97,6 @@
         padding: 2rem;
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
-
     .header-section {
         text-align: center;
         margin-bottom: 3rem;
@@ -107,25 +106,21 @@
         color: white;
         box-shadow: 0 8px 24px rgba(36, 110, 21, 0.2);
     }
-
     h1 {
         font-size: 2.5rem;
         margin: 0 0 0.5rem 0;
         font-weight: 700;
     }
-
     .subtitle {
         font-size: 1.1rem;
         opacity: 0.95;
         margin: 0;
     }
-
     .content-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
         gap: 1.5rem;
     }
-
     .info-card {
         background: white;
         border-radius: 16px;
@@ -134,30 +129,25 @@
         transition: all 0.3s ease;
         border: 1px solid rgba(36, 110, 21, 0.1);
     }
-
     .info-card:hover {
         transform: translateY(-5px);
         box-shadow: 0 8px 24px rgba(36, 110, 21, 0.15);
         border-color: rgba(36, 110, 21, 0.3);
     }
-
     .full-width {
         grid-column: 1 / -1;
     }
-
     .card-icon {
         font-size: 2.5rem;
         margin-bottom: 1rem;
         display: inline-block;
     }
-
     .info-card h2 {
         color: #246e15;
         font-size: 1.4rem;
         margin: 0 0 1.5rem 0;
         font-weight: 600;
     }
-
     .info-item {
         display: flex;
         flex-direction: column;
@@ -165,13 +155,11 @@
         padding-bottom: 1rem;
         border-bottom: 1px solid #f0f0f0;
     }
-
     .info-item:last-child {
         border-bottom: none;
         margin-bottom: 0;
         padding-bottom: 0;
     }
-
     .label {
         font-size: 0.85rem;
         color: #7f8c8d;
@@ -180,40 +168,35 @@
         letter-spacing: 0.5px;
         margin-bottom: 0.3rem;
     }
-
     .value {
         color: #2c3e50;
         font-size: 1rem;
         line-height: 1.6;
     }
-
     .info-card p {
         color: #34495e;
         line-height: 1.8;
         margin: 0;
         font-size: 1rem;
     }
-
     em {
         color: #246e15;
         font-style: normal;
         font-weight: 600;
     }
 
+    /* Responsive */
     @media (max-width: 768px) {
         .legal-notice {
             margin-top: 5rem;
             padding: 1rem;
         }
-
         h1 {
             font-size: 2rem;
         }
-
         .content-grid {
             grid-template-columns: 1fr;
         }
-
         .info-card {
             padding: 1.5rem;
         }

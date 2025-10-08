@@ -29,9 +29,11 @@
   let errorMsg = "";
   let successMsg = "";
   let billingSaved = false;
+
   // Helpers
   let touched = Object.fromEntries(requiredFields.map(k => [k, false]));
   const isPresent = (v) => String(v ?? "").trim() !== "";
+
   function presenceErrors(b) {
     const e = {};
     for (const k of requiredFields) {
@@ -39,9 +41,11 @@
     }
     return e;
   };
+
   function touchAll() { 
     for (const k of requiredFields) touched[k] = true; 
   };
+
   // Reactive statements
   $: total = cartItems.reduce((sum, item) => sum + (item.price) * item.quantity, 0);
   $: pErrors = presenceErrors(billing);
@@ -59,7 +63,7 @@
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
       });
       if (!response.ok) {
-        throw new Error("Utilisateur introuvable");
+        throw new Error("Utilisateur introuvable", response.message);
       }
       const data = await response.json();
       const user = data.user;
@@ -93,26 +97,26 @@
         return;
     }
         try {
-        const response = await fetch('http://localhost:3000/api/users/me', {
+          const response = await fetch('http://localhost:3000/api/users/me', {
             method: 'PATCH',
             headers: { 
                 'Content-Type': 'application/json', 
                 'Authorization': `Bearer ${token}` 
             },
             body: JSON.stringify(billing)
-        });
-        await response.json();
-        if (response.ok) {
+          });
+          await response.json();
+          if (response.ok) {
             successMsg = "Données mises à jour avec succès.";
             setTimeout(() => { successMsg = ""; }, 3000);
             await fetchCurrentUser(); // Refresh user data
             billingSaved = true;
-        } else {
+          } else {
             errorMsg = "Erreur lors de la mise à jour.";
             setTimeout(() => { errorMsg = ""; }, 5000);
-        }
-        } catch (err) {
-        console.error("Erreur updateUserDatas :", err);
+          }
+        } catch (error) {
+        console.error("Erreur updateUserDatas :", error);
         }
     };
 
@@ -127,6 +131,7 @@
   <h1 class="main-title">🌱 Finaliser ma commande</h1>
 
   <div class="checkout-grid">
+    
     <!-- Forms -->
     <div class="forms-column">
 

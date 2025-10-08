@@ -162,7 +162,6 @@
     color: #fff;
     text-shadow: 0 1px 2px rgba(0,0,0,.35); 
   }
-
   .card-title {
     text-align: center;
     font-size: 1.6rem;

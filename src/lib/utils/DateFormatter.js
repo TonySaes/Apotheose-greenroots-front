@@ -10,4 +10,4 @@ export function formatDateToDisplay(dateString, month = "2-digit") {
 export function formatDateToIso(dateString) {
     if (!dateString) return "";
     return new Date(dateString).toISOString();
-}
+};

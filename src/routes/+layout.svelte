@@ -16,8 +16,6 @@
     { src: '/img-trees/carousel2.webp', text: ["Un arbre aujourd'hui", "Des forêts demain"] },
     { src: '/img-trees/carousel3.webp', text: ["Planter un arbre", "C'est écrire une histoire"] }
   ];
-
-
   const slidesSmall = [
     { src: '/img-trees/carousel1.webp' },
     { src: '/img-trees/carousel2.webp' },
@@ -25,8 +23,6 @@
   ];
 
 </script>
-
-
 
 <Navbar />
 

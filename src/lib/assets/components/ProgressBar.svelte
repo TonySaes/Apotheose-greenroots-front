@@ -24,14 +24,12 @@
   gap: .35rem;
   width: 100%;
 }
-
 .progress-label {
   margin: 0;
   font-size: 0.9rem;
   color: #ffffff;
   text-align: center;
 }
-
 .progress-bar {
   width: 100%;
   height: 14px;
@@ -39,7 +37,6 @@
   border-radius: 999px;
   overflow: hidden;
 }
-
 .progress {
   height: 100%;
   background: #2e7d32;

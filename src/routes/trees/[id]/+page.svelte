@@ -7,9 +7,6 @@
 
   export let params;
 
-
- 
-
   let tree = [];
   const treeId = params.id;
   
@@ -20,13 +17,11 @@
         method: "GET",
         headers : { "Content-Type": "application/json" }
       });
-      if (!response.ok) throw new Error ("Erreur API :" + response.status);
-
-
+      if (!response.ok) throw new Error ("Erreur API :" + response.message);
       const data = await response.json();
       tree= data.tree
-    } catch(err) {
-      console.error( "Erreur fetchTree :", err)
+    } catch(error) {
+      console.error( "Erreur fetchTree :", error)
     }
   }
   
@@ -43,13 +38,11 @@
   <div class="tree-detail__media">
     <img src={tree.image} alt={tree.name} itemprop="image" loading="eager" />
   </div>
-
   <div class="tree-detail__info">
     <hgroup class="tree-detail__titles">
       <h1 itemprop="name">{tree.name}</h1>
       <h2 class="latin">{tree.latin_name}</h2>
     </hgroup>
-
     <div class="buy-panel">
       <p class="price"><strong>{formatPriceToDisplay(tree.price)}</strong></p>
       <button class="btn-primary" onclick={() => addToCart(tree)}>
@@ -59,14 +52,13 @@
     </div>
 
     <ProgressBar
-  value={treeProgress(tree.stock, tree.quantity)}
-  showPercent={true}
-/>
+      value={treeProgress(tree.stock, tree.quantity)}
+      showPercent={true}
+    />
 
     <article class="description" itemprop="description">
       <p>{tree?.specie?.description}</p>
     </article>
-
     <p class="campaign-link">
       <a href="/campaigns/{tree.campaign_id}">{tree?.campaign?.name}</a>
       <a href="/trees">Retour</a>
@@ -92,7 +84,7 @@
   --gr-muted: #64748b;           
   --radius: 18px;                
   --shadow: 0 8px 24px rgba(0,0,0,.12);
-
+  
   display: grid;
   grid-template-columns: 1.2fr 1fr;
   gap: clamp(1rem, 3.5vw, 2rem);

@@ -4,19 +4,22 @@ import { jwtDecode } from "jwt-decode";
 
 // localStorage access safe for SSR
 const hasLocalStorage = typeof localStorage !== "undefined";
+
 function getLocalStorage (key) {
   return hasLocalStorage ? localStorage.getItem(key) : null;
 };
+
 function setLocalStorage (key, value) {
   if (hasLocalStorage) {
     localStorage.setItem(key, value);
   }
 };
+
 function removeLocalStorage (key) {
   if (hasLocalStorage) {
     localStorage.removeItem(key);
   }
-}
+};
 
 // --- Initial state from localStorage ---
 const initialToken = getLocalStorage("token");

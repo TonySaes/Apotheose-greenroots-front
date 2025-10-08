@@ -135,6 +135,7 @@
     font-size:1.05rem;
     color:#17351b;
   }
+  /* Accessibility */
   .sr-only{
     position:absolute !important;
     height:1px; width:1px;

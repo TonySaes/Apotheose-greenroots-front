@@ -37,7 +37,7 @@
             method: 'GET',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
         });
-        if (!response.ok) throw new Error('Erreur API : ' + response.status);
+        if (!response.ok) throw new Error('Erreur API : ' + response.message);
         const data = await response.json();
         user = data.user;
         // Fill formData with fetched user data
@@ -51,8 +51,8 @@
             postal_code: user.postal_code || '',
             city: user.city || ''
         };
-        } catch (err) {
-        console.error("Erreur fetchUserInfo :", err);
+        } catch (error) {
+        console.error("Erreur fetchUserInfo :", error);
         }
     };
 
@@ -66,14 +66,14 @@
                     'Authorization': `Bearer ${token}` 
                 }
             });
-            if (!response.ok) throw new Error('Erreur : ' + response.status);
+            if (!response.ok) throw new Error('Erreur : ' + response.message);
             // Clear user data and token
             localStorage.removeItem('token');
             localStorage.removeItem('mail');
             // Redirect to home page after account deletion
             window.location.href = '/';
-        } catch (err) {
-        console.error("Erreur lors de la suppression du compte :", err);
+        } catch (error) {
+            console.error("Erreur lors de la suppression du compte :", error);
         }
     };
 
@@ -101,8 +101,8 @@
             errorMsg = "Erreur lors de la mise à jour.";
             setTimeout(() => { errorMsg = ""; }, 5000);
         }
-        } catch (err) {
-        console.error("Erreur updateUserDatas :", err);
+        } catch (error) {
+        console.error("Erreur updateUserDatas :", error);
         }
     };
 
@@ -131,8 +131,8 @@
                 errorPasswordMsg = data.message || "Erreur lors de la mise à jour du mot de passe.";
                 setTimeout(() => { errorPasswordMsg = ""; }, 5000);
             }
-        } catch (err) {
-            console.error("Erreur updatePassword :", err);
+        } catch (error) {
+            console.error("Erreur updatePassword :", error);
         }
     };
 

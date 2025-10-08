@@ -6,18 +6,6 @@
 	let campaigns = [];
 	let trees = [];
 
-	
-
-	function next() {
-		currentIndex = (currentIndex + 1) % slides.length;
-	}
-
-	function prev() {
-		currentIndex = (currentIndex - 1 + slides.length) % slides.length;
-	}
-
-	
-
 	// Appel API
 	async function fetchCampaigns() {
 		try {
@@ -26,12 +14,12 @@
 				headers: { 'Content-Type': 'application/json' }
 			});
 			if (!response.ok) throw new Error('Erreur API : ' + response.status);
-      const data = await response.json();
-      campaigns = data.campaigns
-    } catch (err) {
-      console.error("Erreur fetchCampaigns :", err);
-    }
-	}
+			const data = await response.json();
+			campaigns = data.campaigns;
+		} catch (err) {
+			console.error("Erreur fetchCampaigns :", err);
+		}
+	};
 
 	async function fetchTrees() {
 		try {
@@ -40,12 +28,12 @@
 				headers: { 'Content-Type': 'application/json' }
 			});
 			if (!response.ok) throw new Error('Erreur API : ' + response.status);
-      const data = await response.json();
-      trees = data.trees
-    } catch (err) {
-      console.error("Erreur fetchTrees :", err);
-    }
-  }
+			const data = await response.json();
+			trees = data.trees;
+		} catch (err) {
+			console.error("Erreur fetchTrees :", err);
+		}
+	};
   // lancer au montage du composant
   onMount(() => {
     fetchCampaigns();
