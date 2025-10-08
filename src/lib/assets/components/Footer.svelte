@@ -1,9 +1,7 @@
 <script>
-    
   import fbIcon from "$lib/assets/images/social/facebook-icon.webp";
   import igIcon from "$lib/assets/images/social/instagram-icon.webp";
   import tkIcon from "$lib/assets/images/social/tiktok-icon.webp";
-
 </script>
 
 <footer 
@@ -73,6 +71,7 @@
       width: 100%;
       padding: 0 20px;
     }
+    
     /* FOOTER LINKS */
     .footer-links {
       display: flex;
@@ -90,6 +89,7 @@
     .footer-link:hover {
       text-decoration: underline;
     }
+
     /* LOGO */
     .logo-footer {
       height: 50px;
@@ -102,6 +102,7 @@
       filter : saturate(500%);
       transition : ease-in-out 1s;
     }
+
     /* SOCIAL MEDIA ICONS */
     .social-media-icons {
       display: flex;
@@ -124,6 +125,7 @@
       display: inline-block;
       padding-left: 1rem;
     }
+
     /* FOOTER COPYRIGHT */
     .footer-copyright {
       margin: 0;
@@ -133,6 +135,7 @@
       margin-right: 6rem;
     }
 
+    /* ACCESSIBILITY */
     .sr-only {
       position: absolute;
       width: 1px;
@@ -145,8 +148,8 @@
       border: 0;
     }
 
+    /* RESPONSIVE */
     @media (max-width: 425px) {
-
       .footer {
         display: grid;
         grid-template-columns: 1fr auto 1fr;
@@ -163,8 +166,6 @@
         padding: 0.5rem 0.8rem;
         /* gap: 1rem; */
       }
-
-
       .footer-links {
         grid-area: links;
         display: flex;
@@ -174,19 +175,16 @@
         margin: 0;
         gap: 0.3rem;
       }
-
       .footer-link {
         font-size: 0.9rem;
         font-weight: 600;
       }
-
       .logo-footer {
         grid-area: logo;
         display: block;
         margin: 0 auto;
         height: 34px;
       }
-
       .footer-copyright {
         grid-area: copyright;
         text-align: center;
@@ -198,7 +196,6 @@
         width: 100%;
         padding-top: 0.3rem;
       }
-
       .social-media-icons {
         grid-area: socials;
         display: flex;
@@ -208,12 +205,10 @@
         padding: 0;
         gap: 0.4rem;
       }
-
       .social-media-icons img {
         height: 20px;
         width: 20px;
       }
-
       /* LOGO HOVER */
       .logo-footer:hover {
         height: 34px;

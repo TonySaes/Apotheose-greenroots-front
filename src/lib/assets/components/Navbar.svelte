@@ -50,7 +50,7 @@
               },
               body: JSON.stringify(formData)
           });
-          if (!response.ok) throw new Error('Erreur API :' + response.status);
+          if (!response.ok) throw new Error('Erreur API :' + response.error);
           if (response.status === 401) {
               logout();
               throw new Error('Unauthorized');
@@ -80,7 +80,6 @@
     <img src="/greenroots-logo-blanc.webp" alt="logo GreenRoots blanc" class="logo-navbar"/>
     </a>
   </div>
-  
   <div class="nav-links {isMenuOpen ? 'open' : ''}">
     <div class="nav-links-pages">
       <ul>
@@ -88,7 +87,6 @@
         <li><a href="/trees" onclick={closeMenu}>Arbres</a></li>
       </ul>
     </div>
-
     <div class="nav-links-log">
       <ul>
         {#if !$auth.token}        
@@ -119,7 +117,6 @@
             <Icon icon="mdi:cart" width="24" height="24" />
             <span class="cart-text">Panier</span>
           </span> -->
-
           {#if $cart.length > 0}
             <span class="cart-count">
               {$cart.reduce((sum, item) => sum + item.quantity, 0)}
@@ -129,12 +126,17 @@
       </ul>
     </div>
   </div>
-
-  <div class="burger-menu {isMenuOpen ? 'open' : ''}" onclick={toggleMenu}>
-    <div class="bar"></div>
-    <div class="bar"></div>
-    <div class="bar"></div>
-  </div>
+ <button
+  class="burger-menu {isMenuOpen ? 'open' : ''}"
+  onclick={toggleMenu}
+  aria-label={isMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+  aria-expanded={isMenuOpen}
+  aria-controls="main-navigation"
+>
+  <span class="bar"></span>
+  <span class="bar"></span>
+  <span class="bar"></span>
+</button>
 </nav>
 
 {#if isConnexionModalOpen}
@@ -264,11 +266,11 @@
     filter : saturate(500%);
     transition : ease-in-out 1s;
   }
-
   li a:hover {
     color: #ffffff;
     text-shadow: 0px 0px 12px rgb(255, 255, 255) ;
   }
+
   /* BURGER MENU */
   .burger-menu {
     display: none;
@@ -285,6 +287,7 @@
     font: inherit;
     width: 20%;
   }
+
   /* Connexion Modal*/
   .modal-backdrop {
     position: fixed;
@@ -339,6 +342,7 @@
     color: #666;
     font-size: 0.9rem;
   }
+  /* Alerts */
   .error-message {
     color: red;
     font-weight: bold;
@@ -349,6 +353,8 @@
     font-weight: bold;
     margin-top: 0.5rem;
   }
+
+  /* Form */
   .link-button {
     background: none;
     border: none;
@@ -439,13 +445,11 @@
       overflow: hidden;
       z-index: 10;
     }
-
     nav.menu-open {
       /* height: 60vh; */
       overflow: visible;
       background-color: rgba(100, 100, 100, 0.9);
     }
-
     .logo {
       flex: 1;
       display: flex;
@@ -459,11 +463,9 @@
       width: 13rem;
       height: auto;
     }
-
     .nav-links {
       display: none;
     }
-    
     .nav-links.open {
       display: flex;
       flex-direction: column;
@@ -478,18 +480,15 @@
       z-index: 9;
       padding-top: 2rem;
     }
-
     .nav-links.open ul {
       flex-direction: column;
       gap: .8rem;
     }
-
     .nav-links.open a, .nav-links.open .connexion-button {
       color: white;
       font-size: 1.4rem;
       text-decoration: none;
     }
-
     .burger-menu {
       display: block;
       width: 2rem;
@@ -501,7 +500,6 @@
       cursor: pointer;
       z-index: 101;
     }
-
     .burger-menu .bar {
       width: 100%;
       height: .2rem;

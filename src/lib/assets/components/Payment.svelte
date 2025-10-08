@@ -39,7 +39,7 @@
       clientSecret = "";
       elements = null;
 
-      // 1) Charger Stripe
+      // 1. Charge Stripe
       stripe = await getStripe();
       if (!stripe) {
         message = "Stripe non initialisé (clé publique manquante ?)";
@@ -47,7 +47,7 @@
         return;
       }
 
-      // 2) Vérifier JWT
+      // 2. Verify JWT
       const token = localStorage.getItem("token");
       if (!token) {
         message = "Vous devez être connecté(e) pour payer.";
@@ -55,7 +55,7 @@
         return;
       }
 
-      // 3) Créer le PaymentIntent
+      // 3. Create PaymentIntent
       const payload = { items: makeItemsPayload() };
       disabledReason = "création du paiement…";
       const res = await fetch(createIntentUrl, {
@@ -66,14 +66,12 @@
         },
         body: JSON.stringify(payload)
       });
-
       if (!res.ok) {
         const err = await safeJson(res);
         message = err?.message || `Erreur création paiement (${res.status})`;
         disabledReason = message;
         return;
       }
-
       const data = await res.json();
       clientSecret = data.clientSecret;
       if (!clientSecret) {
@@ -82,12 +80,12 @@
         return;
       }
 
-      // 4) Monter Payment Element
+      // 4. Mount Payment Element
       elements = stripe.elements({ clientSecret });
       const paymentElement = elements.create("payment");
       paymentElement.mount("#payment-element");
 
-      // 5) Prêt
+      // 5. Ready
       isReady = true;
       disabledReason = "";
     } catch (e) {
@@ -97,20 +95,16 @@
     }
   }
 
-  async function submitPayment(e) {
-    e?.preventDefault?.();
+  async function submitPayment() {
     if (!stripe || !elements || !clientSecret) return;
-
     isProcessing = true;
     message = "";
-
     const { error } = await stripe.confirmPayment({
       elements,
       confirmParams: {
         return_url: `${window.location.origin}${returnPath}`
       },
     });
-
     if (error) {
       message = error.message || "Le paiement n'a pas abouti.";
       isProcessing = false;
@@ -118,28 +112,26 @@
   }
 
   onMount(() => {
-    document.title = "Paiement - GreenRoots";
     initStripe();
   });
 </script>
 
-<form on:submit|preventDefault={submitPayment} aria-label="Paiement" style="margin-block:1rem">
+<form onsubmit={(event) => {
+  event.preventDefault();
+  submitPayment();
+}} aria-label="Paiement" style="margin-block:1rem">
   <div id="payment-element" aria-busy={!isReady}></div>
-
   <button
     type="submit"
     class="btn-pay"
     disabled={!isReady || isProcessing}
-    on:click={submitPayment}
-    title={!isReady ? (disabledReason || "initialisation…") : ""}
+    title={!isReady ? (disabledReason || "Initialisation…") : ""}
   >
     {isProcessing ? "Traitement…" : "Payer maintenant"}
   </button>
-
   {#if message}
     <p class="msg" role="alert" aria-live="polite">{message}</p>
   {/if}
-
   {#if !isReady && disabledReason}
     <p class="hint">⏳ {disabledReason}</p>
   {/if}

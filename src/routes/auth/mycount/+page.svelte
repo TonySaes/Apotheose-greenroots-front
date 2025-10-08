@@ -25,12 +25,12 @@
         method: 'GET',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
       });
-      if (!response.ok) throw new Error('Erreur API : ' + response.status);
+      if (!response.ok) throw new Error('Erreur API : ' + response.message);
       const data = await response.json();
       user = data.user;
       // Process user info data
-    } catch (err) {
-      console.error("Erreur fetchUserInfo :", err);
+    } catch (error) {
+      console.error("Erreur fetchUserInfo :", error);
     }
   };
 
@@ -41,13 +41,12 @@
         method: 'GET',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
       });
-      if (!response.ok) throw new Error('Erreur API : ' + response.status);
+      if (!response.ok) throw new Error('Erreur API : ' + response.message);
       const data = await response.json();
       orders = data.orders;
-      console.log(orders);
       // Process user orders data
-    } catch (err) {
-      console.error("Erreur fetchUserOrders :", err);
+    } catch (error) {
+      console.error("Erreur fetchUserOrders :", error);
     }
   };
 
@@ -59,7 +58,7 @@
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
       });
-      if (!response.ok) throw new Error('Erreur : ' + response.status);
+      if (!response.ok) throw new Error('Erreur : ' + response.message);
       // Clear user data and token
       user = {};
       orders = [];
@@ -67,18 +66,18 @@
       localStorage.removeItem('mail');
       // Redirect to home page after account deletion
       window.location.href = '/';
-    } catch (err) {
-      console.error("Erreur lors de la suppression du compte :", err);
+    } catch (error) {
+      console.error("Erreur lors de la suppression du compte :", error);
     }
   };
 
   // Modal handlers
   function openConfirmDelete() {
     showConfirmDelete = true;
-  }
+  };
   function closeConfirmDelete() {
     showConfirmDelete = false;
-  }
+  };
 
   onMount(() => {
     fetchMe();
@@ -161,8 +160,6 @@
 {/if}
 
 <style>
-
-
   /* ===Profile Styles=== */
   .profile-section{
     width: min(960px, 94%);
@@ -224,7 +221,6 @@
   @media (min-width: 720px){
     .profile-grid .item.span-2{ grid-column: span 2; }
   }
-
   .profile-grid dt{
     font-size:.78rem;
     text-transform:uppercase;
@@ -268,7 +264,6 @@
     width: min(960px, 94%);
     margin: 1.25rem auto 0;
   }
-
   .order-subtitle{
     font-size: clamp(1.25rem, 2.4vw, 1.6rem);
     margin: 0 0 .75rem;

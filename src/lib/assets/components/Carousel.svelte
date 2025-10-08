@@ -29,15 +29,12 @@
     width: 100vw;
     overflow: hidden;
   }
-
   .carousel.home {
     height: 60vh; /* grand format */
   }
-
   .carousel.page {
     height: 30vh; /* petit format */
   }
-
   .slide {
     position: absolute;
     width: 100%;
@@ -45,17 +42,14 @@
     opacity: 0;
     transition: opacity 0.7s ease-in-out;
   }
-
   .slide.active {
     opacity: 1;
   }
-
   .slide img {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
-
   .slide-text {
     position: absolute;
     bottom: 50px;

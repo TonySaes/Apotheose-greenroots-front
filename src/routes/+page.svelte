@@ -6,18 +6,6 @@
 	let campaigns = [];
 	let trees = [];
 
-	
-
-	function next() {
-		currentIndex = (currentIndex + 1) % slides.length;
-	}
-
-	function prev() {
-		currentIndex = (currentIndex - 1 + slides.length) % slides.length;
-	}
-
-	
-
 	// Appel API
 	async function fetchCampaigns() {
 		try {
@@ -26,12 +14,12 @@
 				headers: { 'Content-Type': 'application/json' }
 			});
 			if (!response.ok) throw new Error('Erreur API : ' + response.status);
-      const data = await response.json();
-      campaigns = data.campaigns
-    } catch (err) {
-      console.error("Erreur fetchCampaigns :", err);
-    }
-	}
+			const data = await response.json();
+			campaigns = data.campaigns;
+		} catch (err) {
+			console.error("Erreur fetchCampaigns :", err);
+		}
+	};
 
 	async function fetchTrees() {
 		try {
@@ -40,12 +28,12 @@
 				headers: { 'Content-Type': 'application/json' }
 			});
 			if (!response.ok) throw new Error('Erreur API : ' + response.status);
-      const data = await response.json();
-      trees = data.trees
-    } catch (err) {
-      console.error("Erreur fetchTrees :", err);
-    }
-  }
+			const data = await response.json();
+			trees = data.trees;
+		} catch (err) {
+			console.error("Erreur fetchTrees :", err);
+		}
+	};
   // lancer au montage du composant
   onMount(() => {
     fetchCampaigns();
@@ -54,19 +42,15 @@
   });
 </script>
 
-
-
-
-
-<section>
+<section class="presentation-block">
   <div class="presentation-text">
-<img src="/greenroots-logo-noir.webp" alt="" class="logo-presentation"/>
-  <h1> Qui sommes nous ? </h1>
+	<img src="/greenroots-logo-noir.webp" alt="" class="logo-presentation"/>
+  	<h1> Qui sommes nous ? </h1>
   
-      <p> GreenRoots est une association à but non lucratif qui œuvre pour la reforestation et la biodiversité.
-Nous plantons des arbres avec des communes, écoles et entreprises pour restaurer les forêts, protéger les sols et améliorer l’air.
-Chaque geste compte : particuliers, entreprises ou collectivités peuvent soutenir la plantation d’arbres et suivre leur impact.
-Notre vision : un monde plus vert, solidaire et durable 🌍💚.. </p>
+    <p> GreenRoots est une association à but non lucratif qui œuvre pour la reforestation et la biodiversité.
+		Nous plantons des arbres avec des communes, écoles et entreprises pour restaurer les forêts, protéger les sols et améliorer l’air.
+		Chaque geste compte : particuliers, entreprises ou collectivités peuvent soutenir la plantation d’arbres et suivre leur impact.
+		Notre vision : un monde plus vert, solidaire et durable 🌍💚.. </p>
       
   </div>
 </section>
@@ -87,7 +71,7 @@ Notre vision : un monde plus vert, solidaire et durable 🌍💚.. </p>
     {/each}
   </div>
 </section>
-<section>
+<section class="tree-block">
   <h2>Nos Arbres</h2>
   <div class="tree-card-container">
     {#each trees as tree}
@@ -97,20 +81,16 @@ Notre vision : un monde plus vert, solidaire et durable 🌍💚.. </p>
 </section>
 
 <style>
-.campaign-block  {
-	background: white;
-	padding : 3rem;
-	
-}
-
+	.campaign-block  {
+		background: white;
+		padding : 3rem;
+	}
 	* {
 		margin: 0;
 		padding: 0;
 		font-family: 'Inter', sans-serif;
 		box-sizing: border-box;
 	}
-	
-
 	h1 {
 		font-size: 2.5rem;
 		background: linear-gradient(90deg, #246e15, #063025);
@@ -120,7 +100,6 @@ Notre vision : un monde plus vert, solidaire et durable 🌍💚.. </p>
 		color: transparent; /* fallback */
 		margin-bottom: 2rem;
 	}
-
 	.presentation-text {
 		width: 70%;
 		display: flex;
@@ -134,12 +113,11 @@ Notre vision : un monde plus vert, solidaire et durable 🌍💚.. </p>
 		text-align: center;
 		margin-top: 5rem;
 	}
-
-		.presentation-text img {
-			width : 30%;
-			margin-bottom: 2rem;
-			margin-top: 2rem;
-		}
+	.presentation-text img {
+		width : 30%;
+		margin-bottom: 2rem;
+		margin-top: 2rem;
+	}
 
 	h2 {
 		font-size: 3rem;
@@ -178,15 +156,13 @@ Notre vision : un monde plus vert, solidaire et durable 🌍💚.. </p>
 		}
 	}
 
-	section {
+	.tree-block, .presentation-block {
 		display : flex;
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
 		margin-bottom: 5rem;
 	}
-
-
 	.card-campaign-container {
 		margin-top : 2rem;
 		height: 40vh;
@@ -196,24 +172,23 @@ Notre vision : un monde plus vert, solidaire et durable 🌍💚.. </p>
 		align-items: stretch;
 		
 	}
-
 	.tree-card-container {
-	
- 		 display: grid;
+ 		display: grid;
  		grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-	    gap: 2.5rem; /* espace entre les cartes */
+	    gap: 2.5rem; 
   	 	justify-items: center;
   		width: 100%;
-	 	 max-width: 1800px; /* limite la largeur totale pour plus d’équilibre */
-  		margin: 2rem auto 2rem auto; /* centre le bloc dans la page */
+	 	max-width: 1800px; 
+  		margin: 2rem auto 2rem auto; 
   		padding: 0 1rem;
 	}
 
-	/* Responsive : Mobile jusqu’à 425px */
+	/* Responsive */
 	@media (max-width: 425px) {
 		
 		.presentation-text {
 			flex-direction: column;
+			align-items: center;
 		}
 		.presentation-text p {
 			width: 80%;
@@ -221,7 +196,6 @@ Notre vision : un monde plus vert, solidaire et durable 🌍💚.. </p>
 			font-size: 1rem;
 			text-align: justify;
 		}
-		
 		h1 {
 			font-size: 1.8rem;
 			margin-left: 1rem;
@@ -240,6 +214,14 @@ Notre vision : un monde plus vert, solidaire et durable 🌍💚.. </p>
 			height: auto;
 			flex-direction: column;
 			align-items: center;
+		}
+		.tree-card-container {
+			grid-template-columns: 1fr; 
+			gap: 1.5rem; 
+			padding: 1rem 0.5rem;
+		}
+		.tree-block {
+			margin: 1rem;
 		}
 	}
 

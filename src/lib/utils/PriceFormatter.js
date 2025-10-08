@@ -4,5 +4,5 @@ export function formatPriceToDisplay(priceInCents) {
     style: "currency",
     currency: "EUR",
   }).format(priceInEuros);
-}
+};
 

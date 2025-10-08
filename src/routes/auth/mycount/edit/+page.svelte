@@ -37,7 +37,7 @@
             method: 'GET',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
         });
-        if (!response.ok) throw new Error('Erreur API : ' + response.status);
+        if (!response.ok) throw new Error('Erreur API : ' + response.message);
         const data = await response.json();
         user = data.user;
         // Fill formData with fetched user data
@@ -51,8 +51,8 @@
             postal_code: user.postal_code || '',
             city: user.city || ''
         };
-        } catch (err) {
-        console.error("Erreur fetchUserInfo :", err);
+        } catch (error) {
+        console.error("Erreur fetchUserInfo :", error);
         }
     };
 
@@ -66,14 +66,14 @@
                     'Authorization': `Bearer ${token}` 
                 }
             });
-            if (!response.ok) throw new Error('Erreur : ' + response.status);
+            if (!response.ok) throw new Error('Erreur : ' + response.message);
             // Clear user data and token
             localStorage.removeItem('token');
             localStorage.removeItem('mail');
             // Redirect to home page after account deletion
             window.location.href = '/';
-        } catch (err) {
-        console.error("Erreur lors de la suppression du compte :", err);
+        } catch (error) {
+            console.error("Erreur lors de la suppression du compte :", error);
         }
     };
 
@@ -101,8 +101,8 @@
             errorMsg = "Erreur lors de la mise à jour.";
             setTimeout(() => { errorMsg = ""; }, 5000);
         }
-        } catch (err) {
-        console.error("Erreur updateUserDatas :", err);
+        } catch (error) {
+        console.error("Erreur updateUserDatas :", error);
         }
     };
 
@@ -131,8 +131,8 @@
                 errorPasswordMsg = data.message || "Erreur lors de la mise à jour du mot de passe.";
                 setTimeout(() => { errorPasswordMsg = ""; }, 5000);
             }
-        } catch (err) {
-            console.error("Erreur updatePassword :", err);
+        } catch (error) {
+            console.error("Erreur updatePassword :", error);
         }
     };
 
@@ -341,7 +341,6 @@
 
 /* ===== Form ===== */
 .edit-form{ display: grid; gap: 1rem; }
-
 .fs{ border: none; margin: 0; padding: 0; }
 .fs-legend{
   font-weight: 700;
@@ -413,17 +412,14 @@ input:focus {
   transition: transform .15s ease, box-shadow .15s ease, filter .15s ease, background-color .15s ease;
 }
 .btn:hover{ transform: translateY(-1px); }
-
 .btn.primary{
   background: #246e15; color: #fff;
 }
 .btn.primary:hover{ box-shadow: 0 6px 14px rgba(36,110,21,.22); }
-
 .btn.ghost{
   background: #fff; color: #246e15; border-color: #246e15;
 }
 .btn.ghost:hover{ box-shadow: 0 6px 14px rgba(36,110,21,.16); }
-
 .btn.danger{
   background: #b30000; color: #fff;
 }

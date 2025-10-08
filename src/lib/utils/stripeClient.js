@@ -12,4 +12,4 @@ export function getStripe() {
     stripePromise = loadStripe(PUBLIC_STRIPE_PUBLISHABLE_KEY);
   }
   return stripePromise;
-}
+};
