@@ -11,33 +11,44 @@
   let current;
   let campaign_id = null;
   let qs = new URLSearchParams();
+  let sortOrder = '';
 
 
   // Appel API
   async function fetchTrees(campaign_id = null) {
     try {
       trees = [];
+
+      const params = new URLSearchParams();
+      if (campaign_id) params.set('campaign_id', campaign_id);
+      if (sortOrder) params.set('sort', sortOrder);
+
+      const url = params.toString()
+        ? `http://localhost:3000/api/trees?${params.toString()}`
+        : `http://localhost:3000/api/trees`;
+
       // Query param to filter by campaign ID
-      if (campaign_id) {
-        qs.set('campaign_id', campaign_id);
-        const response = await fetch(`http://localhost:3000/api/trees?${qs.toString()}`, {
+      // if (campaign_id) {
+      //   qs.set('campaign_id', campaign_id);
+        const response = await fetch(url, {
           method: 'GET',
           headers: { "Content-Type": "application/json" }
-          });
-          if (!response.ok) throw new Error ("Erreur API :" + response.status);
+        });
+        
+        if (!response.ok) throw new Error ("Erreur API :" + response.status);
           
-          const data = await response.json();
-          trees = data.trees;
-          return;
-      }
-      const response = await fetch('http://localhost:3000/api/trees', {
-        method: 'GET',
-        headers: { "Content-Type": "application/json" }
-      });
-      if (!response.ok) throw new Error ("Erreur API :" + response.status);
+        const data = await response.json();
+        trees = data.trees;
+      //   return;
+      // }
+      // const response = await fetch('http://localhost:3000/api/trees', {
+      //   method: 'GET',
+      //   headers: { "Content-Type": "application/json" }
+      // });
+      // if (!response.ok) throw new Error ("Erreur API :" + response.status);
       
-      const data = await response.json();
-      trees = data.trees
+      // const data = await response.json();
+      // trees = data.trees
     } catch (err) {
       console.error( "Erreur fetchTrees :", err)
     }
@@ -52,11 +63,17 @@
 
     const data = await response.json();
     campaigns = data.campaigns;
+    campaigns.sort((a, b) => a.name.localeCompare(b.name));
   }
 
   function handleFilterChange(event) {
     selectedCampaign = event.target.value;
 
+    fetchTrees(selectedCampaign);
+  }
+
+  function handleSortChange(event) {
+    sortOrder = event.target.value;
     fetchTrees(selectedCampaign);
   }
 
@@ -85,12 +102,26 @@
   <p style="color:white; text-align:center;">Chargement des campagnes...</p>
 {/if}
 
-<select class="select-campaign" bind:value={selectedCampaign} on:change={handleFilterChange}>
+<!-- <select class="select-campaign" bind:value={selectedCampaign} on:change={handleFilterChange}>
   <option value="">Toutes les campagnes</option>
   {#each campaigns as campaign}
     <option value={campaign.id}>{campaign.name}</option>
   {/each}
-</select>
+</select> -->
+<div class="filters">
+  <select bind:value={selectedCampaign} on:change={handleFilterChange}>
+    <option value="">Toutes les campagnes</option>
+    {#each campaigns as campaign}
+      <option value={campaign.id}>{campaign.name}</option>
+    {/each}
+  </select>
+
+  <select bind:value={sortOrder} on:change={handleSortChange}>
+    <option value="">Tri par défaut</option>
+    <option value="asc">Prix croissant</option>
+    <option value="desc">Prix décroissant</option>
+  </select>
+</div>
 
 <div class="tree-catalog-container">
   {#each trees as tree}
@@ -113,31 +144,27 @@
   .tree-catalog-title {
     font-size: 2,5rem;
     background: linear-gradient(90deg, #246e15, #000000);
-    -webkit-background-clip: text; /* Chrome, Safari */
-    -webkit-text-fill-color: transparent; /* make text transparent to show background */
-    background-clip: text; /* experimental support on Firefox */
-    color: transparent; /* fallback */
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
     text-align: center;
     margin: 15vh 0 3rem 0;
   }
 
-  /* h1 {
-		font-size: 2.5rem;
-		background: linear-gradient(90deg, #246e15, #000000);
-		-webkit-background-clip: text; /* nécessaire pour Chrome, Safari */
-		/*-webkit-text-fill-color: transparent;*/ /* rend le texte transparent pour laisser apparaître le bg */
-		/*background-clip: text; /* support expérimental sur Firefox */
-		/*color: transparent; /* fallback */
-		/*margin-bottom: 2rem;
-	} */
+  .filters {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
 
-  .select-campaign {
-    display: block;
-    margin: 0 auto 2rem auto;
-    padding: 0.5rem 0.5rem;
-    font-size: .8rem;
-    border-radius: 4px;
-    background-color: #fff;
+  select {
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    background-color: #f9f9f9;
+    font-size: 1rem;
     cursor: pointer;
   }
 </style>
