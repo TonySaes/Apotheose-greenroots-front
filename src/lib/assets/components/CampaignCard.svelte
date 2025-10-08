@@ -85,7 +85,7 @@
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
     transition: transform .25s ease, box-shadow .25s ease;
     width: 100%;
-    aspect-ratio: 3 / 4;
+    min-height: 500px;
     display: flex;
     flex-direction: column;
     text-decoration: none;
@@ -101,7 +101,7 @@
   }
   .campaign-img {
     width: 100%;
-    height: 100%; 
+    height: 100%;
     object-fit: cover;
     border-bottom-left-radius: 12px;
     border-bottom-right-radius: 12px;
