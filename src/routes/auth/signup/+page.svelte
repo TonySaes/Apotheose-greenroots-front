@@ -1,6 +1,6 @@
 <script>
   import { onMount } from "svelte";
-  import { login, auth } from "$lib/stores/auth.js";
+  import { login } from "$lib/stores/auth.js";
 
   let formData = $state({
     mail: "",
@@ -19,7 +19,7 @@
         },
         body: JSON.stringify(formData)
       });
-      if (!response.ok) throw new Error("Erreur API : " + response.status);
+      if (!response.ok) throw new Error("Erreur API : " + response.message);
       const data = await response.json();
       login({ token: data.token, mail: formData.mail });
       formData = { mail: "", password: "", confirmPassword: "" };
@@ -46,7 +46,8 @@
     onsubmit={(event) => {
       event.preventDefault();
       fetchRegisterUser();
-    }}>
+    }}
+  >
     <input 
       required 
       class="input" 
@@ -54,8 +55,8 @@
       name="email" 
       id="email" 
       placeholder="E-mail"
-      bind:value={formData.mail}>
-    
+      bind:value={formData.mail}
+    >
     <div class="password-wrapper">
       <input 
         required 
@@ -64,7 +65,8 @@
         name="password" 
         id="password" 
         placeholder="Mot de passe"
-        bind:value={formData.password}>
+        bind:value={formData.password}
+      >
       <div class="password-tooltip">
         <strong>Exigences du mot de passe :</strong><br>
         • 6 caractères minimum<br>
@@ -74,7 +76,6 @@
         • 1 caractère spécial
       </div>
     </div>
-
     <input 
       required 
       class="input" 
@@ -114,9 +115,9 @@
       </button>
     </div>
   </div>
-  <span class="agreement"><a href="#">Conditions d'utilisation</a></span>
+  <span class="agreement"><a href="">Conditions d'utilisation</a></span>
 </div>
-
+  
 <style>
   .container {
     max-width: 400px;
@@ -129,7 +130,6 @@
       0 10px 30px rgba(0, 0, 0, 0.1),
       0 5px 15px rgba(0, 0, 0, 0.05);
   }
-
   .heading {
     text-align: center;
     font-weight: 700;
@@ -137,13 +137,11 @@
     color: #246e15;
     margin-bottom: 1.5rem;
   }
-
   .form {
     display: flex;
     flex-direction: column;
     gap: 1.2rem;
   }
-
   .input {
     width: 100%;
     background: white;
@@ -156,16 +154,13 @@
     outline: none;
     transition: all 0.3s;
   }
-
   .input:focus {
     box-shadow: inset 1px 1px 2px #b8b9be, inset -1px -1px 2px #fff;
   }
-
   .password-wrapper {
     position: relative;
     width: 100%;
   }
-
   .password-tooltip {
     visibility: hidden;
     opacity: 0;
@@ -184,7 +179,6 @@
     box-shadow: 0 2px 8px rgba(0,0,0,0.2);
     margin-top: 5px;
   }
-
   .password-tooltip::before {
     content: "";
     position: absolute;
@@ -194,20 +188,19 @@
     border-right: 5px solid transparent;
     border-bottom: 5px solid #333;
   }
-
   .password-wrapper:hover .password-tooltip {
     visibility: visible;
     opacity: 1;
     transform: translateY(0);
   }
-
+  
+  /* Alerts */
   .error-msg {
     color: #e74c3c;
     font-size: 0.9rem;
     margin: 0;
     text-align: center;
   }
-
   .success-msg {
     color: #27ae60;
     font-size: 0.9rem;
@@ -215,6 +208,7 @@
     text-align: center;
   }
 
+  /* CTA */
   .login-button {
     padding: 1rem;
     background: linear-gradient(to right, #246e15, #4CAF50);
@@ -227,16 +221,12 @@
     box-shadow: 3px 3px 8px #b8b9be, -3px -3px 8px #fff;
     transition: all 0.3s;
   }
-
   .login-button:hover {
     box-shadow: inset 3px 3px 8px #b8b9be, inset -3px -3px 8px #fff;
     transform: translateY(2px);
   }
 
-  .social-account-container {
-    margin-top: 1.5rem;
-  }
-
+  /* Social links */
   .title {
     display: block;
     text-align: center;
@@ -244,13 +234,14 @@
     color: #666;
     margin-bottom: 1rem;
   }
-
+  .social-account-container {
+    margin-top: 1.5rem;
+  }
   .social-accounts {
     display: flex;
     justify-content: center;
     gap: 1rem;
   }
-
   .social-button {
     background: linear-gradient(45deg, #f3f3f3, #e8e8e8);
     border: none;
@@ -263,42 +254,34 @@
     align-items: center;
     justify-content: center;
   }
-
   .social-button:hover {
     box-shadow: inset 3px 3px 8px #b8b9be, inset -3px -3px 8px #fff;
     transform: translateY(2px);
   }
-
   .svg {
     width: 1.2rem;
     height: 1.2rem;
   }
-
   .google .svg {
     fill: #4285f4;
   }
-
   .apple .svg {
     fill: #000;
   }
-
   .twitter .svg {
     fill: #1da1f2;
   }
-
   .agreement {
     display: block;
     text-align: center;
     margin-top: 1.5rem;
     font-size: 0.85rem;
   }
-
   .agreement a {
     color: #246e15;
     text-decoration: none;
     font-weight: 500;
   }
-
   .agreement a:hover {
     text-decoration: underline;
   }

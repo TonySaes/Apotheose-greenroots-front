@@ -7,16 +7,13 @@
         message: ""
     });
     const initialData = { ...formData };
-    
     let isSubmitting = $state(false);
     let submitStatus = $state(""); // "success" or "error"
     let statusMessage = $state("");
 
-
     async function submitForm() {
         isSubmitting = true;
         submitStatus = "";
-        
         try {
             const response = await fetch("http://localhost:3000/api/contact", {
                 method: "POST",
@@ -25,25 +22,21 @@
                 },
                 body: JSON.stringify(formData)
             });
-            
-            if (!response.ok) throw new Error("Erreur API :" + response.status);
+            if (!response.ok) throw new Error("Erreur API :" + response.message);
             const data = await response.json();
-
             // Success
             submitStatus = "success";
             statusMessage = "Message envoyé avec succès ! 🌿";
             formData = { ...initialData };
-            
             setTimeout(() => {
                 submitStatus = "";
                 statusMessage = "";
             }, 5000);
             
-        } catch (err) {
-            console.error("Erreur submitForm :", err);
+        } catch (error) {
+            console.error("Erreur submitForm :", error);
             submitStatus = "error";
             statusMessage = "Une erreur est survenue. Veuillez réessayer.";
-            
             setTimeout(() => {
                 submitStatus = "";
                 statusMessage = "";
@@ -51,7 +44,7 @@
         } finally {
             isSubmitting = false;
         }
-    }
+    };
 
     onMount(() => {
         document.title = "Contactez-nous - GreenRoots";
@@ -104,7 +97,6 @@
                     disabled={isSubmitting}
                 />
             </div>
-
             <div class="form-group">
                 <label for="message">
                     Votre message
@@ -119,13 +111,11 @@
                     disabled={isSubmitting}
                 ></textarea>
             </div>
-
             {#if statusMessage}
                 <div class="status-message" class:success={submitStatus === "success"} class:error={submitStatus === "error"}>
                     {statusMessage}
                 </div>
             {/if}
-
             <button type="submit" class="submit-btn" disabled={isSubmitting}>
                 {#if isSubmitting}
                     <span class="spinner"></span>
@@ -139,7 +129,6 @@
                 {/if}
             </button>
         </form>
-
         <div class="contact-info">
             <div class="info-item">
                 <span class="info-icon">📍</span>
@@ -158,10 +147,12 @@
 </section>
 
 <style>
+    /* Global */
     :global(body) {
         background-color: white;
     }
 
+    /* Contact Page */
     .contact-wrapper {
         min-height: 100vh;
         display: flex;
@@ -169,7 +160,6 @@
         justify-content: center;
         padding: 2rem;
     }
-
     .contact-container {
         width: 100%;
         max-width: 600px;
@@ -179,12 +169,10 @@
         padding: 3rem;
         margin-top: 7rem;
     }
-
     .header {
         text-align: center;
         margin-bottom: 2.5rem;
     }
-
     .icon-circle {
         width: 70px;
         height: 70px;
@@ -197,32 +185,29 @@
         color: white;
         box-shadow: 0 12px 35px rgba(36, 110, 21, 0.5);
     }
-
     h1 {
         font-size: 2.2rem;
         color: #2c3e50;
         margin: 0 0 0.5rem 0;
         font-weight: 700;
     }
-
     .subtitle {
         color: #7f8c8d;
         font-size: 1rem;
         margin: 0;
     }
 
+    /* Form */
     form {
         display: flex;
         flex-direction: column;
         gap: 1.5rem;
     }
-
     .form-group {
         display: flex;
         flex-direction: column;
         gap: 0.5rem;
     }
-
     label {
         display: flex;
         align-items: center;
@@ -231,11 +216,6 @@
         color: #34495e;
         font-size: 0.95rem;
     }
-
-    .label-icon {
-        font-size: 1.2rem;
-    }
-
     input,
     textarea {
         width: 100%;
@@ -247,7 +227,6 @@
         transition: all 0.3s ease;
         background: #fafafa;
     }
-
     input:focus,
     textarea:focus {
         outline: none;
@@ -255,18 +234,17 @@
         background: white;
         box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.1);
     }
-
     input:disabled,
     textarea:disabled {
         opacity: 0.6;
         cursor: not-allowed;
     }
-
     textarea {
         resize: vertical;
         min-height: 120px;
     }
 
+    /* Alerts */
     .status-message {
         padding: 1rem;
         border-radius: 12px;
@@ -274,19 +252,18 @@
         font-weight: 500;
         animation: slideIn 0.3s ease;
     }
-
     .status-message.success {
         background: #d4edda;
         color: #155724;
         border: 1px solid #c3e6cb;
     }
-
     .status-message.error {
         background: #f8d7da;
         color: #721c24;
         border: 1px solid #f5c6cb;
     }
 
+    /* CTA */
     .submit-btn {
         padding: 1rem 2rem;
         background: linear-gradient(135deg, #246e15, #4CAF50);
@@ -303,16 +280,13 @@
         gap: 0.5rem;
         box-shadow: 0 8px 25px rgba(36, 110, 21, 0.4);
     }
-
     .submit-btn:hover:not(:disabled) {
         transform: translateY(-2px);
         box-shadow: 0 12px 35px rgba(36, 110, 21, 0.6);
     }
-
     .submit-btn:active:not(:disabled) {
         transform: translateY(0);
     }
-
     .submit-btn:disabled {
         opacity: 0.7;
         cursor: not-allowed;
@@ -327,6 +301,7 @@
         animation: spin 0.6s linear infinite;
     }
 
+    /* Contact Info */
     .contact-info {
         margin-top: 2.5rem;
         padding-top: 2rem;
@@ -335,7 +310,6 @@
         flex-direction: column;
         gap: 1rem;
     }
-
     .info-item {
         display: flex;
         align-items: center;
@@ -343,7 +317,6 @@
         color: #5a6c7d;
         font-size: 0.95rem;
     }
-
     .info-icon {
         font-size: 1.3rem;
     }
@@ -358,13 +331,13 @@
             transform: translateY(0);
         }
     }
-
     @keyframes spin {
         to {
             transform: rotate(360deg);
         }
     }
 
+    /* Responsive */
     @media (max-width: 768px) {
         .contact-container {
             padding: 2rem 1.5rem;

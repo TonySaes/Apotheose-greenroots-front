@@ -1,23 +1,24 @@
 <script>
-    import { onMount } from "svelte";
-    import CampaignCard from "$lib/assets/components/CampaignCard.svelte";
-    let campaigns = [];
+  import { onMount } from "svelte";
+  import CampaignCard from "$lib/assets/components/CampaignCard.svelte";
 
+  let campaigns = [];
 
-   async function fetchCampaigns() {
+  async function fetchCampaigns() {
     try {
         const response = await fetch('http://localhost:3000/api/campaigns', {
             method: 'GET',
             headers: {"Content-Type":"application/json"}
         });
-        if (!response.ok) throw new Error ("Erreur API :" + response.status );
+        if (!response.ok) throw new Error ("Erreur API :" + response.message );
 
         const data= await response.json();
         campaigns = data.campaigns
-    } catch (err) {
-        console.error( "Erreur fetchCampaigns :", err)
+    } catch (error) {
+        console.error( "Erreur fetchCampaigns :", error)
     }
-   }
+   };
+
    onMount (()=> {
     fetchCampaigns()
     document.title = "Nos Campagnes";
@@ -65,20 +66,20 @@
         text-align: center;
     }
 
+    /* Responsive adjustments */
     @media (max-width: 480px) {
-  .campaign-catalog-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1.5rem;
-    padding: 0 1rem;
-  }
-
-  :global(.campaign-catalog-container .campaign-card) {
-    width: 90%;
-    max-width: 400px;
-    aspect-ratio: 3 / 4;
-  }
-}
+      .campaign-catalog-container {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 1.5rem;
+          padding: 0 1rem;
+        }
+        :global(.campaign-catalog-container .campaign-card) {
+          width: 90%;
+          max-width: 400px;
+          aspect-ratio: 3 / 4;
+        }
+    }
 </style>

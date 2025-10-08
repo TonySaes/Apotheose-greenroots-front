@@ -1,18 +1,14 @@
 <script>
   import { onMount } from "svelte";
   import TreeCard from "../../lib/assets/components/TreeCard.svelte";
+
   let trees = [];
   let campaigns = [];
   let selectedCampaign = '';
-
-  // const current = new URL(window.location.href);
-  // const campaign_id = Number(current.searchParams.get('campaign_id'));
-  // const qs = new URLSearchParams({campaign_id: String(campaign_id)});
   let current;
   let campaign_id = null;
   let qs = new URLSearchParams();
   let sortOrder = '';
-
 
   // Appel API
   async function fetchTrees(campaign_id = null) {
@@ -52,7 +48,7 @@
     } catch (err) {
       console.error( "Erreur fetchTrees :", err)
     }
-  }
+  };
 
   async function fetchCampaigns() {
     const response = await fetch('http://localhost:3000/api/campaigns', {
@@ -68,9 +64,8 @@
 
   function handleFilterChange(event) {
     selectedCampaign = event.target.value;
-
     fetchTrees(selectedCampaign);
-  }
+  };
 
   function handleSortChange(event) {
     sortOrder = event.target.value;
@@ -83,17 +78,10 @@
       campaign_id = Number(current.searchParams.get('campaign_id'));
       selectedCampaign = campaign_id ? String(campaign_id) : '';
     }
-    fetchCampaigns().then(() => {
-      console.log("Campagnes chargées :", campaigns);
-    }).catch((err) => console.error("Erreur fetchCampaigns :", err));
-
-    fetchTrees(campaign_id).then(() => {
-      console.log("Arbres chargés :", trees);
-    }).catch((err) => console.error("Erreur fetchTrees :", err));
-
+    fetchCampaigns();
+    fetchTrees(campaign_id);
     document.title = "Nos Arbres";
   });
-
 </script>
 
 <h1 class="tree-catalog-title">Nos Arbres</h1>
@@ -130,6 +118,13 @@
 </div>
 
 <style>
+  /* Global */
+  :global(.tree-catalog-container .tree-card) {
+    max-width: none;
+    width: 100%;
+  }
+
+  /* Container */
   .tree-catalog-container {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); 
@@ -137,12 +132,8 @@
     width: 100%;
     padding: 2rem;
   }
-  :global(.tree-catalog-container .tree-card) {
-    max-width: none;
-    width: 100%;
-  }
   .tree-catalog-title {
-    font-size: 2,5rem;
+    font-size: 2.5rem;
     background: linear-gradient(90deg, #246e15, #000000);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;

@@ -2,11 +2,9 @@
   import { campaignProgress } from "$lib/utils/ProgressCampaign.js"
   import { onMount } from "svelte";
   import { formatDateToDisplay } from "$lib/utils/DateFormatter.js";
-   import ProgressBar from "$lib/assets/components/ProgressBar.svelte";
+  import ProgressBar from "$lib/assets/components/ProgressBar.svelte";
+
   export let params;
-
-
-
 
   let campaign = [];
   const campaignId = params.id;
@@ -18,14 +16,14 @@
         method: "GET",
         headers : { "Content-Type": "application/json" }
       });
-      if (!response.ok) throw new Error ("Erreur API :" + response.status);
+      if (!response.ok) throw new Error ("Erreur API :" + response.message);
 
       const data = await response.json();
       campaign= data.campaign
-    } catch(err) {
+    } catch(error) {
       console.error( "Erreur fetchCampaign :", err)
     }
-  }
+  };
 
    onMount(() => {
     fetchCampaign();
@@ -58,10 +56,9 @@
     <!-- Campaign metrics -->
     <section class="campaign-metrics" aria-label="Indicateurs de la campagne">
       <ProgressBar
-  value={campaignProgress(campaign.trees)}
-  showPercent={true}
-/>
-    
+        value={campaignProgress(campaign.trees)}
+        showPercent={true}
+      />
       <div class="metric-card">
         <p class="metric-label">Échéance</p>
         <p class="metric-value">{formatDateToDisplay(campaign.end_date)}</p>
