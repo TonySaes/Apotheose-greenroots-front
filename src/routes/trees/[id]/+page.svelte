@@ -34,7 +34,8 @@
 
 
 {#if tree}
-<section class="tree-detail" itemscope itemtype="http://schema.org/Product">
+<div class="tree-detail-wrapper">
+  <section class="tree-detail" itemscope itemtype="http://schema.org/Product">
   <div class="tree-detail__media">
     <img src={tree.image} alt={tree.name} itemprop="image" loading="eager" />
   </div>
@@ -71,31 +72,63 @@
     <button class="btn-primary" onclick={() => addToCart(tree)}>Ajouter au panier</button>
   </div>
 </section>
+</div>
 {:else}
   <p>Arbre introuvable 🚫</p>
 {/if}
 
 <style>
+.tree-detail-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: calc(100vh - 200px);
+  padding: 2rem 1rem;
+}
+
 .tree-detail {
   /* locals tokens */
   --gr-green: #2e7d32;           
   --gr-green-hover: #1b5e20;     
   --gr-text: #0f172a;            
   --gr-muted: #64748b;           
-  --radius: 18px;                
-  --shadow: 0 8px 24px rgba(0,0,0,.12);
+  --radius: 20px;                
+  --shadow: 0 12px 32px rgba(0,0,0,.15), 0 4px 16px rgba(0,0,0,.08);
   
   display: grid;
   grid-template-columns: 1.2fr 1fr;
   gap: clamp(1rem, 3.5vw, 2rem);
   align-items: start;
-  max-width: min(1100px, 92vw);
-  margin: clamp(1rem, 2vw, 2rem) auto;
-  padding: clamp(1rem, 2vw, 1.5rem);
-  background: #fff;
+  max-width: min(1600px, 98vw);
+  margin: clamp(1rem, 1vw, 1.5rem) auto;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  background: linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
+  border: 1px solid rgba(0,0,0,.06);
+  position: relative;
+  overflow: hidden;
   color: var(--gr-text);
+}
+
+/* Effet plaquette - coin plié */
+.tree-detail::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(-135deg, transparent 50%, rgba(0,0,0,.02) 50%, rgba(0,0,0,.04) 100%);
+  clip-path: polygon(0% 0%, 100% 100%, 100% 0%);
+  pointer-events: none;
+}
+
+/* Effet papier au survol */
+.tree-detail:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 40px rgba(0,0,0,.18), 0 6px 20px rgba(0,0,0,.10);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 /* Image */
