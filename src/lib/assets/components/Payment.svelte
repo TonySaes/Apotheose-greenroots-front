@@ -79,6 +79,11 @@
         disabledReason = message;
         return;
       }
+      
+      // Stocker l'ID du PaymentIntent pour référence future si nécessaire
+      if (data.paymentIntentId) {
+        console.log('PaymentIntent créé:', data.paymentIntentId);
+      }
 
       // 4. Mount Payment Element
       elements = stripe.elements({ clientSecret });
@@ -95,20 +100,84 @@
     }
   }
 
+  // Fonction de polling pour attendre la création de commande
+  async function waitForOrder(piId, attempts = 5, delayMs = 1000) {
+    for (let i = 0; i < attempts; i++) {
+      try {
+        const token = localStorage.getItem("token");
+        const res = await fetch(`http://localhost:3000/api/orders/by-payment-intent/${encodeURIComponent(piId)}`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (res.status === 200) {
+          const data = await res.json();
+          return data; // Commande créée avec succès
+        } else if (res.status === 202) {
+          // Webhook pas encore traité, attendre
+          console.log('Draft present - retry later');
+          await new Promise(r => setTimeout(r, delayMs * (i + 1)));
+          continue;
+        } else if (res.status === 404) {
+          // Pas encore trouvé, réessayer
+          await new Promise(r => setTimeout(r, delayMs * (i + 1)));
+          continue;
+        }
+      } catch (err) {
+        console.error('Error checking order:', err);
+      }
+    }
+    throw new Error('Order not created after retries');
+  }
+
   async function submitPayment() {
     if (!stripe || !elements || !clientSecret) return;
     isProcessing = true;
     message = "";
-    const { error } = await stripe.confirmPayment({
-      elements,
-      confirmParams: {
-        return_url: `${window.location.origin}${returnPath}`
-      },
-    });
-    if (error) {
-      message = error.message || "Le paiement n'a pas abouti.";
-      isProcessing = false;
+
+    try {
+      // Confirmer le paiement avec Stripe
+      const { error, paymentIntent } = await stripe.confirmPayment({
+        elements,
+        redirect: 'if_required'
+      });
+
+      if (error) {
+        message = error.message || "Le paiement n'a pas abouti.";
+        isProcessing = false;
+        return;
+      }
+
+      if (paymentIntent && paymentIntent.status === 'succeeded') {
+        message = "Paiement réussi ! Vérification de la commande...";
+        
+        // Récupérer l'ID du PaymentIntent
+        const piId = paymentIntent.id;
+        
+        try {
+          // Attendre que la commande soit créée côté backend
+          const orderData = await waitForOrder(piId);
+          message = "Commande créée avec succès !";
+          
+          // Rediriger vers la page de confirmation
+          setTimeout(() => {
+            window.location.href = `${returnPath}?orderId=${orderData.order.id}`;
+          }, 1500);
+          
+        } catch (orderError) {
+          console.error('Erreur lors de la vérification de commande:', orderError);
+          message = "Paiement réussi mais erreur lors de la création de commande. Contactez le support.";
+        }
+      }
+    } catch (err) {
+      console.error('Erreur paiement:', err);
+      message = "Erreur lors du traitement du paiement.";
     }
+    
+    isProcessing = false;
   }
 
   onMount(() => {
