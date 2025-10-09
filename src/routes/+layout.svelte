@@ -12,6 +12,8 @@
   import Navbar from "$lib/assets/components/Navbar.svelte";
   import Footer from "$lib/assets/components/Footer.svelte";
   import Carousel from "$lib/assets/components/Carousel.svelte";
+  import Breadcrumbs from "$lib/assets/components/Breadcrumbs.svelte"; 
+
 
   const slidesHome = [
     { src: '/img-trees/carousel1.webp', text: ["Petits gestes", "Grandes Forêts"] },
@@ -34,6 +36,9 @@
   <Carousel slides={slidesSmall} variant="page" />
 {/if}
 
+{#if $page.url.pathname !== '/'}
+  <Breadcrumbs />
+{/if}
 <main>
   <slot /> 
 </main>

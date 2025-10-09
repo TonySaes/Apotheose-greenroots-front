@@ -2,22 +2,17 @@
   import "/src/app.css";
   import { onMount } from "svelte";
   import TreeCard from "$lib/assets/components/TreeCard.svelte";
-  
 
   let trees = [];
   let campaigns = [];
   let selectedCampaign = '';
-  let current;
-  let campaign_id = null;
-  let qs = new URLSearchParams();
-
-  
+  let sortOrder = '';
   let displayTotal = 0;
-  let _raf; 
+  let _raf;
 
+  // Animation compteur
   function animateTo(to, duration = 1000) {
     if (_raf) cancelAnimationFrame(_raf);
-
     const from = Number.isFinite(displayTotal) ? displayTotal : 0;
     const start = performance.now();
     const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
@@ -31,72 +26,70 @@
     _raf = requestAnimationFrame(tick);
   }
 
+  // 🔁 Fetch trees
   async function fetchTrees(campaign_id = null) {
     try {
       trees = [];
-      const url = campaign_id
-        ? `http://localhost:3000/api/trees?campaign_id=${campaign_id}`
+
+      const params = new URLSearchParams();
+      if (campaign_id) params.set('campaign_id', campaign_id);
+      if (sortOrder) params.set('sort', sortOrder);
+
+      const url = params.toString()
+        ? `http://localhost:3000/api/trees?${params.toString()}`
         : "http://localhost:3000/api/trees";
 
       const response = await fetch(url, {
         method: "GET",
         headers: { "Content-Type": "application/json" },
       });
-      if (!response.ok) throw new Error("Erreur API :" + response.message);
+      if (!response.ok) throw new Error("Erreur API :" + response.status);
 
       const data = await response.json();
       trees = Array.isArray(data.trees) ? data.trees : data;
 
-      
-      const primary = trees.reduce(
-        (s, t) => s + Math.max((t.quantity ?? 0) - (t.stock ?? 0), 0),
-        0
-      );
-      const fallback = trees.reduce(
-        (s, t) => s + Math.max((t.stock ?? 0) - (t.quantity ?? 0), 0),
-        0
-      );
-      const total = primary > 0 ? primary : fallback;
-
-      console.log("Total calculé :", total);
-      animateTo(Number.isFinite(total) ? total : 0);
+      // calcul du total d’arbres plantés
+      const total = trees.reduce((sum, t) => sum + (t.quantity || 0), 0);
+      animateTo(total);
     } catch (error) {
       console.error("Erreur fetchTrees :", error);
     }
   }
 
+  // 🔁 Fetch campaigns
   async function fetchCampaigns() {
     try {
       const response = await fetch("http://localhost:3000/api/campaigns", {
         method: "GET",
         headers: { "Content-Type": "application/json" },
       });
-      if (!response.ok) throw new Error("Erreur API :" + response.message);
+      if (!response.ok) throw new Error("Erreur API :" + response.status);
+
       const data = await response.json();
       campaigns = data.campaigns || data;
+      campaigns.sort((a, b) => a.name.localeCompare(b.name));
     } catch (error) {
       console.error("Erreur fetchCampaigns :", error);
     }
   }
 
+  // 🔄 Filtrage & tri
   function handleFilterChange(event) {
     selectedCampaign = event.target.value;
     fetchTrees(selectedCampaign);
   }
 
+  function handleSortChange(event) {
+    sortOrder = event.target.value;
+    fetchTrees(selectedCampaign);
+  }
+
   onMount(() => {
-    if (typeof window !== "undefined") {
-      current = new URL(window.location.href);
-      campaign_id = Number(current.searchParams.get("campaign_id"));
-      selectedCampaign = campaign_id ? String(campaign_id) : "";
-    }
     fetchCampaigns();
-    fetchTrees(campaign_id);
+    fetchTrees();
     document.title = "Nos Arbres";
   });
 </script>
-
-
 
 <section class="trees-header">
   <div class="tree-catalog-title">
@@ -104,16 +97,20 @@
     <p class="subtitle">Chaque arbre planté contribue à restaurer la planète</p>
   </div>
 
-  {#if campaigns.length === 0}
-    <p class="loading">Chargement des campagnes...</p>
-  {/if}
+  <div class="filters">
+    <select bind:value={selectedCampaign} on:change={handleFilterChange}>
+      <option value="">Toutes les campagnes</option>
+      {#each campaigns as campaign}
+        <option value={campaign.id}>{campaign.name}</option>
+      {/each}
+    </select>
 
-  <select class="select-campaign" bind:value={selectedCampaign} on:change={handleFilterChange}>
-    <option value="">Toutes les campagnes</option>
-    {#each campaigns as campaign}
-      <option value={campaign.id}>{campaign.name}</option>
-    {/each}
-  </select>
+    <select bind:value={sortOrder} on:change={handleSortChange}>
+      <option value="">Tri par défaut</option>
+      <option value="asc">Prix croissant</option>
+      <option value="desc">Prix décroissant</option>
+    </select>
+  </div>
 
   <div class="trees-stats">
     💚 <strong>{displayTotal.toLocaleString('fr-FR')}</strong>
@@ -128,8 +125,6 @@
 </div>
 
 <style>
-  
-   
   .trees-stats {
     text-align: center;
     padding: 2rem 0 0;
@@ -143,33 +138,18 @@
     color: #1c522a;
   }
 
- 
-
   .tree-catalog-title {
-  font-size: 2.5rem;
-  background: linear-gradient(
-    90deg,
-    #36f800 0%,
-    #3eee0e 25%,
-    #11ec35 45%,
-    #dee4de 50%, 
-    #48df48 70%,
-    #ffffff 90%
-  );
-  -webkit-background-clip: text; 
-  -webkit-text-fill-color: transparent;
-  background-clip: text; 
-  text-align: center;
-  margin: 10vh 0 3rem 0;
-  font-weight: 700;
-
-  text-shadow:
-    1px 1px 0 rgba(255, 255, 255, 0.4),
-  -1px -1px 0 rgba(0, 0, 0, 0.1);
-  position: relative;
-  z-index: 1;
-}
-
+    font-size: 2.5rem;
+    background: linear-gradient(90deg, #36f800, #2e7d32);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-align: center;
+    margin: 10vh 0 3rem 0;
+    font-weight: 700;
+    text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.4),
+                 -1px -1px 0 rgba(0, 0, 0, 0.1);
+  }
 
   .tree-catalog-title .subtitle {
     margin-top: 0.5rem;
@@ -178,14 +158,19 @@
     font-style: italic;
   }
 
-  .select-campaign {
-    display: block;
-    margin: 0 auto 2rem auto;
-    padding: 0.5rem 0.5rem;
-    font-size: .8rem;
-    border-radius: 4px;
-    background-color: #fff;
-    cursor: pointer;
+  .filters {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
   }
 
+  select {
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    background-color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+  }
 </style>

@@ -126,12 +126,12 @@
       </ul>
     </div>
   </div>
- <button
-  class="burger-menu {isMenuOpen ? 'open' : ''}"
-  onclick={toggleMenu}
-  aria-label={isMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
-  aria-expanded={isMenuOpen}
-  aria-controls="main-navigation"
+<button
+    class="burger-menu {isMenuOpen ? 'open' : ''}"
+    onclick={toggleMenu}
+    aria-label={isMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+    aria-expanded={isMenuOpen}
+    aria-controls="main-navigation"
 >
   <span class="bar"></span>
   <span class="bar"></span>
@@ -489,17 +489,23 @@
       text-decoration: none;
     }
     .burger-menu {
-      display: block;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       width: 2rem;
       height: 1.8rem;
       position: absolute;
       right: 1rem;
       top: 1.5rem;
       transform: translateY(-50%);
+      background: transparent;
+      border: none;
       cursor: pointer;
       z-index: 101;
+      padding: 0;
     }
     .burger-menu .bar {
+      display: block;
       width: 100%;
       height: .2rem;
       background-color: white;
@@ -507,13 +513,13 @@
       transition: all 0.4s ease;
     }
     .burger-menu.open .bar:nth-child(1) {
-      transform: rotate(45deg) translate(5px, 5px);
+      transform: rotate(45deg) translate(6px, 6px);
     }
     .burger-menu.open .bar:nth-child(2) {
       opacity: 0;
     }
     .burger-menu.open .bar:nth-child(3) {
-      transform: rotate(-45deg) translate(5px, -5px);
+      transform: rotate(-45deg) translate(7px, -7px);
     }
     .cart-count {
       top: 1rem;
