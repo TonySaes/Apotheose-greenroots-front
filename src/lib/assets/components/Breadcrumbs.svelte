@@ -1,59 +1,61 @@
 <script>
   import { page } from '$app/stores';
-  
+
   const routeNames = {
-    'campaigns': 'Campagnes',
-    'trees': 'Arbres',
-    'cart': 'Panier',
-    'contact': 'Contact',
-    'auth': 'Authentification',
-    'signup': 'Inscription',
-    'login': 'Connexion',
-    'mycount': 'Mon compte',
-    'edit': 'Éditer le profil',
-    'orders': 'Commandes',
-    'confirm': 'Confirmation',
-    'legal': 'Mentions légales'
+    campaigns: 'Campagnes',
+    trees: 'Arbres',
+    cart: 'Panier',
+    contact: 'Contact',
+    auth: 'Authentification',
+    signup: 'Inscription',
+    login: 'Connexion',
+    mycount: 'Mon compte',
+    edit: 'Éditer le profil',
+    orders: 'Commandes',
+    confirm: 'Confirmation',
+    legal: 'Mentions légales'
   };
-  
-  $: segments = $page.url.pathname.split('/').filter(segment => segment !== '');
+
+  $: segments = $page.url.pathname.split('/').filter(Boolean);
   $: breadcrumbs = generateBreadcrumbs(segments);
   
- async function generateBreadcrumbs(segments) {
-  const crumbs = [{ name: 'Accueil', path: '/' }];
-  let currentPath = '';
-  
-  for (let i = 0; i < segments.length; i++) {
-    const segment = segments[i];
-    currentPath += `/${segment}`;
-    
-    if (!isNaN(segment)) {
-      const parentSegment = segments[i-1];
-      if (parentSegment === 'campaigns') {
-        crumbs.push({ name: 'Détail campagne', path: currentPath });
-      } else if (parentSegment === 'trees') {
-        crumbs.push({ name: 'Détail arbre', path: currentPath });
+  function generateBreadcrumbs(segments) {
+    const crumbs = [{ name: 'Accueil', path: '/' }];
+    let currentPath = '';
+
+    for (let i = 0; i < segments.length; i++) {
+      const segment = segments[i];
+      currentPath += `/${segment}`;
+
+      if (!isNaN(segment)) {
+        const parent = segments[i - 1];
+        if (parent === 'campaigns') {
+          crumbs.push({ name: 'Détail campagne', path: currentPath });
+        } else if (parent === 'trees') {
+          crumbs.push({ name: 'Détail arbre', path: currentPath });
+        }
+      } else {
+        const name = routeNames[segment] ?? segment;
+        crumbs.push({ name, path: currentPath });
       }
-    } else {
-      const name = routeNames[segment] || segment;
-      crumbs.push({ name, path: currentPath });
     }
+    return crumbs;
   }
-  
-  return crumbs;
-}
 </script>
 
-{#if breadcrumbs.length > 1}
-  <nav class="breadcrumbs">
-    {#each breadcrumbs as crumb, index}
-      {#if index < breadcrumbs.length - 1}
-        <a href={crumb.path}>{crumb.name}</a>
-        <span class="separator">/</span>
-      {:else}
-        <span class="current">{crumb.name}</span>
-      {/if}
-    {/each}
+{#if breadcrumbs && breadcrumbs.length > 1}
+  <nav class="breadcrumbs" aria-label="Fil d’Ariane">
+    <ol>
+      {#each breadcrumbs as crumb, index}
+        <li>
+          {#if index < breadcrumbs.length - 1}
+            <a href={crumb.path}>{crumb.name}</a>
+          {:else}
+            <span class="current" aria-current="page">{crumb.name}</span>
+          {/if}
+        </li>
+      {/each}
+    </ol>
   </nav>
 {/if}
 
@@ -65,24 +67,33 @@
     border-radius: 4px;
     font-size: 14px;
   }
-
-  a {
+  .breadcrumbs ol {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+  }
+  .breadcrumbs li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .breadcrumbs li:not(:last-child)::after {
+    content: "/";
+    color: #666;
+  }
+  .breadcrumbs a {
     color: #246e15;
     text-decoration: none;
-    margin-right: 5px;
   }
-
-  a:hover {
+  .breadcrumbs a:hover {
     text-decoration: underline;
   }
-
-  .separator {
-    color: #666;
-    margin: 0 5px;
-  }
-
   .current {
-    font-weight: bold;
+    font-weight: 700;
     color: #333;
   }
 </style>
