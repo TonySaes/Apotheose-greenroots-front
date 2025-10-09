@@ -1,4 +1,5 @@
 <script>
+  import { wishlist, isInWishlist } from "$lib/stores/wishlist.js";
   import { treeProgress } from "../../utils/ProgressTree.js"
   import { addToCart } from "$lib/stores/cart.js"
   import { formatPriceToDisplay } from "../../utils/PriceFormatter.js"
@@ -6,14 +7,19 @@
 
   export let tree;
   let { id, name, image, price, stock, quantity } = tree;
+  const wished = isInWishlist(id);
 
   // format price for display
   $: formattedPrice = formatPriceToDisplay(price);
 
   // progress percentage
   $: progress = treeProgress(stock, quantity);
-</script>
 
+  function toggleWishlist(e) {
+    e.stopPropagation(); // évite de cliquer le lien parent
+    wishlist.toggle(id);
+  }
+</script>
 
 <article 
   class="tree-card"
@@ -27,16 +33,33 @@
   <meta itemprop="price" content={price / 100} />
   <meta itemprop="priceCurrency" content="EUR" />
   <meta itemprop="url" content={`/trees/${id}`} />
-
-  <img 
-    class="tree-img" 
-    src={image} 
-    alt={`Arbre ${name}`}
-    loading="lazy"
-    decoding="async"
-    fetchpriority="low"
-    itemprop="image" 
-  />
+  <div class="media-wrap">
+    <img 
+      class="tree-img" 
+      src={image} 
+      alt={`Arbre ${name}`}
+      loading="lazy"
+      decoding="async"
+      fetchpriority="low"
+      itemprop="image" 
+    />
+    <button
+      type="button"
+      class="wish-btn"
+      aria-pressed={$wished}
+      aria-label={$wished ? `Retirer ${name} de ma wishlist` : `Ajouter ${name} à ma wishlist`}
+      title={$wished ? "Dans ma wishlist" : "Ajouter à ma wishlist"}
+      on:click={toggleWishlist}
+    >
+      <svg class="heart" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M12.1 21.35l-1.1-1.01C5.14 15.2 2 12.28 2 8.99 2 6.42 4.02 4.4 6.59 4.4c1.54 0 3.03.73 3.96 1.86.93-1.13 2.42-1.86 3.96-1.86 2.57 0 4.59 2.02 4.59 4.59 0 3.29-3.14 6.21-8.9 11.35l-1 1.01z"
+          class={$wished ? "fill" : "stroke"}
+        />
+      </svg>
+      <span class="sr-only">Wishlist</span>
+    </button>
+  </div>
   <div class="tree-info">
     <h3 class="tree-name" id={`tree-title-${id}`} itemprop="name">{name}</h3>
     <ProgressBar
@@ -158,6 +181,35 @@
 }
 .btn-fill:hover {
   background: linear-gradient(90deg, #4caf50, #1b5e20);
+}
+
+/* Wishlist UI */
+.media-wrap { position: relative; display: grid; }
+.wish-btn {
+  position: absolute;
+  top: .6rem; right: .6rem;
+  width: 44px; height: 44px;
+  border: 0; border-radius: 50%;
+  background: rgba(255,255,255,.85);
+  backdrop-filter: blur(6px);
+  display: grid; place-items: center;
+  cursor: pointer;
+  transition: transform .15s ease, background .2s ease, box-shadow .2s ease;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+.wish-btn:hover { transform: scale(1.06); }
+.wish-btn:active { transform: scale(.98); }
+.wish-btn:focus-visible { outline: 2px solid #2e7d32; outline-offset: 2px; }
+
+.heart { width: 22px; height: 22px; }
+.stroke { fill: none; stroke: #2e7d32; stroke-width: 2; }
+.fill { fill: #e53935; }
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0,0,0,0); white-space: nowrap; border: 0;
 }
   
 @media (max-width: 768px) {
