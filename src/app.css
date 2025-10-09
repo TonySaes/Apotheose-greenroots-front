@@ -1,62 +1,143 @@
 
-
+/* --- RESET GLOBAL --- */
 *, *::before, *::after {
   box-sizing: border-box;
 }
 
-/* 2. Remove default margin */
 * {
   margin: 0;
-  font-family: 'Inter', sans-serif;;
+  font-family: 'Inter', sans-serif;
 }
 
-/* 3. Enable keyword animations */
+/* --- ACCESSIBILITÉ & RENDU TEXTE --- */
 @media (prefers-reduced-motion: no-preference) {
   html {
     interpolate-size: allow-keywords;
   }
 }
 
-body {
-  /* 4. Add accessible line-height */
-  line-height: 1.5;
-  /* 5. Improve text rendering */
-  -webkit-font-smoothing: antialiased;
-  background-color: #93A3A7;
-background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' viewBox='0 0 800 400'%3E%3Cdefs%3E%3CradialGradient id='a' cx='396' cy='281' r='514' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%2384A1A0'/%3E%3Cstop offset='1' stop-color='%2393A3A7'/%3E%3C/radialGradient%3E%3ClinearGradient id='b' gradientUnits='userSpaceOnUse' x1='400' y1='148' x2='400' y2='333'%3E%3Cstop offset='0' stop-color='%235A5E5F' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%235A5E5F' stop-opacity='0.5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect fill='url(%23a)' width='800' height='400'/%3E%3Cg fill-opacity='0.49'%3E%3Ccircle fill='url(%23b)' cx='267.5' cy='61' r='300'/%3E%3Ccircle fill='url(%23b)' cx='532.5' cy='61' r='300'/%3E%3Ccircle fill='url(%23b)' cx='400' cy='30' r='300'/%3E%3C/g%3E%3C/svg%3E");
-background-attachment: fixed;
-background-size: cover;
-
+main {
+  min-height: 90vh; 
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding-bottom: 1vh; 
+  margin-bottom: 3vh;
 }
 
-/* 6. Improve media defaults */
+body {
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  background-color: #93A3A7;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' viewBox='0 0 800 400'%3E%3Cdefs%3E%3CradialGradient id='a' cx='396' cy='281' r='514' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%2384A1A0'/%3E%3Cstop offset='1' stop-color='%2393A3A7'/%3E%3C/radialGradient%3E%3ClinearGradient id='b' gradientUnits='userSpaceOnUse' x1='400' y1='148' x2='400' y2='333'%3E%3Cstop offset='0' stop-color='%235A5E5F' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%235A5E5F' stop-opacity='0.5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect fill='url(%23a)' width='800' height='400'/%3E%3Cg fill-opacity='0.49'%3E%3Ccircle fill='url(%23b)' cx='267.5' cy='61' r='300'/%3E%3Ccircle fill='url(%23b)' cx='532.5' cy='61' r='300'/%3E%3Ccircle fill='url(%23b)' cx='400' cy='30' r='300'/%3E%3C/g%3E%3C/svg%3E");
+  background-attachment: fixed;
+  background-size: cover;
+}
+
 img, picture, video, canvas, svg {
   display: block;
   max-width: 100%;
 }
 
-/* 7. Inherit fonts for form controls */
 input, button, textarea, select {
   font: inherit;
 }
 
-/* 8. Avoid text overflows */
 p, h1, h2, h3, h4, h5, h6 {
   overflow-wrap: break-word;
 }
 
-/* 9. Improve line wrapping */
 p {
   text-wrap: pretty;
 }
+
 h1, h2, h3, h4, h5, h6 {
   text-wrap: balance;
 }
 
-/*
-  10. Create a root stacking context
-*/
 #root, #__next {
   isolation: isolate;
 }
 
+/* ===============================
+   🧱 GRILLES GLOBALES
+   =============================== */
+.grid-cards,
+.tree-card-container,
+.campaign-catalog-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-rows: repeat(auto-fit, minmax(550px, 1fr));
+  gap: 1.5rem;
+  justify-items: center;
+  align-content: start;
+  width: 100%;
+  max-width: 1600px;
+  margin: 2rem auto;
+  padding: 0 1rem 2rem;
+  overflow: visible;
+}
+
+/* 💻 TABLETTES */
+@media (max-width: 1024px) {
+  .grid-cards,
+  .tree-card-container,
+  .campaign-catalog-container {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.2rem;
+  }
+}
+
+/* 📱 MOBILES MOYENS */
+@media (max-width: 768px) {
+  .grid-cards,
+  .tree-card-container,
+  .campaign-catalog-container {
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 1rem;
+    padding: 0 0.5rem;
+  }
+}
+
+@media (max-width: 435px) {
+  .tree-card-container,
+  .grid-cards,
+  .card-campaign-container {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* === 📱 Ajustement texte CampaignCard sur petits écrans === */
+@media (max-width: 515px) {
+  .card-campaign-container .campaign-card {
+    font-size: 0.9rem;
+  }
+
+  .card-campaign-container .campaign-card h2,
+  .card-campaign-container .campaign-card h3 {
+    font-size: 1rem;
+  }
+
+  .card-campaign-container .campaign-card p {
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  .card-campaign-container .campaign-card button {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.6rem;
+  }
+}

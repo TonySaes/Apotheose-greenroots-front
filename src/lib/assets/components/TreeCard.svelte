@@ -76,7 +76,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  margin: 1rem;
+  margin: 0rem;
+  box-sizing: border-box;
 }
   
 .tree-card:hover {
@@ -102,10 +103,8 @@
   flex-direction: column;
   justify-content: space-between;
   flex-grow: 1;
-
-  /* ✅ Permet à la carte de respirer sur petit écran */
   flex-shrink: 1;
-  min-height: 120px; /* tu peux ajuster selon le rendu */
+  min-height: 120px; 
 }
 .tree-name {
   font-size: 1.2rem;

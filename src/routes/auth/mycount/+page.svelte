@@ -1,4 +1,5 @@
 <script>
+  import "/src/app.css";
   import { onMount } from "svelte";
   import OrderCard from "$lib/assets/components/OrderCard.svelte";
 

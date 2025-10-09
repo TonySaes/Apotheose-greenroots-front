@@ -1,4 +1,5 @@
 <script>
+	
 	import { onMount } from 'svelte';
 	import CampaignCard from '../lib/assets/components/CampaignCard.svelte';
 	import TreeCard from '../lib/assets/components/TreeCard.svelte';
@@ -56,7 +57,7 @@
 </section>
 <section class = "campaign-block">
   <h2>Nos campagnes en cours</h2>
-  <div class="card-campaign-container">
+  <div class="card-campaign-container grid-cards">
     {#each campaigns as campaign}
 		<CampaignCard
 			id = {campaign.id}
@@ -73,7 +74,7 @@
 </section>
 <section class="tree-block">
   <h2>Nos Arbres</h2>
-  <div class="tree-card-container">
+  <div class="tree-card-container grid-cards">
     {#each trees as tree}
       <TreeCard tree={tree} />
     {/each}
@@ -170,7 +171,7 @@ background-size: cover;
 }
 	.card-campaign-container {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 	gap: 0.2rem;
 	justify-items: center;
 	width: 100%;
@@ -192,61 +193,92 @@ background-size: cover;
     overflow: visible; 
    }
 
-	/* Responsive */
-	@media (max-width: 430px) {
-		
-		.presentation-text {
-			flex-direction: column;
-			align-items: center;
-		}
-		.presentation-text p {
-			width: 80%;
-			margin-bottom: 1.5rem;
-			font-size: 1rem;
-			text-align: justify;
-		}
-		h1 {
-			font-size: 1.8rem;
-			margin-left: 1rem;
-			margin-right: 1rem;
-			margin-bottom: 1.5rem;
-			text-align: center;
-		}
-		h2 {
-			font-size: 1.2rem;
-			margin-left: 1rem;
-			margin-right: 1rem;
-			margin-bottom: 1rem;
-			text-align: center;
-		}
-		.card-campaign-container {
-			height: auto;
-			flex-direction: column;
-			align-items: center;
-		}
-		.tree-block {
-			margin: 1rem;
-		}
-	}
+/* TABLETTE */
+@media (max-width: 1024px) {
+  .presentation-text {
+    width: 85%;
+    padding: 1.5rem;
+  }
+
+  .presentation-text img {
+    width: 40%;
+  }
+
+  .presentation-text p {
+    font-size: 1.2rem;
+    width: 90%;
+    line-height: 1.6;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+}
+
+/* MOBILE */
+@media (max-width: 480px) {
+  .presentation-text {
+    width: 90%;
+    padding: 1.2rem;
+    border-radius: 15px;
+    margin-top: 2.5rem;
+  }
+
+  .presentation-text img {
+    width: 60%;
+    margin-bottom: 1.2rem;
+  }
+
+  .presentation-text p {
+    width: 95%;
+    font-size: 1rem;
+    line-height: 1.5;
+    text-align: justify;
+    margin: 0.5rem 0;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+    margin-bottom: 1rem;
+  }
+
+  h2 {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+  }
+
+  .tree-block {
+    margin: 1rem;
+  }
+}
 
 @media (max-width: 1024px) {
+  .tree-card-container,
+  .grid-cards,
   .card-campaign-container {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.2rem;
   }
 }
 
 
 @media (max-width: 768px) {
+  .tree-card-container,
+  .grid-cards,
   .card-campaign-container {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    padding: 0 0.5rem;
   }
 }
 
 
-@media (max-width: 447px) {
+@media (max-width: 460px) {
+  .tree-card-container,
+  .grid-cards,
   .card-campaign-container {
     grid-template-columns: 1fr;
+    gap: 0.8rem;
   }
 }
-
 </style>

@@ -1,6 +1,8 @@
 <script>
+  import "/src/app.css";
   import { onMount } from "svelte";
   import TreeCard from "$lib/assets/components/TreeCard.svelte";
+  
 
   let trees = [];
   let campaigns = [];
@@ -119,7 +121,7 @@
   </div>
 </section>
 
-<div class="tree-catalog-container">
+<div class="tree-catalog-container grid-cards">
   {#each trees as tree}
     <TreeCard tree={tree}/>
   {/each}
@@ -142,19 +144,6 @@
   }
 
  
- 
-  .tree-catalog-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); 
-  gap: 1.5rem;
-  justify-items: center;
-  align-content: start;
-  width: 100%;
-  max-width: 1600px;
-  margin: 2rem auto;
-  padding: 0 1rem 2rem;
-  overflow: visible;
-  }
 
   .tree-catalog-title {
   font-size: 2.5rem;
@@ -199,22 +188,4 @@
     cursor: pointer;
   }
 
-  @media (max-width: 1024px) {
-  .tree-catalog-container {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-@media (max-width: 768px) {
-   .tree-catalog-container {
-    grid-template-columns: repeat(2, 1fr); 
-  }
-}
-
-@media (max-width: 447px) {
-  .tree-catalog-container {
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
-  }
-}
-  
 </style>

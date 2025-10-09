@@ -1,4 +1,5 @@
 <script>
+  import "/src/app.css";
   import { onMount } from "svelte";
   import { getStripe } from "$lib/utils/stripeClient.js";
   import { cart } from "$lib/stores/cart.js";
