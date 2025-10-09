@@ -10,7 +10,7 @@
   let displayTotal = 0;
   let _raf;
 
-  // Animation compteur
+  // Count animation
   function animateTo(to, duration = 1000) {
     if (_raf) cancelAnimationFrame(_raf);
     const from = Number.isFinite(displayTotal) ? displayTotal : 0;
@@ -26,7 +26,7 @@
     _raf = requestAnimationFrame(tick);
   }
 
-  // 🔁 Fetch trees
+  // Fetch trees
   async function fetchTrees(campaign_id = null) {
     try {
       trees = [];
@@ -48,15 +48,15 @@
       const data = await response.json();
       trees = Array.isArray(data.trees) ? data.trees : data;
 
-      // calcul du total d’arbres plantés
-      const total = trees.reduce((sum, t) => sum + (t.quantity || 0), 0);
+      // total trees sold
+      const total = trees.reduce((sum, t) => sum + (t.stock - t.quantity || 0), 0);
       animateTo(total);
     } catch (error) {
       console.error("Erreur fetchTrees :", error);
     }
   }
 
-  // 🔁 Fetch campaigns
+  // Fetch campaigns
   async function fetchCampaigns() {
     try {
       const response = await fetch("http://localhost:3000/api/campaigns", {
@@ -73,7 +73,7 @@
     }
   }
 
-  // 🔄 Filtrage & tri
+  // Filter & Sort handlers
   function handleFilterChange(event) {
     selectedCampaign = event.target.value;
     fetchTrees(selectedCampaign);

@@ -4,8 +4,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Lora:wght@400;700&family=Oswald:wght@200;400;700&display=swap" rel="stylesheet">
 </svelte:head>
 
-
-
 <script>
   import "/src/app.css";
   import { page } from '$app/stores'; 
@@ -13,7 +11,6 @@
   import Footer from "$lib/assets/components/Footer.svelte";
   import Carousel from "$lib/assets/components/Carousel.svelte";
   import Breadcrumbs from "$lib/assets/components/Breadcrumbs.svelte"; 
-
 
   const slidesHome = [
     { src: '/img-trees/carousel1.webp', text: ["Petits gestes", "Grandes Forêts"] },
@@ -25,7 +22,6 @@
     { src: '/img-trees/carousel2.webp' },
     { src: '/img-trees/carousel3.webp' }
   ];
-
 </script>
 
 <Navbar />

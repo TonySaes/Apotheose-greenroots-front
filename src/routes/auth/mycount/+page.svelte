@@ -178,6 +178,8 @@
     -webkit-text-fill-color:transparent; color:transparent;
     margin: 0 auto 1.25rem;
     width:min(960px, 94%);
+    text-align: center;
+    margin-top: 1.5rem;
   }
 
   /* Header */
