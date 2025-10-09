@@ -1,5 +1,6 @@
 <script>
   import { login, auth, logout } from '$lib/stores/auth.js';
+  import { wishlist } from "$lib/stores/wishlist";
   import { cart } from "$lib/stores/cart";
   import Icon from "@iconify/svelte";
   
@@ -29,6 +30,8 @@
   };
   function handleLogout() {
     logout()
+    wishlist.init('guest'); // Re-initialize wishlist to guest
+    cart.set([]); // Clear cart on logout
     window.location.href = '/'; // Redirect to homepage after logout
   }
   function toggleMenu() {
@@ -61,6 +64,10 @@
           // Optionally reset form fields
           formData = { mail: '', password: '' };
           successMsg = 'Connexion réussie !';
+
+          // Merge guest wishlist into user wishlist
+          wishlist.init(`user:${user.id}`);
+          await wishlist.mergeGuestIntoCurrent({ fetch, token: data.token });
 
           // Clear success message after 3 seconds
           setTimeout(() => { successMsg = ''; }, 3000);

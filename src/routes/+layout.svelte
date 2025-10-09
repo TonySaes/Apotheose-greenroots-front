@@ -7,8 +7,7 @@
 <script>
   import "/src/app.css";
   import { page } from '$app/stores'; 
-  import { onMount } from 'svelte';
-  import { wishlist } from '$lib/stores/wishlist.js';
+
   // Components
   import Navbar from "$lib/assets/components/Navbar.svelte";
   import Footer from "$lib/assets/components/Footer.svelte";
@@ -25,10 +24,6 @@
     { src: '/img-trees/carousel2.webp' },
     { src: '/img-trees/carousel3.webp' }
   ];
-
-  // $: user = $auth?.user;
-
-
 </script>
 
 <Navbar />
