@@ -82,19 +82,19 @@
 </section>
 
 <style>
+
+
+
 	.campaign-block  {
-		background-color: #F9FEF7;
-background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' viewBox='0 0 800 400'%3E%3Cdefs%3E%3CradialGradient id='a' cx='396' cy='281' r='514' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23E2E2E2'/%3E%3Cstop offset='1' stop-color='%23F9FEF7'/%3E%3C/radialGradient%3E%3ClinearGradient id='b' gradientUnits='userSpaceOnUse' x1='400' y1='148' x2='400' y2='333'%3E%3Cstop offset='0' stop-color='%23449236' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23449236' stop-opacity='0.5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect fill='url(%23a)' width='800' height='400'/%3E%3Cg fill-opacity='0.49'%3E%3Ccircle fill='url(%23b)' cx='267.5' cy='61' r='300'/%3E%3Ccircle fill='url(%23b)' cx='532.5' cy='61' r='300'/%3E%3Ccircle fill='url(%23b)' cx='400' cy='30' r='300'/%3E%3C/g%3E%3C/svg%3E");
-background-attachment: fixed;
-background-size: cover;
+		 margin-top: -30px;
+        padding-top: 60px;
+	    /*background: linear-gradient(to bottom, rgba(107, 191, 142, 0), rgba(96, 134, 122, 0.85));*/
+		background: white;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		padding: 2rem;
-	}
-	* {
+		padding: 5rem;
 		margin: 0;
-		padding: 0;
 		font-family: 'Inter', sans-serif;
 		box-sizing: border-box;
 	}
@@ -113,13 +113,14 @@ background-size: cover;
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		background: white;
-		padding: 2rem;
+		background: radial-gradient(circle at 20% 20%, rgba(212, 219, 221, 0.596), rgba(112, 150, 145, 0.85), rgba(85, 114, 122, 0.9));
+        padding: 2rem;
 		border-radius : 20px 0px 30px 0px;
 		box-shadow: 1px 1px 10px gray;
 		text-align: center;
 		margin-top: 5rem;
 	}
+
 	.presentation-text img {
 		width : 30%;
 		margin-bottom: 2rem;
