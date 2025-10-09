@@ -22,17 +22,24 @@
 
     // back
     const token = localStorage.getItem("token") || "";
-    const res = await fetch(`http://localhost:3000/api/orders/by-payment-intent/${pi}`, {
-      headers: { Authorization: `Bearer ${token}` }
-    });
-    if (!res.ok) {
-      error = "Commande en cours de finalisation… Rafraîchis dans quelques secondes.";
+    let delay = 300;
+    for (let i = 0; i < 6; i++) {
+      const res = await fetch(`http://localhost:3000/api/orders/by-payment-intent/${pi}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        order = data.order ?? data;
+        title = "Paiement confirmé ✅";
+        cart.set([]);
+        localStorage.removeItem("cart");
+        return;
+      }
+      await new Promise(r => setTimeout(r, delay));
+      delay = Math.min(delay * 2, 1500);
       title = "Traitement en cours…";
-      return;
+      error = "Commande en cours de finalisation… Veuillez patienter.";
     }
-    const data = await res.json();
-    order = data.order;
-    title = "Paiement confirmé ✅";
 
     // empty cart after successful order
     cart.set([]);
