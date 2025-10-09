@@ -1,59 +1,142 @@
 
-
+/* --- RESET GLOBAL --- */
 *, *::before, *::after {
   box-sizing: border-box;
 }
 
-/* 2. Remove default margin */
 * {
   margin: 0;
-  font-family: 'Inter', sans-serif;;
+  font-family: 'Inter', sans-serif;
 }
 
-/* 3. Enable keyword animations */
+/* --- ACCESSIBILITÉ & RENDU TEXTE --- */
 @media (prefers-reduced-motion: no-preference) {
   html {
     interpolate-size: allow-keywords;
   }
 }
 
-body {
-  /* 4. Add accessible line-height */
-  line-height: 1.5;
-  /* 5. Improve text rendering */
-  -webkit-font-smoothing: antialiased;
-  background: linear-gradient(to right top, #bbd2c5, 95%, #86abbe);
-
+main {
+  min-height: 90vh; 
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding-bottom: 1vh; 
+  margin-bottom: 3vh;
 }
 
-/* 6. Improve media defaults */
+body {
+  line-height: 1.5;
+  background: radial-gradient(circle at 30% 20%, rgba(236, 229, 229, 0.85), rgba(150, 175, 162, 0.8), rgba(105, 156, 140, 0.75));
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  background-attachment: fixed;
+}
+
 img, picture, video, canvas, svg {
   display: block;
   max-width: 100%;
 }
 
-/* 7. Inherit fonts for form controls */
 input, button, textarea, select {
   font: inherit;
 }
 
-/* 8. Avoid text overflows */
 p, h1, h2, h3, h4, h5, h6 {
   overflow-wrap: break-word;
 }
 
-/* 9. Improve line wrapping */
 p {
   text-wrap: pretty;
 }
+
 h1, h2, h3, h4, h5, h6 {
   text-wrap: balance;
 }
 
-/*
-  10. Create a root stacking context
-*/
 #root, #__next {
   isolation: isolate;
 }
 
+/* ===============================
+   🧱 GRILLES GLOBALES
+   =============================== */
+.grid-cards,
+.tree-card-container,
+.campaign-catalog-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-rows: repeat(auto-fit, minmax(550px, 1fr));
+  gap: 1.5rem;
+  justify-items: center;
+  align-content: start;
+  width: 100%;
+  max-width: 1600px;
+  margin: 2rem auto;
+  padding: 0 1rem 2rem;
+  overflow: visible;
+}
+
+/* 💻 TABLETTES */
+@media (max-width: 1024px) {
+  .grid-cards,
+  .tree-card-container,
+  .campaign-catalog-container {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.2rem;
+  }
+}
+
+/* 📱 MOBILES MOYENS */
+@media (max-width: 768px) {
+  .grid-cards,
+  .tree-card-container,
+  .campaign-catalog-container {
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 1rem;
+    padding: 0 0.5rem;
+  }
+}
+
+@media (max-width: 435px) {
+  .tree-card-container,
+  .grid-cards,
+  .card-campaign-container {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* === 📱 Ajustement texte CampaignCard sur petits écrans === */
+@media (max-width: 515px) {
+  .card-campaign-container .campaign-card {
+    font-size: 0.9rem;
+  }
+
+  .card-campaign-container .campaign-card h2,
+  .card-campaign-container .campaign-card h3 {
+    font-size: 1rem;
+  }
+
+  .card-campaign-container .campaign-card p {
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  .card-campaign-container .campaign-card button {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.6rem;
+  }
+}

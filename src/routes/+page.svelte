@@ -1,4 +1,5 @@
 <script>
+	
 	import { onMount } from 'svelte';
 	import CampaignCard from '../lib/assets/components/CampaignCard.svelte';
 	import TreeCard from '../lib/assets/components/TreeCard.svelte';
@@ -56,7 +57,7 @@
 </section>
 <section class = "campaign-block">
   <h2>Nos campagnes en cours</h2>
-  <div class="card-campaign-container">
+  <div class="card-campaign-container grid-cards">
     {#each campaigns as campaign}
 		<CampaignCard
 			id = {campaign.id}
@@ -73,7 +74,7 @@
 </section>
 <section class="tree-block">
   <h2>Nos Arbres</h2>
-  <div class="tree-card-container">
+  <div class="tree-card-container grid-cards">
     {#each trees as tree}
       <TreeCard tree={tree} />
     {/each}
@@ -81,13 +82,19 @@
 </section>
 
 <style>
+
+
+
 	.campaign-block  {
+		 margin-top: -30px;
+        padding-top: 60px;
+	    /*background: linear-gradient(to bottom, rgba(107, 191, 142, 0), rgba(96, 134, 122, 0.85));*/
 		background: white;
-		padding : 3rem;
-	}
-	* {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding: 5rem;
 		margin: 0;
-		padding: 0;
 		font-family: 'Inter', sans-serif;
 		box-sizing: border-box;
 	}
@@ -106,13 +113,14 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		background: white;
-		padding: 2rem;
+		background: radial-gradient(circle at 20% 20%, rgba(212, 219, 221, 0.596), rgba(112, 150, 145, 0.85), rgba(85, 114, 122, 0.9));
+        padding: 2rem;
 		border-radius : 20px 0px 30px 0px;
 		box-shadow: 1px 1px 10px gray;
 		text-align: center;
 		margin-top: 5rem;
 	}
+
 	.presentation-text img {
 		width : 30%;
 		margin-bottom: 2rem;
@@ -156,73 +164,122 @@
 		}
 	}
 
-	.tree-block, .presentation-block {
-		display : flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		margin-bottom: 5rem;
-	}
+	.presentation-block {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	margin-bottom: 5rem;
+}
 	.card-campaign-container {
-		margin-top : 2rem;
-		height: 40vh;
-		width : 100%;
-		display: flex; 
-		flex-direction: row;
-		align-items: stretch;
-		
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 0.2rem;
+	justify-items: center;
+	width: 100%;
+	max-width: 1600px;
+	
 	}
+
+	
 	.tree-card-container {
- 		display: grid;
- 		grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-	    gap: 2.5rem; 
-  	 	justify-items: center;
-  		width: 100%;
-	 	max-width: 1800px; 
-  		margin: 2rem auto 2rem auto; 
-  		padding: 0 1rem;
-	}
+	display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+    gap: 1.5rem;
+    justify-items: center;
+    align-content: start; 
+    width: 100%;
+    max-width: 1600px;
+    margin: 2rem auto;
+    padding: 0 1rem 2rem;
+    overflow: visible; 
+   }
 
-	/* Responsive */
-	@media (max-width: 425px) {
-		
-		.presentation-text {
-			flex-direction: column;
-			align-items: center;
-		}
-		.presentation-text p {
-			width: 80%;
-			margin-bottom: 1.5rem;
-			font-size: 1rem;
-			text-align: justify;
-		}
-		h1 {
-			font-size: 1.8rem;
-			margin-left: 1rem;
-			margin-right: 1rem;
-			margin-bottom: 1.5rem;
-			text-align: center;
-		}
-		h2 {
-			font-size: 1.2rem;
-			margin-left: 1rem;
-			margin-right: 1rem;
-			margin-bottom: 1rem;
-			text-align: center;
-		}
-		.card-campaign-container {
-			height: auto;
-			flex-direction: column;
-			align-items: center;
-		}
-		.tree-card-container {
-			grid-template-columns: 1fr; 
-			gap: 1.5rem; 
-			padding: 1rem 0.5rem;
-		}
-		.tree-block {
-			margin: 1rem;
-		}
-	}
+/* TABLETTE */
+@media (max-width: 1024px) {
+  .presentation-text {
+    width: 85%;
+    padding: 1.5rem;
+  }
 
+  .presentation-text img {
+    width: 40%;
+  }
+
+  .presentation-text p {
+    font-size: 1.2rem;
+    width: 90%;
+    line-height: 1.6;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+}
+
+/* MOBILE */
+@media (max-width: 480px) {
+  .presentation-text {
+    width: 90%;
+    padding: 1.2rem;
+    border-radius: 15px;
+    margin-top: 2.5rem;
+  }
+
+  .presentation-text img {
+    width: 60%;
+    margin-bottom: 1.2rem;
+  }
+
+  .presentation-text p {
+    width: 95%;
+    font-size: 1rem;
+    line-height: 1.5;
+    text-align: justify;
+    margin: 0.5rem 0;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+    margin-bottom: 1rem;
+  }
+
+  h2 {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+  }
+
+  .tree-block {
+    margin: 1rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  .tree-card-container,
+  .grid-cards,
+  .card-campaign-container {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.2rem;
+  }
+}
+
+
+@media (max-width: 768px) {
+  .tree-card-container,
+  .grid-cards,
+  .card-campaign-container {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    padding: 0 0.5rem;
+  }
+}
+
+
+@media (max-width: 460px) {
+  .tree-card-container,
+  .grid-cards,
+  .card-campaign-container {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+  }
+}
 </style>

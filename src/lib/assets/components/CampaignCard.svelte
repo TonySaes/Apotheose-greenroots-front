@@ -85,7 +85,7 @@
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
     transition: transform .25s ease, box-shadow .25s ease;
     width: 100%;
-    aspect-ratio: 3 / 4;
+    min-height: 500px;
     display: flex;
     flex-direction: column;
     text-decoration: none;
@@ -93,7 +93,8 @@
     display: block;
     position: relative;
     cursor: pointer;
-    margin : 0.1rem;
+    margin : 0rem;
+    box-sizing: border-box;
   }
   .campaign-card:hover {
     transform: translateY(-5px);
@@ -101,7 +102,7 @@
   }
   .campaign-img {
     width: 100%;
-    height: 100%; 
+    height: 100%;
     object-fit: cover;
     border-bottom-left-radius: 12px;
     border-bottom-right-radius: 12px;
@@ -187,9 +188,36 @@
   }
 
   /* Responsive adjustments */
-  @media (max-width: 600px) {
+  @media (max-width: 960px) {
     .overlay {
       opacity:1;
     }
   }
+@media (max-width: 515px) {
+  .campaign-card {
+    min-height: 420px;
+  }
+
+  .card-title {
+    font-size: clamp(0.9rem, 1vw + 0.5rem, 1.2rem);
+  }
+
+  .overlay p {
+    font-size: 0.9rem;
+    line-height: 1.3;
+  }
+
+  .btn {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.6rem;
+  }
+}
+
+
+@media (max-width: 1400px) {
+  .card-title {
+    font-size: clamp(1rem, 0.6vw + 0.8rem, 1.4rem);
+  }
+}
+
 </style>

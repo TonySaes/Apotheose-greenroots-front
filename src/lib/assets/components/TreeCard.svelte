@@ -61,29 +61,39 @@
 <style>
 /* === Tree Card === */
 .tree-card {
-  background: #ffffff;
-  width : 100%;
+  background: #b3beae;
   border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+  box-shadow:
+    0 2px 3px rgba(255, 255, 255, 0.3) inset,
+    0 -2px 4px rgba(0, 0, 0, 0.25) inset,
+    0 10px 18px rgba(0, 0, 0, 0.25),
+    0 5px 10px rgba(0, 0, 0, 0.18),
+    0 0 0 1px rgba(0, 0, 0, 0.1);
   transition: all 0.25s ease;
-  flex: 1 1 340px;
-  max-width: 320px;
+  width: 100%;
+  height: auto;
   display: flex;
   flex-direction: column;
- margin: 1rem;
+  justify-content: space-between;
+  margin: 0rem;
+  box-sizing: border-box;
 }
+  
 .tree-card:hover {
   transform: translateY(-6px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
 }
 .tree-img {
   width: 100%;
-  height: 420px;
+  height: 50%;
   object-fit: cover;
-  border-bottom: 3px solid #e6e6e6;
+  object-position: center;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
   transition: transform 0.35s ease;
 }
+
 .tree-card:hover .tree-img {
   transform: scale(1.03);
 }
@@ -93,6 +103,8 @@
   flex-direction: column;
   justify-content: space-between;
   flex-grow: 1;
+  flex-shrink: 1;
+  min-height: 120px; 
 }
 .tree-name {
   font-size: 1.2rem;
@@ -101,6 +113,11 @@
   text-align: center;
   margin: 0.5rem 0 1rem;
   letter-spacing: 0.5px;
+  min-height: 3rem; 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 .tree-price {
   font-size: 1.1rem;
@@ -143,11 +160,11 @@
   background: linear-gradient(90deg, #4caf50, #1b5e20);
 }
   
-
-/* Responsive */
-@media (max-width: 700px) {
+@media (max-width: 768px) {
   .tree-card {
-    max-width: 100%;
+    height: clamp(380px, 70vw, 460px);
   }
 }
+
+
 </style>

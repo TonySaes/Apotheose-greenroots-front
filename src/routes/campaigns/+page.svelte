@@ -1,4 +1,5 @@
 <script>
+    import "/src/app.css";
   import { onMount } from "svelte";
   import CampaignCard from "$lib/assets/components/CampaignCard.svelte";
 
@@ -26,7 +27,7 @@
 </script>
 
 <h1 class="campaign-catalog-title">Nos Campagnes</h1>
-<div class="campaign-catalog-container">
+<div class="campaign-catalog-container ">
     {#each campaigns as campaign }
     <CampaignCard 
         id ={campaign.id} 
@@ -43,43 +44,56 @@
 
 <style>
     .campaign-catalog-container {
-        width: 100%;
-        display: grid;
-        gap: 1.2rem;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        margin: 2rem 0;
-        padding: 0 2rem;
-    }
-    /* Override in catalog */
-    :global(.campaign-catalog-container .campaign-card) {
-        max-width: none;
-        width: 100%;
-    }
-    .campaign-catalog-title {
-        font-size: 2.5rem;
-        background: linear-gradient(90deg, #246e15, #000000);
-        -webkit-background-clip: text; /* Chrome, Safari */
-        -webkit-text-fill-color: transparent; /* Chrome, Safari */
-        background-clip: text; /* Firefox */
-        color: transparent; /* Firefox */
-        margin: 15vh 0 3rem 0;
-        text-align: center;
-    }
+  width: 100%;
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  justify-items: center;
+  align-content: start;
+  margin: 2rem 0;
+  padding: 0 2rem;
+  max-width: 1600px;
+  margin-inline: auto;
+}
 
-    /* Responsive adjustments */
-    @media (max-width: 480px) {
-      .campaign-catalog-container {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          gap: 1.5rem;
-          padding: 0 1rem;
-        }
-        :global(.campaign-catalog-container .campaign-card) {
-          width: 90%;
-          max-width: 400px;
-          aspect-ratio: 3 / 4;
-        }
-    }
+
+:global(.campaign-catalog-container .campaign-card) {
+  width: 100%;
+  max-width: 360px;
+}
+
+.campaign-catalog-title {
+  font-size: 2.5rem;
+  background: linear-gradient(90deg, #246e15, #000000);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
+  margin: 15vh 0 3rem 0;
+  text-align: center;
+}
+
+@media (max-width: 1024px) {
+  .campaign-catalog-container {
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  }
+}
+
+@media (max-width: 550px) {
+  .campaign-catalog-container {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+}
+
+@media (max-width: 435px) {
+  .campaign-catalog-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+
+
+
+
 </style>

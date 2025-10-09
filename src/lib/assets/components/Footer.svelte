@@ -149,7 +149,7 @@
     }
 
     /* RESPONSIVE */
-    @media (max-width: 425px) {
+    @media (max-width: 600px) {
       .footer {
         display: grid;
         grid-template-columns: 1fr auto 1fr;

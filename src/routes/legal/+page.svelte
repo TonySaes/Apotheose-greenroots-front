@@ -1,4 +1,5 @@
 <script>
+    import "/src/app.css";
     import { onMount } from "svelte";
     onMount(() => {
         document.title = "Mentions Légales - GreenRoots";

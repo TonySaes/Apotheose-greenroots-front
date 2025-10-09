@@ -1,4 +1,5 @@
 <script>
+  import "/src/app.css";
   import { campaignProgress } from "$lib/utils/ProgressCampaign.js"
   import { onMount } from "svelte";
   import { formatDateToDisplay } from "$lib/utils/DateFormatter.js";

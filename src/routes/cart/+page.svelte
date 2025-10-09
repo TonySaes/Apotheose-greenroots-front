@@ -1,4 +1,5 @@
 <script>
+  import "/src/app.css";
   import { cart, removeFromCart, updateQuantity, clearCart } from "$lib/stores/cart";
 	import { onMount } from "svelte";
   
@@ -53,11 +54,7 @@
   {/if}
 </div>
 <style>
-  /* Global styles */
-  :global(body) {
-    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-    min-height: 100vh;
-  }
+ 
 
   /* Main container styles */
   .cart-container {
