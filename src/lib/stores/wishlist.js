@@ -34,60 +34,107 @@ function createWishlist() {
       write(start);
     },
 
-    async mergeGuestIntoCurrent({ fetch: _fetch, token } = {}) {
-      if (!isBrowser) return;
-      const guestKey = "wishlist:guest";
-      if (key === guestKey) return;
-
-      const guestSet = readKey(guestKey);
-      if (guestSet.size === 0) return;
-
-      const current = get(inner);
-      const merged = new Set([...current, ...guestSet]);
-
-      // 1. MAJ store + localStorage (user:<id>)
-      inner.set(merged);
-      write(merged);
-      // 2. Clear guest
-      writeKey(guestKey, new Set());
-
-      // 3. (Optionnel) Sync API côté serveur pour persister la fusion
-      //    -> à activer quand ton endpoint sera prêt.
-      if (_fetch && token) {
-        try {
-          await _fetch("/api/wishlist", {
-            method: "PUT", 
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`
-            },
-            body: JSON.stringify({ treeIds: [...merged] })
-          });
-        } catch (e) {
-          console.warn("Wishlist merge sync failed:", e);
-        }
-      }
+     addLocal(id) {
+      inner.update(s => { const n = new Set(s); n.add(id); write(n); return n; });
     },
-
-    add(id) {
-      inner.update((s) => { const n = new Set(s); n.add(id); write(n); return n; });
+    removeLocal(id) {
+      inner.update(s => { const n = new Set(s); n.delete(id); write(n); return n; });
     },
-    remove(id) {
-      inner.update((s) => { const n = new Set(s); n.delete(id); write(n); return n; });
-    },
-    toggle(id) {
-      inner.update((s) => {
+    toggleLocal(id) {
+      inner.update(s => {
         const n = new Set(s);
         n.has(id) ? n.delete(id) : n.add(id);
-        write(n);
-        return n;
+        write(n); return n;
       });
     },
     has(id) { return get(inner).has(id); },
-    clear() {
-      const empty = new Set();
-      inner.set(empty);
-      write(empty);
+    clear() { inner.set(new Set()); write(new Set()); },
+
+    // ====== API ======
+
+    /** Replace local wishlist with API data */
+    async hydrateFromApi() {
+      const response = await fetch("http://localhost:3000/api/wishlist", {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json"
+        }
+      });
+      if (!response.ok) throw new Error('Failed to fetch wishlist');
+      const data = await response.json();
+      const s = new Set(Array.isArray(data) ? data : []);
+      inner.set(s); write(s);
+      return s;
+    },
+
+    /** Replace server wishlist with local (logout). */
+    async pushAllToApi() {
+      const ids = [...get(inner)];
+      const response = await fetch("http://localhost:3000/api/wishlist", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ ids })
+      });
+      if (!response.ok) throw new Error('Failed to update wishlist');
+      return ids;
+    },
+
+    /** Toggle : update UI or fallback */
+    async toggleWithApi(id) {
+      const before = new Set(get(inner));
+      const wasIn = before.has(id);
+      // Optimistic UI
+      wasIn ? this.removeLocal(id) : this.addLocal(id);
+      try {
+        if (wasIn){
+          const response = await fetch(`http://localhost:3000/api/wishlist/${id}`, {
+            method: "DELETE",
+            headers: {
+              "Content-Type": "application/json"
+            }
+          });
+          if (!response.ok) throw new Error('Failed to update wishlist');
+        } 
+        else {
+          const response = await fetch(`http://localhost:3000/api/wishlist/${id}`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            }
+          });
+          if (!response.ok) throw new Error('Failed to update wishlist');
+        }
+      } catch (e) {
+        // rollback
+        inner.set(before); write(before);
+        throw e;
+      }
+    },
+
+    /** Merge guest wishlist with user wishlist */
+    async mergeGuestAndPush(userKey) {
+      const guest = readKey("wishlist:guest");
+      const currentKey = `wishlist:${userKey}`;
+      const userSet = readKey(currentKey);
+      const merged = new Set([...userSet, ...guest]);
+
+      key = currentKey;
+      inner.set(merged); write(merged);
+      // empty guest
+      writeKey("wishlist:guest", new Set());
+
+      // sync server
+      const response = await fetch("http://localhost:3000/api/wishlist", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ ids: [...merged] })
+      });
+      if (!response.ok) throw new Error('Failed to update wishlist');
+      return merged;
     }
   };
 }
