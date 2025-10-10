@@ -118,8 +118,9 @@
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
 }
 .tree-img {
+  display: block;
   width: 100%;
-  height: 50%;
+  height: 100%;
   object-fit: cover;
   object-position: center;
   border-top-left-radius: 12px;
@@ -194,12 +195,14 @@
 }
 
 /* Wishlist UI */
-.media-wrap { position: relative; display: grid; }
+.media-wrap { position: relative; display: grid; aspect-ratio: 4/3; overflow: hidden; display: block; }
 .wish-btn {
   position: absolute;
   top: .6rem; right: .6rem;
   width: 44px; height: 44px;
   border: 0; border-radius: 50%;
+  z-index: 2;
+  contain: paint;
   background: rgba(255,255,255,.85);
   backdrop-filter: blur(6px);
   display: grid; place-items: center;
