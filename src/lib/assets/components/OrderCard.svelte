@@ -2,27 +2,42 @@
   import { formatDateToDisplay, formatDateToIso } from "$lib/utils/DateFormatter.js";
   import { formatPriceToDisplay } from "$lib/utils/PriceFormatter";
 
-  const { order } = $props();
+  // Expect an "order" object (contains number, date, order lines, total)
+  export let order;
 
-  // Helpers
+  // === Format helpers ===
   const dateIso = (d) => formatDateToIso(d);
   const dateDisplay = (d) => formatDateToDisplay(d);
   const priceDisplay = (p) => formatPriceToDisplay(p);
 </script>
 
-<article class="order-card" aria-labelledby={`order-${order?.id}-title`} itemscope itemtype="http://schema.org/Order">
+<!-- === ORDER CARD === -->
+<article
+  class="order-card"
+  aria-labelledby={`order-${order?.id}-title`}
+  itemscope
+  itemtype="http://schema.org/Order"
+>
+  <!-- Order title -->
   <h3 id={`order-${order?.id}-title`} class="order-number">
     {order?.order_number}
   </h3>
 
+  <!-- Order date -->
   <p class="order-date">
     Date :
-    <time datetime={dateIso(order?.created_at)}>{dateDisplay(order?.created_at)}</time>
+    <time datetime={dateIso(order?.created_at)}>
+      {dateDisplay(order?.created_at)}
+    </time>
   </p>
 
+  <!-- Table layout for details -->
   <div class="order-details" role="region" aria-label="Détail de la commande">
     <table>
-      <caption class="sr-only">Détail de la commande {order?.order_number}</caption>
+      <caption class="sr-only">
+        Détail de la commande {order?.order_number}
+      </caption>
+
       <thead>
         <tr>
           <th scope="col">Produit</th>
@@ -31,6 +46,7 @@
           <th scope="col">Sous-total</th>
         </tr>
       </thead>
+
       <tbody>
         {#each order?.order_lines ?? [] as line}
           <tr>
@@ -41,6 +57,7 @@
           </tr>
         {/each}
       </tbody>
+
       <tfoot>
         <tr>
           <th scope="row" colspan="3" class="total-label">Total</th>
@@ -52,135 +69,142 @@
 </article>
 
 <style>
-  /* ========= Base (fluid, accessible) ========= */
-  .order-card{
-    background:#fff;
-    border:1px solid rgba(36,110,21,.12);
-    border-radius:16px;
-    box-shadow:0 8px 24px rgba(0,0,0,.06);
-    padding:clamp(.9rem, 1.2vw, 1.25rem) clamp(1rem, 2vw, 1.25rem);
-    margin: clamp(.6rem, 1.2vw, .9rem) 0;
-    transition: box-shadow .2s ease, transform .2s ease;
+  /* === CARD BASE === */
+  .order-card {
+    background: #fff;
+    border: 1px solid rgba(36, 110, 21, 0.12);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    padding: clamp(0.9rem, 1.2vw, 1.25rem) clamp(1rem, 2vw, 1.25rem);
+    margin: clamp(0.6rem, 1.2vw, 0.9rem) 0;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
   }
-  .order-card:hover{
-    box-shadow:0 12px 28px rgba(0,0,0,.08);
+  .order-card:hover {
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
     transform: translateY(-1px);
   }
-  .order-number{
-    margin:.25rem 0 .25rem;
+
+  /* === HEADER === */
+  .order-number {
+    margin: 0.25rem 0;
     font-size: clamp(1rem, 1.2vw, 1.15rem);
-    font-weight:700;
-    letter-spacing:.3px;
-    color:#17351b;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    color: #17351b;
   }
-  .order-date{
-    margin:0 0 .75rem;
-    font-size: clamp(.92rem, 1vw, .98rem);
-    color:#3b4a3f;
+
+  .order-date {
+    margin: 0 0 0.75rem;
+    font-size: clamp(0.92rem, 1vw, 0.98rem);
+    color: #3b4a3f;
   }
-  .order-date time{
-    padding:.15rem .5rem;
-    border-radius:999px;
-    background:#f1f8f3;
-    border:1px solid rgba(36,110,21,.16);
-    display:inline-block;
-    margin-left:.35rem;
+  .order-date time {
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: #f1f8f3;
+    border: 1px solid rgba(36, 110, 21, 0.16);
+    display: inline-block;
+    margin-left: 0.35rem;
     font-variant-numeric: tabular-nums;
   }
 
-  .order-details{
-    border:1px solid rgba(36,110,21,.12);
-    border-radius:12px;
-    background:#f9fbfa;
+  /* === TABLE WRAPPER === */
+  .order-details {
+    border: 1px solid rgba(36, 110, 21, 0.12);
+    border-radius: 12px;
+    background: #f9fbfa;
     overflow: hidden;
-  }
-
-  .order-details table{
-    width:100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    min-width: 620px; /* gardé pour desktop; sera neutralisé en mobile */
-    background:#fff;
-  }
-  .order-details thead th{
-    text-align:left;
-    font-size: clamp(.8rem, .9vw, .9rem);
-    text-transform:uppercase;
-    letter-spacing:.06em;
-    color:#2a5b2b;
-    background:#f3f8f5;
-    border-bottom:1px solid rgba(36,110,21,.18);
-    padding:.8rem .9rem;
-  }
-  .order-details tbody td{
-    padding:.85rem .9rem;
-    border-bottom:1px solid rgba(36,110,21,.08);
-    color:#132016;
-    font-size: clamp(.95rem, 1vw, 1rem);
-    vertical-align: top;
-  }
-  .order-details tbody tr:nth-child(odd) td{
-    background:#fbfdfc;
-  }
-  .order-details tfoot th,
-  .order-details tfoot td{
-    padding:.9rem .9rem;
-    font-weight:700;
-    background:#f7fbf8;
-    border-top:1px solid rgba(36,110,21,.18);
-    font-size: clamp(.95rem, 1vw, 1rem);
-  }
-  .total-label{
-    text-transform:uppercase;
-    letter-spacing:.05em;
-    color:#2a5b2b;
-  }
-  .total-order{
-    font-size: clamp(1rem, 1.2vw, 1.05rem);
-    color:#17351b;
-  }
-
-  /* Helper: scroll area only when nécessaire (desktop) */
-  .order-details{
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
   }
-  .order-details::-webkit-scrollbar{
+
+  .order-details::-webkit-scrollbar {
     height: 8px;
   }
-  .order-details::-webkit-scrollbar-thumb{
-    background: rgba(23,53,27,.2);
+  .order-details::-webkit-scrollbar-thumb {
+    background: rgba(23, 53, 27, 0.2);
     border-radius: 999px;
   }
 
-  /* ========= Tablet tweaks (≥600px & ≤1024px) ========= */
-  @media (max-width: 1024px) and (min-width: 600px){
-    .order-card{
-      border-radius:14px;
+  /* === TABLE STRUCTURE === */
+  .order-details table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: 620px;
+    background: #fff;
+  }
+
+  .order-details thead th {
+    text-align: left;
+    font-size: clamp(0.8rem, 0.9vw, 0.9rem);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #2a5b2b;
+    background: #f3f8f5;
+    border-bottom: 1px solid rgba(36, 110, 21, 0.18);
+    padding: 0.8rem 0.9rem;
+  }
+
+  .order-details tbody td {
+    padding: 0.85rem 0.9rem;
+    border-bottom: 1px solid rgba(36, 110, 21, 0.08);
+    color: #132016;
+    font-size: clamp(0.95rem, 1vw, 1rem);
+    vertical-align: top;
+  }
+
+  .order-details tbody tr:nth-child(odd) td {
+    background: #fbfdfc;
+  }
+
+  .order-details tfoot th,
+  .order-details tfoot td {
+    padding: 0.9rem 0.9rem;
+    font-weight: 700;
+    background: #f7fbf8;
+    border-top: 1px solid rgba(36, 110, 21, 0.18);
+    font-size: clamp(0.95rem, 1vw, 1rem);
+  }
+
+  .total-label {
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #2a5b2b;
+  }
+  .total-order {
+    font-size: clamp(1rem, 1.2vw, 1.05rem);
+    color: #17351b;
+  }
+
+  /* === RESPONSIVE TABLET (600–1024px) === */
+  @media (max-width: 1024px) and (min-width: 600px) {
+    .order-card {
+      border-radius: 14px;
     }
     .order-details thead th,
-    .order-details tbody td{
-      padding: .8rem .8rem;
+    .order-details tbody td {
+      padding: 0.8rem;
     }
-    .order-details table{
+    .order-details table {
       min-width: 560px;
     }
   }
 
-  /* ========= Mobile: passage en “cartes” (<600px) ========= */
-  @media (max-width: 599px){
-    /* On laisse reflow: la table devient stack de lignes */
-    .order-details{
-      overflow-x: visible; /* plus besoin de scroll horizontal */
+  /* === MOBILE (≤599px): table → cards === */
+  @media (max-width: 599px) {
+    .order-details {
+      overflow-x: visible;
     }
-    .order-details table{
-      min-width: 0;          /* neutralise la min-width desktop */
+    .order-details table {
+      min-width: 0;
       border-collapse: collapse;
       background: transparent;
     }
-    .order-details thead{
-      /* Masque visuellement l'en-tête mais conserve pour AT */
+
+    /* Hide header visually but keep it accessible */
+    .order-details thead {
       border: 0;
       clip: rect(0 0 0 0);
       height: 1px;
@@ -190,80 +214,74 @@
       position: absolute;
       width: 1px;
     }
+
     .order-details tbody,
-    .order-details tfoot{
+    .order-details tfoot {
       display: block;
       width: 100%;
     }
 
-    .order-details tbody tr{
+    /* Turn rows into cards */
+    .order-details tbody tr {
       display: grid;
       grid-template-columns: 1fr;
-      gap: .4rem;
+      gap: 0.4rem;
       background: #fff;
-      border:1px solid rgba(36,110,21,.12);
+      border: 1px solid rgba(36, 110, 21, 0.12);
       border-radius: 12px;
-      padding: .8rem .9rem;
-      margin: .7rem .6rem;
-      box-shadow: 0 4px 10px rgba(0,0,0,.04);
-    }
-    .order-details tbody tr:nth-child(odd) td{
-      background: transparent; /* la carte gère son fond */
+      padding: 0.8rem 0.9rem;
+      margin: 0.7rem 0.6rem;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
     }
 
-    .order-details tbody td{
+    .order-details tbody td {
       display: grid;
       grid-template-columns: max-content 1fr;
-      gap: .6rem;
+      gap: 0.6rem;
       align-items: start;
       border: 0;
       padding: 0;
       font-size: 1rem;
     }
-    .order-details tbody td::before{
+
+    .order-details tbody td::before {
       content: attr(data-label) " :";
       font-weight: 600;
-      color:#2a5b2b;
-      text-transform: none;
-      letter-spacing: .01em;
-      min-width: 7.5ch; /* aligne les labels */
+      color: #2a5b2b;
+      min-width: 7.5ch;
     }
 
-    /* Pied de tableau (total) en carte dédiée */
-    .order-details tfoot tr{
+    /* Footer as separate card */
+    .order-details tfoot tr {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: .6rem;
-      background:#f7fbf8;
-      border-top:1px solid rgba(36,110,21,.18);
+      gap: 0.6rem;
+      background: #f7fbf8;
+      border-top: 1px solid rgba(36, 110, 21, 0.18);
       border-radius: 12px;
-      padding: .9rem;
-      margin: .8rem .6rem .9rem;
-    }
-    .order-details tfoot th{
-      padding: 0;
-    }
-    .order-details tfoot td{
-      padding: 0;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
+      padding: 0.9rem;
+      margin: 0.8rem 0.6rem 0.9rem;
     }
 
-    /* Titres & date un peu plus compacts */
-    .order-number{
+    .order-number {
       font-size: 1rem;
     }
-    .order-date{
-      font-size: .9rem;
+    .order-date {
+      font-size: 0.9rem;
     }
   }
 
-  /* ========= Accessibilité ========= */
-  .sr-only{
-    position:absolute !important;
-    height:1px; width:1px;
-    overflow:hidden; clip:rect(1px,1px,1px,1px);
-    white-space:nowrap; border:0; padding:0; margin:-1px;
+  /* === ACCESSIBILITY HELPERS === */
+  .sr-only {
+    position: absolute !important;
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+    clip: rect(1px, 1px, 1px, 1px);
+    white-space: nowrap;
+    border: 0;
+    padding: 0;
+    margin: -1px;
   }
 </style>

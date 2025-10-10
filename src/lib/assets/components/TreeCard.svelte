@@ -1,21 +1,83 @@
 <script>
-  import { wishlist, isInWishlist } from "$lib/stores/wishlist.js";
-  import { addToCart } from "$lib/stores/cart.js";
-  import { isAuthenticated } from "$lib/stores/auth.js";
+  import { onMount, onDestroy } from "svelte";
+  import { afterNavigate } from "$app/navigation";
   import { treeProgress } from "../../utils/ProgressTree.js";
+  import { addToCart } from "$lib/stores/cart.js";
+  import { wishlist, isInWishlist } from "$lib/stores/wishlist.js";
+  import { isAuthenticated } from "$lib/stores/auth.js";
   import { formatPriceToDisplay } from "../../utils/PriceFormatter.js";
   import ProgressBar from "$lib/assets/components/ProgressBar.svelte";
 
+  // Tree data passed from parent component
   export let tree;
   let { id, name, image, price, stock, quantity } = tree;
   const wished = isInWishlist(id);
+  let showFullDescription = false;
 
-  // format price for display
+  // Format price for UI
   $: formattedPrice = formatPriceToDisplay(price);
 
-  // progress percentage
+  // Compute progress bar value
   $: progress = treeProgress(stock, quantity);
 
+  // Truncate long descriptions cleanly without cutting words
+  function truncate(text, maxLength = 120) {
+    if (!text) return "";
+    if (text.length <= maxLength) return text;
+
+    let truncated = text.slice(0, maxLength);
+    const lastSpace = truncated.lastIndexOf(" ");
+    if (lastSpace > 0) truncated = truncated.slice(0, lastSpace);
+
+    truncated = truncated.replace(/[.,;:!?…]+$/u, "");
+    return truncated + " ...";
+  }
+
+  // Toggle between preview and full description
+  function toggleDescription() {
+    showFullDescription = !showFullDescription;
+    document.body.classList.toggle("expanded-mode", showFullDescription);
+
+    // Lock grid interactions & animations while popup is active
+    const grid = document.querySelector(".trees-grid, .campaigns-grid"); // adapt selector per page layout
+    if (grid) {
+      grid.style.transition = "none";
+
+      if (showFullDescription) {
+        grid.style.pointerEvents = "none";
+      } else {
+        // Wait for transition to end before restoring interaction
+        setTimeout(() => {
+          grid.style.pointerEvents = "auto";
+        }, 300);
+      }
+    }
+  }
+
+  // Close popup on ESC key
+  function onKeydown(e) {
+    if (e.key === "Escape") {
+      showFullDescription = false;
+      document.body.classList.remove("expanded-mode");
+    }
+  }
+
+  // Close popup if clicking outside the expanded card
+  function onDocumentClick(e) {
+    if (!showFullDescription) return;
+    const card = e.target.closest(".tree-card");
+    const expandedCard = document.querySelector(".tree-card.expanded");
+    if (expandedCard && card !== expandedCard) {
+      showFullDescription = false;
+      document.body.classList.remove("expanded-mode");
+    }
+  }
+  
+  // Clean up when navigating away
+  afterNavigate(() => {
+    showFullDescription = false;
+    document.body.classList.remove("expanded-mode");
+  });
   async function toggleWishlist(e) {
     e.stopPropagation();
     if (!isAuthenticated) {
@@ -29,15 +91,28 @@
     }
   }
 
+  // Set up event listeners
+  onMount(() => {
+    document.addEventListener("keydown", onKeydown);
+    document.addEventListener("click", onDocumentClick, true);
+  });
+  
+  // Remove listeners when component unmounts
+  onDestroy(() => {
+    document.removeEventListener("keydown", onKeydown);
+    document.removeEventListener("click", onDocumentClick, true);
+    document.body.classList.remove("expanded-mode");
+  });
 </script>
 
-<article 
-  class="tree-card"
+<article
+  class="tree-card {showFullDescription ? 'expanded' : ''}"
   itemscope 
   itemtype="http://schema.org/Product"
   aria-labelledby={`tree-title-${id}`}
+  data-tree-id={id}
 >
-  <!-- Metadata of the product -->
+  <!-- SEO metadata for structured data -->
   <meta itemprop="name" content={name} />
   <meta itemprop="image" content={image} />
   <meta itemprop="price" content={price / 100} />
@@ -72,21 +147,56 @@
   </div>
   <div class="tree-info">
     <h3 class="tree-name" id={`tree-title-${id}`} itemprop="name">{name}</h3>
-    <ProgressBar
-  value={treeProgress(tree.stock, tree.quantity)}
-  showPercent={true}
-/>
+
+    {#if tree?.specie?.description}
+      <p
+        class="tree-description {showFullDescription ? 'expanded' : ''}"
+        itemprop="description"
+      >
+        {#if showFullDescription}
+          {tree.specie.description}
+        {:else}
+          {truncate(tree.specie.description, 60)}
+        {/if}
+      </p>
+
+      <button class="see-toggle" type="button" onclick={toggleDescription}>
+        {showFullDescription ? "Voir moins " : "Voir plus "}
+      </button>
+    {/if}
+
+    {#if !showFullDescription}
+      <div class="tree-progress">
+        <ProgressBar
+          value={treeProgress(tree.stock, tree.quantity)}
+          showPercent={true}
+        />
+      </div>
+    {/if}
   </div>
-  <p class="tree-price">Prix unitaire : {formattedPrice}</p>
+
+  <!-- Price -->
+  <p
+    class="tree-price"
+    itemprop="offers"
+    itemscope
+    itemtype="http://schema.org/Offer"
+  >
+    Prix unitaire :
+    <span itemprop="price">{formattedPrice}</span>
+  </p>
+
+  <!-- Actions -->
   <div class="btn-container">
-    <a href={`/trees/${id}`} class="btn btn-outline">Voir détails</a>
+    <a href={`/trees/${id}`} class="btn btn-outline" onclick={() => document.body.classList.remove("expanded-mode")}>
+      Voir Détails</a>
     <button 
       onclick={() => addToCart(tree)} 
       type="button" 
       class="btn btn-fill"
       aria-label="Ajouter {name} au panier"
     >
-      Ajouter  🛒
+      Ajouter 🛒
     </button>
   </div>
 </article>
@@ -224,12 +334,247 @@
   padding: 0; margin: -1px; overflow: hidden;
   clip: rect(0,0,0,0); white-space: nowrap; border: 0;
 }
+.see-toggle {
+    align-self: center;
+    margin-top: 0.5rem;
+    background: none;
+    border: none;
+    color: #1b5e20;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+
+  .see-toggle:hover {
+    color: #43a047;
+  }
+
+  /* === POPUP MODE === */
+  .tree-card.expanded {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(1.05);
+    width: 90%;
+    max-width: 600px;
+    max-height: 80vh;
+    overflow-y: auto;
+    z-index: 20;
+    background: #f6f8f6;
+    border-radius: 18px;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+    transition: all 0.4s ease;
+    padding: 1.5rem;
+  }
+
+  .tree-card.expanded .tree-img {
+    height: 250px;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+
+  .tree-card.expanded .see-toggle {
+    position: sticky;
+    bottom: 0;
+    margin-top: 1rem;
+    background: rgba(255, 255, 255, 0.9);
+    text-align: center;
+    padding: 0.5rem;
+    border-radius: 10px;
+  }
   
 @media (max-width: 768px) {
   .tree-card {
-    height: clamp(380px, 70vw, 460px);
+    background: #c0c2c0;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow:
+      0 2px 3px rgba(255, 255, 255, 0.3) inset,
+      0 -2px 4px rgba(0, 0, 0, 0.25) inset,
+      0 10px 18px rgba(0, 0, 0, 0.25),
+      0 5px 10px rgba(0, 0, 0, 0.18),
+      0 0 0 1px rgba(0, 0, 0, 0.1);
+    transition: all 0.4s ease;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    box-sizing: border-box;
+  }
+
+  .tree-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  /* === IMAGE === */
+  .tree-img {
+    width: 100%;
+    height: 50%;
+    object-fit: cover;
+    object-position: center;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+    transition: transform 0.35s ease;
+  }
+
+  .tree-card:hover .tree-img {
+    transform: scale(1.03);
+  }
+
+  /* === CONTENT AREA === */
+  .tree-info {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    flex-grow: 1;
+    transition: all 0.4s ease;
+  }
+
+  .tree-name {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #2e7d32;
+    text-align: center;
+    margin: 0.5rem 0 1rem;
+    letter-spacing: 0.5px;
+  }
+
+  /* === DESCRIPTION === */
+  .tree-description {
+    font-size: 0.9rem;
+    color: #2c2c2c;
+    text-align: center;
+    margin-top: 0.8rem;
+    padding: 0 0.8rem;
+    line-height: 1.4;
+    max-height: 3.5rem;
+    overflow: hidden;
+    transition: max-height 0.6s ease, padding 0.3s ease;
+  }
+
+  .tree-description.expanded {
+    max-height: 500px;
+    overflow: visible;
+    padding-bottom: 1rem;
+  }
+  
+/* === POPUP MODE === */
+  .tree-card.expanded {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(1.05);
+    width: 90%;
+    max-width: 600px;
+    max-height: 80vh;
+    overflow-y: auto;
+    z-index: 20;
+    background: #f6f8f6;
+    border-radius: 18px;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+    transition: all 0.4s ease;
+    padding: 1.5rem;
+  }
+
+  .tree-card.expanded .tree-img {
+    height: 250px;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+
+  .tree-card.expanded .see-toggle {
+    position: sticky;
+    bottom: 0;
+    margin-top: 1rem;
+    background: rgba(255, 255, 255, 0.9);
+    text-align: center;
+    padding: 0.5rem;
+    border-radius: 10px;
+  }
+  /* === PROGRESS BAR === */
+  .tree-progress {
+    margin-top: 0.8rem;
+    transition: opacity 0.3s ease, height 0.3s ease;
+  }
+
+  /* === PRICE === */
+  .tree-price {
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-align: center;
+    color: #1b5e20;
+    margin-top: 0.5rem;
+  }
+
+  /* === BUTTONS === */
+  .btn-container {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1rem;
+    gap: 0.5rem;
+    padding: 0.5rem;
+  }
+
+  .btn {
+    flex: 1;
+    text-align: center;
+    padding: 0.5rem 0.8rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.25s ease;
+    cursor: pointer;
+  }
+
+  .btn-outline {
+    border: 2px solid #2e7d32;
+    color: #63aa67;
+    background: transparent;
+  }
+
+  .btn-outline:hover {
+    background: rgba(46, 125, 50, 0.1);
+  }
+
+  .btn-fill {
+    border: none;
+    background: linear-gradient(90deg, #43a047, #2e7d32);
+    color: #fff;
+  }
+
+  .btn-fill:hover {
+    background: linear-gradient(90deg, #4caf50, #1b5e20);
+  }
+
+
+  /* === RESPONSIVE === */
+  @media (max-width: 768px) {
+    .tree-card {
+      height: auto;
+    }
+
+    .tree-description {
+      max-height: 3rem;
+    }
+
+    .tree-description.expanded {
+      max-height: 400px;
+    }
+  }
+
+  /* === GLOBAL OVERLAY === */
+  :global(body.expanded-mode::before) {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.3);
+    z-index: 5;
+    backdrop-filter: blur(3px);
   }
 }
-
-
 </style>
+
+

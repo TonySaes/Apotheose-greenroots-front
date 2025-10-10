@@ -4,30 +4,42 @@
   import { cart } from "$lib/stores/cart";
   import Icon from "@iconify/svelte";
   
-  // State management
+  // ================================
+  // State management (Svelte runes)
+  // ================================
+  // Tracks login modal visibility
   let isConnexionModalOpen = $state(false);
+  // Tracks mobile burger menu state
   let isMenuOpen = $state(false);
+  // Controlled inputs for the login form
   let formData = $state({
        mail: '',
        password: ''
    });
+   // Transient UI messages for feedback
    let errorMsg = $state('');
    let successMsg = $state('');
 
-  // DOM event handlers
+  // ================================
+  // DOM/UI event handlers
+  // ================================
+  // Open/close the login modal
   function toggleModal() {
     isConnexionModalOpen = !isConnexionModalOpen;
   };
+  // Close modal when user clicks on the backdrop
   function closeOnBackdrop(e) {
     if (e.target === e.currentTarget) {
       isConnexionModalOpen = false;
     }
   };
+  // Close modal on Escape key
   function closeOnEscapeKey(e) {
     if (e.key === 'Escape') {
       isConnexionModalOpen = false;
     }
   };
+  // Logout user and redirect to home
   function handleLogout() {
     logout();
     for (const k of Object.keys(localStorage)) {
@@ -37,29 +49,51 @@
     cart.set([]); // Clear cart on logout
     window.location.href = '/'; // Redirect to homepage after logout
   }
+  // Toggle mobile menu (burger)
   function toggleMenu() {
     isMenuOpen = !isMenuOpen;
   }
+  // Close mobile menu and scroll to top
   function closeMenu() {
     if (isMenuOpen) isMenuOpen = false;
     window.scrollTo({top: 0, behavior: 'smooth'});
   }
 
-  // API call for form login
+  // ================================
+  // API call for login form
+  // ================================
+  // Sends credentials to the backend and stores the JWT on success
   async function loginFetch() {
-    const { token } = auth.get();
-    try {
-      const response = await fetch('http://localhost:3000/api/auth/login', {
-          method: 'POST',
-          headers: {
-              'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(formData)
-      });
-      if (!response.ok) throw new Error('Erreur API :' + response.error);
-      if (response.status === 401) {
-          logout();
-          throw new Error('Unauthorized');
+      const { token } = auth.get();
+      try {
+          const response = await fetch('http://localhost:3000/api/auth/login', {
+              method: 'POST',
+              headers: {
+                  'Content-Type': 'application/json',
+              },
+              body: JSON.stringify(formData)
+          });
+          // Basic error handling (keep as-is)
+          if (!response.ok) throw new Error('Erreur API :' + response.error);
+          if (response.status === 401) {
+              logout();
+              throw new Error('Unauthorized');
+          }
+          const data = await response.json();
+          login({ token: data.token, mail: formData.mail });
+
+          // Reset form and show success feedback
+          formData = { mail: '', password: '' };
+          successMsg = 'Connexion réussie !';
+
+          // Auto-clear success message
+          setTimeout(() => { successMsg = ''; }, 3000);
+          isConnexionModalOpen = false;
+      } catch (err) {
+          console.error('Erreur login :', err);
+          errorMsg = 'Erreur de connexion. Veuillez réessayer.';
+          // Auto-clear error message
+          setTimeout(() => { errorMsg = ''; }, 5000);
       }
       const data = await response.json();
       // 1. Save token in localStorage and update store
@@ -82,20 +116,23 @@
       successMsg = 'Connexion réussie !';
       setTimeout(() => { successMsg = ''; }, 3000);
       isConnexionModalOpen = false;
-    } catch (err) {
-      console.error('Erreur login :', err);
-      errorMsg = 'Erreur de connexion. Veuillez réessayer.';
-      setTimeout(() => { errorMsg = ''; }, 5000);
-    }
-  }
+    } 
+      
+  
+
 </script>
 
+<!-- ================================
+     NAVBAR
+================================ -->
 <nav class="{isMenuOpen ? 'menu-open' : ''}"> 
   <div class="logo">
     <a href="/" aria-label="Retour à l’accueil">
-    <img src="/greenroots-logo-blanc.webp" alt="logo GreenRoots blanc" class="logo-navbar"/>
+      <img src="/greenroots-logo-blanc.webp" alt="logo GreenRoots blanc" class="logo-navbar"/>
     </a>
   </div>
+
+  <!-- Main links + auth/cart section -->
   <div class="nav-links {isMenuOpen ? 'open' : ''}">
     <div class="nav-links-pages">
       <ul>
@@ -103,9 +140,11 @@
         <li><a href="/trees" onclick={closeMenu}>Arbres</a></li>
       </ul>
     </div>
+
     <div class="nav-links-log">
       <ul>
         {#if !$auth.token}        
+          <!-- Not authenticated: show login + signup -->
           <li>
             <button
               class="connexion-button" 
@@ -118,44 +157,50 @@
           </li>
           <li><a href="/auth/signup" onclick={closeMenu}>Inscription</a></li>
         {:else}
+          <!-- Authenticated: profile + logout -->
           <li><a href="/auth/mycount" onclick={closeMenu}>Mon profil</a></li>
           <li><a href="/wishlist" onclick={closeMenu}>Ma liste d’envies</a></li>
           <li>
             <button
-            class="connexion-button" 
-            onclick={handleLogout}>
+              class="connexion-button" 
+              onclick={handleLogout}>
               Déconnexion
             </button>
           </li>
         {/if}    
-        <li class="cart-wrapper"><a href="/cart" class="cart-link"  onclick={closeMenu}>
-          <Icon icon="mdi:cart" width="24" height="24" />
-          <!-- <span class="cart-label">
+
+        <!-- Cart icon + badge -->
+        <li class="cart-wrapper">
+          <a href="/cart" class="cart-link" onclick={closeMenu}>
             <Icon icon="mdi:cart" width="24" height="24" />
-            <span class="cart-text">Panier</span>
-          </span> -->
-          {#if $cart.length > 0}
-            <span class="cart-count">
-              {$cart.reduce((sum, item) => sum + item.quantity, 0)}
-            </span>
-          {/if}
-        </a></li>
+            {#if $cart.length > 0}
+              <span class="cart-count">
+                {$cart.reduce((sum, item) => sum + item.quantity, 0)}
+              </span>
+            {/if}
+          </a>
+        </li>
       </ul>
     </div>
   </div>
-<button
-    class="burger-menu {isMenuOpen ? 'open' : ''}"
-    onclick={toggleMenu}
-    aria-label={isMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
-    aria-expanded={isMenuOpen}
-    aria-controls="main-navigation"
->
-  <span class="bar"></span>
-  <span class="bar"></span>
-  <span class="bar"></span>
-</button>
+
+  <!-- Burger menu button (mobile) -->
+  <button
+      class="burger-menu {isMenuOpen ? 'open' : ''}"
+      onclick={toggleMenu}
+      aria-label={isMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+      aria-expanded={isMenuOpen}
+      aria-controls="main-navigation"
+  >
+    <span class="bar"></span>
+    <span class="bar"></span>
+    <span class="bar"></span>
+  </button>
 </nav>
 
+<!-- ================================
+     LOGIN MODAL
+================================ -->
 {#if isConnexionModalOpen}
   <div 
     class="modal-backdrop" 
@@ -176,14 +221,17 @@
       }}
     >
       <div 
-        onclick={stopPropagation}
-        onkeydown={stopPropagation}
+        onclick={stopPropagation}   
+        onkeydown={stopPropagation} 
         role="none"
       >
+        <!-- Email input -->
         <label>
           Email
           <input id="mail" name="mail" type="email" bind:value={formData.mail} required>
         </label>
+
+        <!-- Password input with requirements tooltip -->
         <label class="password-field">
           Mot de passe
           <input id="password" name="password" type="password" bind:value={formData.password} required>
@@ -196,13 +244,19 @@
             • 1 caractère spécial
           </div>
         </label>
+
+        <!-- Feedback messages -->
         {#if errorMsg}
           <p class="error-message" role="alert">{errorMsg}</p>
         {/if}
         {#if successMsg}
           <p class="success-message" role="alert">{successMsg}</p>
         {/if}
+
+        <!-- Submit -->
         <button type="submit" class="login-button">Se connecter</button>
+
+        <!-- Link to signup -->
         <p class="signup-link">
           Pas encore de compte ? 
           <button 
@@ -223,7 +277,10 @@
 {/if}
 
 <style>
-  /* === NAVBAR === */
+  /* ================================
+     NAVBAR BASE STYLES
+     Fixed, translucent background, horizontal layout
+  ================================ */
   nav {
     height : 10vh;
     width :100%;
@@ -288,14 +345,17 @@
     text-shadow: 0px 0px 12px rgb(255, 255, 255) ;
   }
 
-  /* BURGER MENU */
+  /* ================================
+     BURGER MENU (hidden on desktop)
+  ================================ */
   .burger-menu {
     display: none;
     font-size: 2rem;
     cursor: pointer;
     color: white;
   }
-  img {  background: none;
+  img {  
+    background: none;
     border: none;
     color: inherit;
     text-decoration: underline;
@@ -305,7 +365,10 @@
     width: 20%;
   }
 
-  /* Connexion Modal*/
+  /* ================================
+     LOGIN MODAL STYLES
+     Backdrop + centered card
+  ================================ */
   .modal-backdrop {
     position: fixed;
     top: 0;
@@ -359,7 +422,10 @@
     color: #666;
     font-size: 0.9rem;
   }
-  /* Alerts */
+
+  /* ================================
+     Alerts & links inside modal
+  ================================ */
   .error-message {
     color: red;
     font-weight: bold;
@@ -370,8 +436,6 @@
     font-weight: bold;
     margin-top: 0.5rem;
   }
-
-  /* Form */
   .link-button {
     background: none;
     border: none;
@@ -386,6 +450,10 @@
   .link-button:hover {
     text-decoration: none;
   }
+
+  /* ================================
+     Password tooltip on hover
+  ================================ */
   .password-field {
     position: relative;
   }
@@ -422,7 +490,9 @@
     transform: translateY(0);
   }
 
-  /* CART */
+  /* ================================
+     CART BADGE
+  ================================ */
   .cart-wrapper {
     position: relative;
   }
@@ -438,13 +508,12 @@
     font-weight: bold;
     line-height: 1;
   }
-  /* .cart-text {
-    display: none;
-    margin-left: .25rem;
-    font-weight: bold;
-    color: white;
-  } */
+  /* .cart-text { kept as reference, intentionally disabled } */
+  /* display: none; margin-left: .25rem; font-weight: bold; color: white; */
 
+  /* ================================
+     MOBILE LAYOUT (≤ 560px)
+  ================================ */
   @media (max-width: 560px) {
     nav {
       position: fixed;
