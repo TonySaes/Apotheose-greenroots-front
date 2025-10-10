@@ -37,11 +37,12 @@ function validateToken(token) {
 
 // --- Auth store ---
 function createAuthStore() {
+  const initialPayload = validateToken(initialToken);
   const { subscribe, set, update } = writable({
     token: initialToken || null,
     mail: initialMail ? JSON.parse(initialMail) : null,
     id: initialId ? JSON.parse(initialId) : null,
-    payload : validateToken(initialToken),
+    payload: initialPayload,
   });
 
   // time to live for token (1 hour) with auto logout
@@ -56,7 +57,8 @@ function createAuthStore() {
         logout();
       }, delay);
     }
-  }
+  };
+
 
   // persist token and email to localStorage + refresh payload
   subscribe((state) => {
@@ -69,14 +71,19 @@ function createAuthStore() {
     if (state.id) setLocalStorage("id", JSON.stringify(state.id));
     else removeLocalStorage("id");
 
-    state.payload = validateToken(state.token);
     scheduleAutoLogout(state.payload);
   });
 
   // Store methods
   function setToken(token) {
     const payload = validateToken(token);
-    update((state) => ({ ...state, token, payload }));
+    update((s) => ({
+      ...s,
+      token,
+      payload,
+      id:   s.id   ?? payload?.id   ?? null,
+      mail: s.mail ?? payload?.mail ?? null
+    }));
   };
 
   function setMail(mail) {
@@ -134,3 +141,9 @@ export const isAdmin = derived(auth, ($auth) => {
   const roleFromToken = $auth.payload?.role;
   return roleFromToken === "admin";
 });
+
+export const user = derived(auth, ($a) => ({
+  id:   $a.id   ?? $a.payload?.id   ?? null,
+  mail: $a.mail ?? $a.payload?.mail ?? null,
+  role: $a.payload?.role ?? null
+}));

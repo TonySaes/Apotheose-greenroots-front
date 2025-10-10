@@ -1,7 +1,11 @@
 // src/lib/stores/wishlist.js
 import { writable, derived, get } from "svelte/store";
+import { httpError } from "$lib/utils/ErrorHandler.js";
 
 const isBrowser = typeof window !== "undefined";
+const getToken = () => (isBrowser ? localStorage.getItem("token") : null);
+const isAuthMissingOrInvalid = (status) => status === 401 || status === 403;
+
 
 function jsonParseSafe(str, fallback = []) {
   try { return JSON.parse(str) ?? fallback; } catch { return fallback; }
@@ -33,8 +37,7 @@ function createWishlist() {
       inner.set(start);
       write(start);
     },
-
-     addLocal(id) {
+    addLocal(id) {
       inner.update(s => { const n = new Set(s); n.add(id); write(n); return n; });
     },
     removeLocal(id) {
@@ -54,14 +57,20 @@ function createWishlist() {
 
     /** Replace local wishlist with API data */
     async hydrateFromApi() {
-      const response = await fetch("http://localhost:3000/api/wishlist", {
+      const token = getToken();
+      const response = await fetch("http://localhost:3000/api/wishlists", {
         method: "GET",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
         }
       });
-      if (!response.ok) throw new Error('Failed to fetch wishlist');
-      const data = await response.json();
+      if (isAuthMissingOrInvalid(response.status)) {
+        return read();
+      }
+      const text = await response.text();
+      let data = null; try { data = text ? JSON.parse(text) : null; } catch {}
+      if (!response.ok) throw httpError(response.status, data, "Failed to fetch wishlist");
       const s = new Set(Array.isArray(data) ? data : []);
       inner.set(s); write(s);
       return s;
@@ -69,16 +78,24 @@ function createWishlist() {
 
     /** Replace server wishlist with local (logout). */
     async pushAllToApi() {
-      const ids = [...get(inner)];
-      const response = await fetch("http://localhost:3000/api/wishlist", {
+      const token = getToken();
+      const tree_ids = [...get(inner)];
+      const response = await fetch("http://localhost:3000/api/wishlists", {
         method: "PUT",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
         },
-        body: JSON.stringify({ ids })
+        body: JSON.stringify({ tree_ids })
       });
-      if (!response.ok) throw new Error('Failed to update wishlist');
-      return ids;
+      if (isAuthMissingOrInvalid(response.status)) {
+        // invité: on ignore silencieusement
+        return tree_ids;
+      }
+      const text = await response.text();
+      let data = null; try { data = text ? JSON.parse(text) : null; } catch {}
+      if (!response.ok) throw httpError(response.status, data, "Failed to update wishlist");
+      return tree_ids;
     },
 
     /** Toggle : update UI or fallback */
@@ -88,33 +105,33 @@ function createWishlist() {
       // Optimistic UI
       wasIn ? this.removeLocal(id) : this.addLocal(id);
       try {
-        if (wasIn){
-          const response = await fetch(`http://localhost:3000/api/wishlist/${id}`, {
-            method: "DELETE",
-            headers: {
-              "Content-Type": "application/json"
-            }
-          });
-          if (!response.ok) throw new Error('Failed to update wishlist');
-        } 
-        else {
-          const response = await fetch(`http://localhost:3000/api/wishlist/${id}`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json"
-            }
-          });
-          if (!response.ok) throw new Error('Failed to update wishlist');
+        const token = getToken();
+        const url = `http://localhost:3000/api/wishlists/${id}`;
+        const method = wasIn ? "DELETE" : "POST";
+        const res = await fetch(url, {
+          method,
+          headers: token ? { Authorization: `Bearer ${token}` } : {}
+        });
+        if (res.status === 401) {
+          return;
         }
+        if (isAuthMissingOrInvalid(res.status)) {
+          return;
+        }
+        const text = await res.text();
+        let data = null; try { data = text ? JSON.parse(text) : null; } catch {}
+        if (!res.ok) throw httpError(res.status, data, "Failed to update wishlist");
       } catch (e) {
-        // rollback
-        inner.set(before); write(before);
+        if (!isAuthMissingOrInvalid(e.status)) {
+          inner.set(before); write(before);
+        }
         throw e;
       }
     },
 
     /** Merge guest wishlist with user wishlist */
     async mergeGuestAndPush(userKey) {
+      const token = getToken();
       const guest = readKey("wishlist:guest");
       const currentKey = `wishlist:${userKey}`;
       const userSet = readKey(currentKey);
@@ -126,13 +143,15 @@ function createWishlist() {
       writeKey("wishlist:guest", new Set());
 
       // sync server
-      const response = await fetch("http://localhost:3000/api/wishlist", {
+      const response = await fetch("http://localhost:3000/api/wishlists", {
         method: "PUT",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
         },
-        body: JSON.stringify({ ids: [...merged] })
+        body: JSON.stringify({ tree_ids: [...merged] })
       });
+      if (response.status === 401) return merged;
       if (!response.ok) throw new Error('Failed to update wishlist');
       return merged;
     }

@@ -29,7 +29,10 @@
     }
   };
   function handleLogout() {
-    logout()
+    logout();
+    for (const k of Object.keys(localStorage)) {
+      if (k.startsWith("wishlist:u")) localStorage.removeItem(k);
+    }
     wishlist.init('guest'); // Re-initialize wishlist to guest
     cart.set([]); // Clear cart on logout
     window.location.href = '/'; // Redirect to homepage after logout
@@ -44,40 +47,46 @@
 
   // API call for form login
   async function loginFetch() {
-      const { token } = auth.get();
-      try {
-          const response = await fetch('http://localhost:3000/api/auth/login', {
-              method: 'POST',
-              headers: {
-                  'Content-Type': 'application/json',
-              },
-              body: JSON.stringify(formData)
-          });
-          if (!response.ok) throw new Error('Erreur API :' + response.error);
-          if (response.status === 401) {
-              logout();
-              throw new Error('Unauthorized');
-          }
-          const data = await response.json();
-          login({ token: data.token, mail: formData.mail });
-
-          // Optionally reset form fields
-          formData = { mail: '', password: '' };
-          successMsg = 'Connexion réussie !';
-
-          // Merge guest wishlist into user wishlist
-          wishlist.init(`user:${user.id}`);
-          await wishlist.mergeGuestIntoCurrent({ fetch, token: data.token });
-
-          // Clear success message after 3 seconds
-          setTimeout(() => { successMsg = ''; }, 3000);
-          isConnexionModalOpen = false;
-      } catch (err) {
-          console.error('Erreur login :', err);
-          errorMsg = 'Erreur de connexion. Veuillez réessayer.';
-          // Clear error message after 5 seconds
-          setTimeout(() => { errorMsg = ''; }, 5000);
+    const { token } = auth.get();
+    try {
+      const response = await fetch('http://localhost:3000/api/auth/login', {
+          method: 'POST',
+          headers: {
+              'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(formData)
+      });
+      if (!response.ok) throw new Error('Erreur API :' + response.error);
+      if (response.status === 401) {
+          logout();
+          throw new Error('Unauthorized');
       }
+      const data = await response.json();
+      // 1. Save token in localStorage and update store
+      login({ token: data.token, mail: formData.mail });
+
+      // 2. Recover user ID from token
+      const { payload } = auth.get();
+      const userId = payload?.id;
+      if (!userId) {
+        console.error("Impossible de récupérer l'id utilisateur depuis le token.");
+        return;
+      }
+
+      // 3. Switch to user:<id> key, then MERGE guest -> user and PUSH to server
+      wishlist.init(`user:${userId}`);
+      await wishlist.mergeGuestAndPush(`user:${userId}`);
+
+      // 4. UI Feedback
+      formData = { mail: '', password: '' };
+      successMsg = 'Connexion réussie !';
+      setTimeout(() => { successMsg = ''; }, 3000);
+      isConnexionModalOpen = false;
+    } catch (err) {
+      console.error('Erreur login :', err);
+      errorMsg = 'Erreur de connexion. Veuillez réessayer.';
+      setTimeout(() => { errorMsg = ''; }, 5000);
+    }
   }
 </script>
 

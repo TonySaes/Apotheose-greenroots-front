@@ -1,8 +1,9 @@
 <script>
   import { wishlist, isInWishlist } from "$lib/stores/wishlist.js";
-  import { treeProgress } from "../../utils/ProgressTree.js"
-  import { addToCart } from "$lib/stores/cart.js"
-  import { formatPriceToDisplay } from "../../utils/PriceFormatter.js"
+  import { addToCart } from "$lib/stores/cart.js";
+  import { isAuthenticated } from "$lib/stores/auth.js";
+  import { treeProgress } from "../../utils/ProgressTree.js";
+  import { formatPriceToDisplay } from "../../utils/PriceFormatter.js";
   import ProgressBar from "$lib/assets/components/ProgressBar.svelte";
 
   export let tree;
@@ -15,10 +16,19 @@
   // progress percentage
   $: progress = treeProgress(stock, quantity);
 
-  function toggleWishlist(e) {
-    e.stopPropagation(); // évite de cliquer le lien parent
-    wishlist.toggle(id);
+  async function toggleWishlist(e) {
+    e.stopPropagation();
+    if (!isAuthenticated) {
+      wishlist.toggleLocal(id);
+      return;
+    }
+    try {
+      await wishlist.toggleWithApi(id);
+    } catch (err) {
+      console.error("Wishlist API error:", err);
+    }
   }
+
 </script>
 
 <article 
@@ -49,7 +59,7 @@
       aria-pressed={$wished}
       aria-label={$wished ? `Retirer ${name} de ma wishlist` : `Ajouter ${name} à ma wishlist`}
       title={$wished ? "Dans ma wishlist" : "Ajouter à ma wishlist"}
-      on:click={toggleWishlist}
+      onclick={toggleWishlist}
     >
       <svg class="heart" viewBox="0 0 24 24" aria-hidden="true">
         <path
@@ -71,7 +81,7 @@
   <div class="btn-container">
     <a href={`/trees/${id}`} class="btn btn-outline">Voir détails</a>
     <button 
-      on:click={() => addToCart(tree)} 
+      onclick={() => addToCart(tree)} 
       type="button" 
       class="btn btn-fill"
       aria-label="Ajouter {name} au panier"

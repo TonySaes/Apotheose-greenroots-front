@@ -6,7 +6,10 @@
 
 <script>
   import "/src/app.css";
-  import { page } from '$app/stores'; 
+  import { page } from '$app/stores';
+  import { user } from "$lib/stores/auth.js";
+  import { wishlist } from "$lib/stores/wishlist.js";
+  import { onMount } from "svelte"; 
 
   // Components
   import Navbar from "$lib/assets/components/Navbar.svelte";
@@ -24,6 +27,21 @@
     { src: '/img-trees/carousel2.webp' },
     { src: '/img-trees/carousel3.webp' }
   ];
+
+  let mounted = false;
+  let lastKey = null;
+
+  $: if (mounted) {
+    const id  = $user?.id ?? null;                  
+    const key = id ? `user:${id}` : "guest";
+    
+    if (key !== lastKey) {                         
+      lastKey = key;
+      wishlist.init(key);
+      if (id) wishlist.hydrateFromApi().catch(() => {});
+    }
+  }
+  onMount(() => { mounted = true; });
 </script>
 
 <Navbar />
