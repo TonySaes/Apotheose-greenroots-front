@@ -15,7 +15,8 @@
     edit: 'Éditer le profil',
     orders: 'Commandes',
     confirm: 'Confirmation',
-    legal: 'Mentions légales'
+    legal: 'Mentions légales',
+    wishlist: 'Liste d\'envie'
   };
 
   const nameCache = new Map();
