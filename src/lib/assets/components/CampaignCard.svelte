@@ -118,7 +118,7 @@
     color: inherit;
     cursor: pointer;
     margin: 0rem;
-    box-sizing: border-box;
+    aspect-ratio: 4/5;
   }
 
   /* Hover animation (lift up + shadow) */
@@ -134,8 +134,8 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-bottom-left-radius: 12px;
-    border-bottom-right-radius: 12px;
+    flex: 1;
+    display:block;
     transition: transform 0.35s ease;
   }
   .campaign-card:hover .campaign-img,

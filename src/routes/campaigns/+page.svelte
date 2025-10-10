@@ -1,99 +1,104 @@
 <script>
-    import "/src/app.css";
+  import "/src/app.css";
   import { onMount } from "svelte";
   import CampaignCard from "$lib/assets/components/CampaignCard.svelte";
 
+  // ======== State ========
   let campaigns = [];
 
+  // ======== Fetch all campaigns ========
   async function fetchCampaigns() {
     try {
-        const response = await fetch('http://localhost:3000/api/campaigns', {
-            method: 'GET',
-            headers: {"Content-Type":"application/json"}
-        });
-        if (!response.ok) throw new Error ("Erreur API :" + response.message );
+      const response = await fetch('http://localhost:3000/api/campaigns', {
+        method: 'GET',
+        headers: { "Content-Type": "application/json" }
+      });
 
-        const data= await response.json();
-        campaigns = data.campaigns
+      if (!response.ok) throw new Error("API error: " + response.message);
+
+      const data = await response.json();
+      campaigns = data.campaigns;
     } catch (error) {
-        console.error( "Erreur fetchCampaigns :", error)
+      console.error("fetchCampaigns error:", error);
     }
-   };
+  };
 
-   onMount (()=> {
-    fetchCampaigns()
+  // ======== Lifecycle ========
+  // Fetch data when page loads + set page title
+  onMount(() => {
+    fetchCampaigns();
     document.title = "Nos Campagnes";
-   });
+  });
 </script>
 
+<!-- ======== PAGE CONTENT ======== -->
 <h1 class="campaign-catalog-title">Nos Campagnes</h1>
-<div class="campaign-catalog-container ">
-    {#each campaigns as campaign }
+
+<!-- Campaign grid container -->
+<div class="campaign-catalog-container">
+  {#each campaigns as campaign}
     <CampaignCard 
-        id ={campaign.id} 
-        name={campaign.name} 
-        image={campaign.image} 
-        description={campaign.description}
-        begin_date={campaign.begin_date}
-        end_date={campaign.end_date} 
-        trees={campaign?.trees}
-        country={campaign.country}
+      id={campaign.id} 
+      name={campaign.name} 
+      image={campaign.image} 
+      description={campaign.description}
+      begin_date={campaign.begin_date}
+      end_date={campaign.end_date} 
+      trees={campaign?.trees}
+      country={campaign.country}
     />
-     {/each}
+  {/each}
 </div>
 
+<!-- ======== STYLES ======== -->
 <style>
+  .campaign-catalog-container {
+    width: 100%;
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    justify-items: center;
+    align-content: start;
+    margin: 2rem 0;
+    padding: 0 2rem;
+    max-width: 1600px;
+    margin-inline: auto;
+  }
+
+  /* Ensure consistent card size inside the grid */
+  :global(.campaign-catalog-container .campaign-card) {
+    width: 100%;
+    max-width: 360px;
+  }
+
+  /* Title styling */
+  .campaign-catalog-title {
+    font-size: 2.5rem;
+    background: linear-gradient(90deg, #246e15, #000000);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+    margin: 15vh 0 3rem 0;
+    text-align: center;
+  }
+
+  /* === Responsive grid adjustments === */
+  @media (max-width: 1024px) {
     .campaign-catalog-container {
-  width: 100%;
-  display: grid;
-  gap: 1.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  justify-items: center;
-  align-content: start;
-  margin: 2rem 0;
-  padding: 0 2rem;
-  max-width: 1600px;
-  margin-inline: auto;
-}
-
-
-:global(.campaign-catalog-container .campaign-card) {
-  width: 100%;
-  max-width: 360px;
-}
-
-.campaign-catalog-title {
-  font-size: 2.5rem;
-  background: linear-gradient(90deg, #246e15, #000000);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  color: transparent;
-  margin: 15vh 0 3rem 0;
-  text-align: center;
-}
-
-@media (max-width: 1024px) {
-  .campaign-catalog-container {
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    }
   }
-}
 
-@media (max-width: 550px) {
-  .campaign-catalog-container {
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  @media (max-width: 550px) {
+    .campaign-catalog-container {
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
   }
-}
 
-@media (max-width: 435px) {
-  .campaign-catalog-container {
-    grid-template-columns: 1fr;
+  @media (max-width: 435px) {
+    .campaign-catalog-container {
+      grid-template-columns: 1fr;
+    }
   }
-}
-
-
-
-
-
-
 </style>

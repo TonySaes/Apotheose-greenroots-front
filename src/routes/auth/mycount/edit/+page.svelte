@@ -1,303 +1,311 @@
 <script>
   import "/src/app.css";
-    import { onMount } from 'svelte';
-    let showConfirmDelete = $state(false);
-    let user = $state({});
-    let formData = $state({
-        lastname: '',
-        firstname: '',
-        mail: '',
-        phone_number: '',
-        address_number: '',
-        address_streetname: '',
-        postal_code: '',
-        city: ''
-    });
-    let formPasswordData = $state({
-        current_password: '',
-        new_password: '',
-        confirm_password: ''
-    });
-    let errorMsg = $state('');
-    let successMsg = $state('');
-    let errorPasswordMsg = $state('');
-    let successPasswordMsg = $state('');
+  import { onMount } from 'svelte';
 
-    function openConfirmDelete() {
-        showConfirmDelete = true;
-    };
-    function closeConfirmDelete() {
-        showConfirmDelete = false;
-    };
+  // ======== Reactive states ========
+  let showConfirmDelete = $state(false);   // Controls delete account modal
+  let user = $state({});                   // Stores user info from backend
 
-    // API calls
-    async function fetchMe() {
-        const token = localStorage.getItem('token');
-        try {
-        const response = await fetch('http://localhost:3000/api/users/me', {
-            method: 'GET',
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
-        });
-        if (!response.ok) throw new Error('Erreur API : ' + response.message);
-        const data = await response.json();
-        user = data.user;
-        // Fill formData with fetched user data
-        formData = {
-            lastname: user.lastname || '',
-            firstname: user.firstname || '',
-            mail: user.mail || '',
-            phone_number: user.phone_number || '',
-            address_number: user.address_number || '',
-            address_streetname: user.address_streetname || '',
-            postal_code: user.postal_code || '',
-            city: user.city || ''
-        };
-        } catch (error) {
-        console.error("Erreur fetchUserInfo :", error);
-        }
-    };
+  // Form data for profile update
+  let formData = $state({
+    lastname: '',
+    firstname: '',
+    mail: '',
+    phone_number: '',
+    address_number: '',
+    address_streetname: '',
+    postal_code: '',
+    city: ''
+  });
 
-    async function deleteAccount() {
-        const token = localStorage.getItem('token');
-        try {
-            const response = await fetch('http://localhost:3000/api/users/me', {
-                method: 'DELETE',
-                headers: { 
-                    'Content-Type': 'application/json', 
-                    'Authorization': `Bearer ${token}` 
-                }
-            });
-            if (!response.ok) throw new Error('Erreur : ' + response.message);
-            // Clear user data and token
-            localStorage.removeItem('token');
-            localStorage.removeItem('mail');
-            // Redirect to home page after account deletion
-            window.location.href = '/';
-        } catch (error) {
-            console.error("Erreur lors de la suppression du compte :", error);
-        }
-    };
+  // Form data for password change
+  let formPasswordData = $state({
+    current_password: '',
+    new_password: '',
+    confirm_password: ''
+  });
 
-    async function updateUserDatas() {
-        const token = localStorage.getItem('token');
-        try {
-        const response = await fetch('http://localhost:3000/api/users/me', {
-            method: 'PATCH',
-            headers: { 
-                'Content-Type': 'application/json', 
-                'Authorization': `Bearer ${token}` 
-            },
-            body: JSON.stringify(formData)
-        });
-        await response.json();
-        if (response.ok) {
-            successMsg = "Données mises à jour avec succès.";
-            setTimeout(() => { successMsg = ""; }, 3000);
-            await fetchMe(); // Refresh user data
-            if (formData.mail && formData.mail !== user.mail && response.token) {
-                localStorage.setItem('mail', formData.mail);
-                localStorage.setItem('token', response.token);
-            }
-        } else {
-            errorMsg = "Erreur lors de la mise à jour.";
-            setTimeout(() => { errorMsg = ""; }, 5000);
-        }
-        } catch (error) {
-        console.error("Erreur updateUserDatas :", error);
-        }
-    };
+  // UI feedback messages
+  let errorMsg = $state('');
+  let successMsg = $state('');
+  let errorPasswordMsg = $state('');
+  let successPasswordMsg = $state('');
 
-    async function updatePassword() {
-        const token = localStorage.getItem('token');
-        if (formPasswordData.new_password !== formPasswordData.confirm_password) {
-            errorPasswordMsg = "Les nouveaux mots de passe ne correspondent pas.";
-            setTimeout(() => { errorPasswordMsg = ""; }, 5000);
-            return;
-        }
-        try {
-            const response = await fetch('http://localhost:3000/api/users/me/password', {
-                method: 'PATCH',
-                headers: { 
-                    'Content-Type': 'application/json', 
-                    'Authorization': `Bearer ${token}` 
-                },
-                body: JSON.stringify(formPasswordData)
-            });
-            const data = await response.json();
-            if (response.ok) {
-                successPasswordMsg = "Mot de passe mis à jour avec succès.";
-                formPasswordData = { current_password: '', new_password: '', confirm_password: '' };
-                setTimeout(() => { successPasswordMsg = ""; }, 3000);
-            } else {
-                errorPasswordMsg = data.message || "Erreur lors de la mise à jour du mot de passe.";
-                setTimeout(() => { errorPasswordMsg = ""; }, 5000);
-            }
-        } catch (error) {
-            console.error("Erreur updatePassword :", error);
-        }
-    };
+  // ======== Modal controls ========
+  function openConfirmDelete() {
+    showConfirmDelete = true;
+  };
 
-    onMount(() => {
-        fetchMe();
-        document.title = "Modifier mes informations - GreenRoots";
-    });
+  function closeConfirmDelete() {
+    showConfirmDelete = false;
+  };
+
+  // ======== Fetch user info from API ========
+  async function fetchMe() {
+    const token = localStorage.getItem('token');
+    try {
+      const response = await fetch('http://localhost:3000/api/users/me', {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
+      });
+
+      if (!response.ok) throw new Error('API error: ' + response.message);
+
+      const data = await response.json();
+      user = data.user;
+
+      // Fill form fields with fetched user data
+      formData = {
+        lastname: user.lastname || '',
+        firstname: user.firstname || '',
+        mail: user.mail || '',
+        phone_number: user.phone_number || '',
+        address_number: user.address_number || '',
+        address_streetname: user.address_streetname || '',
+        postal_code: user.postal_code || '',
+        city: user.city || ''
+      };
+    } catch (error) {
+      console.error("fetchMe error:", error);
+    }
+  };
+
+  // ======== Delete user account ========
+  async function deleteAccount() {
+    const token = localStorage.getItem('token');
+    try {
+      const response = await fetch('http://localhost:3000/api/users/me', {
+        method: 'DELETE',
+        headers: { 
+          'Content-Type': 'application/json', 
+          'Authorization': `Bearer ${token}` 
+        }
+      });
+
+      if (!response.ok) throw new Error('Error: ' + response.message);
+
+      // Clear local data and redirect to home
+      localStorage.removeItem('token');
+      localStorage.removeItem('mail');
+      window.location.href = '/';
+    } catch (error) {
+      console.error("deleteAccount error:", error);
+    }
+  };
+
+  // ======== Update user data (profile info) ========
+  async function updateUserDatas() {
+    const token = localStorage.getItem('token');
+    try {
+      const response = await fetch('http://localhost:3000/api/users/me', {
+        method: 'PATCH',
+        headers: { 
+          'Content-Type': 'application/json', 
+          'Authorization': `Bearer ${token}` 
+        },
+        body: JSON.stringify(formData)
+      });
+
+      await response.json();
+
+      if (response.ok) {
+        successMsg = "Données mises à jour avec succès.";
+        setTimeout(() => { successMsg = ""; }, 3000);
+        await fetchMe(); // refresh local user data
+
+        // Update stored token/mail if email has changed
+        if (formData.mail && formData.mail !== user.mail && response.token) {
+          localStorage.setItem('mail', formData.mail);
+          localStorage.setItem('token', response.token);
+        }
+      } else {
+        errorMsg = "Erreur lors de la mise à jour.";
+        setTimeout(() => { errorMsg = ""; }, 5000);
+      }
+    } catch (error) {
+      console.error("updateUserDatas error:", error);
+    }
+  };
+
+  // ======== Update user password ========
+  async function updatePassword() {
+    const token = localStorage.getItem('token');
+
+    // Client-side validation
+    if (formPasswordData.new_password !== formPasswordData.confirm_password) {
+      errorPasswordMsg = "Les nouveaux mots de passe ne correspondent pas.";
+      setTimeout(() => { errorPasswordMsg = ""; }, 5000);
+      return;
+    }
+
+    try {
+      const response = await fetch('http://localhost:3000/api/users/me/password', {
+        method: 'PATCH',
+        headers: { 
+          'Content-Type': 'application/json', 
+          'Authorization': `Bearer ${token}` 
+        },
+        body: JSON.stringify(formPasswordData)
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        successPasswordMsg = "Mot de passe mis à jour avec succès.";
+        formPasswordData = { current_password: '', new_password: '', confirm_password: '' };
+        setTimeout(() => { successPasswordMsg = ""; }, 3000);
+      } else {
+        errorPasswordMsg = data.message || "Erreur lors de la mise à jour du mot de passe.";
+        setTimeout(() => { errorPasswordMsg = ""; }, 5000);
+      }
+    } catch (error) {
+      console.error("updatePassword error:", error);
+    }
+  };
+
+  // ======== Lifecycle ========
+  onMount(() => {
+    fetchMe();
+    document.title = "Modifier mes informations - GreenRoots";
+  });
 </script>
+
+<!-- ======== PAGE HEADER ======== -->
 <header class="page-head">
-<h1 class="page-title">Modifier mes informations</h1>
-<p class="page-sub">Mets à jour tes données personnelles et coordonnées.</p>
+  <h1 class="page-title">Modifier mes informations</h1>
+  <p class="page-sub">Mets à jour tes données personnelles et coordonnées.</p>
 </header>
 
+<!-- ======== USER INFO FORM ======== -->
 <form class="edit-form main-container" method="post" onsubmit={event => {
-        event.preventDefault();
-        updateUserDatas();
-    }}>
-<!-- Identity -->
-<fieldset class="fs">
+  event.preventDefault();
+  updateUserDatas();
+}}>
+  <!-- Identity section -->
+  <fieldset class="fs">
     <legend class="fs-legend">Identité</legend>
 
     <div class="field">
-    <label for="lastname">Nom</label>
-    <input id="lastname" name="lastname" type="text"
-            autocomplete="family-name" placeholder={user.lastname} bind:value={formData.lastname} />
+      <label for="lastname">Nom</label>
+      <input id="lastname" name="lastname" type="text" autocomplete="family-name" placeholder={user.lastname} bind:value={formData.lastname} />
     </div>
 
     <div class="field">
-    <label for="firstname">Prénom</label>
-    <input id="firstname" name="firstname" type="text"
-            autocomplete="given-name" placeholder={user.firstname} bind:value={formData.firstname} />
+      <label for="firstname">Prénom</label>
+      <input id="firstname" name="firstname" type="text" autocomplete="given-name" placeholder={user.firstname} bind:value={formData.firstname} />
     </div>
 
     <div class="field">
-    <label for="mail">Email</label>
-    <input id="mail" name="mail" type="email"
-            autocomplete="email" placeholder={user.mail}
-            bind:value={formData.mail} inputmode="email" />
+      <label for="mail">Email</label>
+      <input id="mail" name="mail" type="email" autocomplete="email" placeholder={user.mail} bind:value={formData.mail} inputmode="email" />
     </div>
 
     <div class="field">
-    <label for="phone_number">Téléphone</label>
-    <input id="phone_number" name="phone_number" type="tel"
-            autocomplete="tel" placeholder={user.phone_number} bind:value={formData.phone_number}
-            inputmode="tel" />
+      <label for="phone_number">Téléphone</label>
+      <input id="phone_number" name="phone_number" type="tel" autocomplete="tel" placeholder={user.phone_number} bind:value={formData.phone_number} inputmode="tel" />
     </div>
-</fieldset>
+  </fieldset>
 
-<!-- Address -->
-<fieldset class="fs">
+  <!-- Address section -->
+  <fieldset class="fs">
     <legend class="fs-legend">Adresse</legend>
 
     <div class="field">
-    <label for="address_number">Numéro</label>
-    <input id="address_number" name="address_number" type="text"
-            autocomplete="address-line1" placeholder={user.address_number} bind:value={formData.address_number} />
+      <label for="address_number">Numéro</label>
+      <input id="address_number" name="address_number" type="text" autocomplete="address-line1" placeholder={user.address_number} bind:value={formData.address_number} />
     </div>
 
     <div class="field">
-    <label for="address_streetname">Rue</label>
-    <input id="address_streetname" name="address_streetname" type="text"
-            autocomplete="address-line2" placeholder={user.address_streetname} bind:value={formData.address_streetname} />
+      <label for="address_streetname">Rue</label>
+      <input id="address_streetname" name="address_streetname" type="text" autocomplete="address-line2" placeholder={user.address_streetname} bind:value={formData.address_streetname} />
     </div>
 
     <div class="field">
-    <label for="postal_code">Code postal</label>
-    <input id="postal_code" name="postal_code" type="text"
-            autocomplete="postal-code" placeholder={user.postal_code} bind:value={formData.postal_code}
-    />
+      <label for="postal_code">Code postal</label>
+      <input id="postal_code" name="postal_code" type="text" autocomplete="postal-code" placeholder={user.postal_code} bind:value={formData.postal_code} />
     </div>
 
     <div class="field">
-    <label for="city">Ville</label>
-    <input id="city" name="city" type="text"
-            autocomplete="address-level2" placeholder={user.city} bind:value={formData.city} />
+      <label for="city">Ville</label>
+      <input id="city" name="city" type="text" autocomplete="address-level2" placeholder={user.city} bind:value={formData.city} />
     </div>
+  </fieldset>
 
-    <!--
-    <div class="field">
-    <label for="country">Pays</label>
-    <input id="country" name="country" type="text" autocomplete="country-name"
-            placeholder={user.country} bind:value={formData.country} />
-    </div> -->
-</fieldset>
-
-
-<!-- Messages -->
-<div class="form-alert" role="alert" aria-live="polite">
+  <!-- Feedback messages -->
+  <div class="form-alert" role="alert" aria-live="polite">
     {#if errorMsg}
-        <p class="error-text">{errorMsg}</p>
+      <p class="error-text">{errorMsg}</p>
     {/if}
     {#if successMsg}
-        <p class="success-text">{successMsg}</p>
+      <p class="success-text">{successMsg}</p>
     {/if}
-</div>
+  </div>
 
-<!-- CTA -->
-<div class="form-actions">
+  <!-- Buttons -->
+  <div class="form-actions">
     <a href="/auth/mycount" class="btn ghost">Annuler</a>
     <button type="submit" class="btn primary">Enregistrer</button>
-</div>
+  </div>
 </form>
 
-<!-- Password -->
+<!-- ======== PASSWORD CHANGE FORM ======== -->
 <form class="main-container" method="post" onsubmit={event => {
-        event.preventDefault();
-        updatePassword();
-    }}>
-    <legend class="fs-legend">Sécurité</legend>
-    <div class="field">
+  event.preventDefault();
+  updatePassword();
+}}>
+  <legend class="fs-legend">Sécurité</legend>
+
+  <div class="field">
     <label for="current_password">Mot de passe actuel</label>
-    <input id="current_password" name="current_password" type="password"
-            autocomplete="current-password" placeholder="••••••••" bind:value={formPasswordData.current_password} />
+    <input id="current_password" name="current_password" type="password" autocomplete="current-password" placeholder="••••••••" bind:value={formPasswordData.current_password} />
     <small class="help">Requis si tu changes ton mot de passe ou ton email.</small>
-    </div>
-    <div class="grid-2">
+  </div>
+
+  <div class="grid-2">
     <div class="field">
-        <label for="new_password">Nouveau mot de passe</label>
-        <input id="new_password" name="new_password" type="password"
-                autocomplete="new-password" placeholder="••••••••" bind:value={formPasswordData.new_password} />
+      <label for="new_password">Nouveau mot de passe</label>
+      <input id="new_password" name="new_password" type="password" autocomplete="new-password" placeholder="••••••••" bind:value={formPasswordData.new_password} />
     </div>
+
     <div class="field">
-        <label for="confirm_password">Confirmer le mot de passe</label>
-        <input id="confirm_password" name="confirm_password" type="password"
-                autocomplete="new-password" placeholder="••••••••" bind:value={formPasswordData.confirm_password} />
+      <label for="confirm_password">Confirmer le mot de passe</label>
+      <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" placeholder="••••••••" bind:value={formPasswordData.confirm_password} />
     </div>
-    </div>
-    <!-- Messages -->
-    <div class="form-alert" role="alert">
-        {#if errorPasswordMsg}
-            <p class="error-text">{errorPasswordMsg}</p>
-        {/if}
-        {#if successPasswordMsg}
-            <p class="success-text">{successPasswordMsg}</p>
-        {/if}
-    </div>
-    <!-- CTA -->
-    <div class="form-actions">
-        <a href="/auth/mycount" class="btn ghost">Annuler</a>
-        <button type="submit" class="btn primary">Enregistrer</button>
-    </div>
+  </div>
+
+  <!-- Feedback messages -->
+  <div class="form-alert" role="alert">
+    {#if errorPasswordMsg}
+      <p class="error-text">{errorPasswordMsg}</p>
+    {/if}
+    {#if successPasswordMsg}
+      <p class="success-text">{successPasswordMsg}</p>
+    {/if}
+  </div>
+
+  <!-- Buttons -->
+  <div class="form-actions">
+    <a href="/auth/mycount" class="btn ghost">Annuler</a>
+    <button type="submit" class="btn primary">Enregistrer</button>
+  </div>
 </form>
 
-<!-- delete zone -->
+<!-- ======== ACCOUNT DELETION SECTION ======== -->
 <section class="danger modern-card" aria-labelledby="danger-title">
-    <p>La suppression du compte est <span>définitive</span>. Toutes tes données associées seront effacées.</p>
-    <button type="button" class="btn danger" onclick={event => {
-        event.preventDefault();
-        openConfirmDelete();
-    }}>Supprimer mon compte</button>
+  <p>La suppression du compte est <span>définitive</span>. Toutes tes données associées seront effacées.</p>
+  <button type="button" class="btn danger" onclick={event => {
+    event.preventDefault();
+    openConfirmDelete();
+  }}>Supprimer mon compte</button>
 </section>
 
-<!-- Modal -->
+<!-- ======== CONFIRM DELETE MODAL ======== -->
 {#if showConfirmDelete}
-  <div 
-    class="modal-backdrop" 
-    role="dialog" 
-    aria-modal="true" 
-    aria-labelledby="confirmDeleteTitle"
-  >
+  <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmDeleteTitle">
     <div class="modal-content">
       <h2 id="confirmDeleteTitle">Confirmer la suppression</h2>
       <p>
-        Êtes-vous sûr de vouloir supprimer votre compte ? 
+        Êtes-vous sûr de vouloir supprimer votre compte ?
         <span class="warning-text">Cette action est irréversible.</span>
       </p>
       <div class="modal-actions">
@@ -307,6 +315,7 @@
     </div>
   </div>
 {/if}
+
 <style>
 /* ===== Page ===== */
 .page-head{

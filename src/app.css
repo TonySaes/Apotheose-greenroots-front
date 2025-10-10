@@ -67,15 +67,15 @@ h1, h2, h3, h4, h5, h6 {
 .campaign-catalog-container {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  grid-template-rows: repeat(auto-fit, minmax(550px, 1fr));
   gap: 1.5rem;
-  justify-items: center;
-  align-content: start;
+  justify-items: stretch;
+  align-content: stretch;
   width: 100%;
   max-width: 1600px;
-  margin: 2rem auto;
+  margin: 0rem auto;
   padding: 0 1rem 2rem;
-  overflow: visible;
+  overflow: hidden;
+ 
 }
 
 /* 💻 TABLETTES */
