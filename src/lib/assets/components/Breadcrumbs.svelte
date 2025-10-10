@@ -22,7 +22,8 @@
     edit: 'Éditer le profil',
     orders: 'Commandes',
     confirm: 'Confirmation',
-    legal: 'Mentions légales'
+    legal: 'Mentions légales',
+    wishlist: 'Liste d\'envie'
   };
 
   // Cache to store previously fetched names (avoids redundant API calls)

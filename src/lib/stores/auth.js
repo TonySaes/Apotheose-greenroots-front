@@ -52,11 +52,12 @@ function validateToken(token) {
 // ===============================
 
 function createAuthStore() {
+  const initialPayload = validateToken(initialToken);
   const { subscribe, set, update } = writable({
     token: initialToken || null,
     mail: initialMail ? JSON.parse(initialMail) : null,
     id: initialId ? JSON.parse(initialId) : null,
-    payload: validateToken(initialToken),
+    payload: initialPayload,
   });
 
   // ===============================
@@ -77,7 +78,8 @@ function createAuthStore() {
         logout();
       }, delay);
     }
-  }
+  };
+
 
   // ===============================
   // STATE PERSISTENCE & TOKEN WATCH
@@ -108,7 +110,13 @@ function createAuthStore() {
   // Set token and decode payload
   function setToken(token) {
     const payload = validateToken(token);
-    update((state) => ({ ...state, token, payload }));
+    update((s) => ({
+      ...s,
+      token,
+      payload,
+      id:   s.id   ?? payload?.id   ?? null,
+      mail: s.mail ?? payload?.mail ?? null
+    }));
   };
 
   // Set user email
@@ -183,3 +191,9 @@ export const isAdmin = derived(auth, ($auth) => {
   const roleFromToken = $auth.payload?.role;
   return roleFromToken === "admin";
 });
+
+export const user = derived(auth, ($a) => ({
+  id:   $a.id   ?? $a.payload?.id   ?? null,
+  mail: $a.mail ?? $a.payload?.mail ?? null,
+  role: $a.payload?.role ?? null
+}));

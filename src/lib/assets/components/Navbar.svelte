@@ -1,5 +1,6 @@
 <script>
   import { login, auth, logout } from '$lib/stores/auth.js';
+  import { wishlist } from "$lib/stores/wishlist";
   import { cart } from "$lib/stores/cart";
   import Icon from "@iconify/svelte";
   
@@ -40,7 +41,12 @@
   };
   // Logout user and redirect to home
   function handleLogout() {
-    logout()
+    logout();
+    for (const k of Object.keys(localStorage)) {
+      if (k.startsWith("wishlist:u")) localStorage.removeItem(k);
+    }
+    wishlist.init('guest'); // Re-initialize wishlist to guest
+    cart.set([]); // Clear cart on logout
     window.location.href = '/'; // Redirect to homepage after logout
   }
   // Toggle mobile menu (burger)
@@ -89,7 +95,31 @@
           // Auto-clear error message
           setTimeout(() => { errorMsg = ''; }, 5000);
       }
-  }
+      const data = await response.json();
+      // 1. Save token in localStorage and update store
+      login({ token: data.token, mail: formData.mail });
+
+      // 2. Recover user ID from token
+      const { payload } = auth.get();
+      const userId = payload?.id;
+      if (!userId) {
+        console.error("Impossible de récupérer l'id utilisateur depuis le token.");
+        return;
+      }
+
+      // 3. Switch to user:<id> key, then MERGE guest -> user and PUSH to server
+      wishlist.init(`user:${userId}`);
+      await wishlist.mergeGuestAndPush(`user:${userId}`);
+
+      // 4. UI Feedback
+      formData = { mail: '', password: '' };
+      successMsg = 'Connexion réussie !';
+      setTimeout(() => { successMsg = ''; }, 3000);
+      isConnexionModalOpen = false;
+    } 
+      
+  
+
 </script>
 
 <!-- ================================
@@ -129,6 +159,7 @@
         {:else}
           <!-- Authenticated: profile + logout -->
           <li><a href="/auth/mycount" onclick={closeMenu}>Mon profil</a></li>
+          <li><a href="/wishlist" onclick={closeMenu}>Ma liste d’envies</a></li>
           <li>
             <button
               class="connexion-button" 
@@ -348,7 +379,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 1000; /* Higher than navbar (10) */
+    z-index: 1000;
   }
   .modal-backdrop .login-form {
     background: linear-gradient(#f3f3f3, #8BC34A);
