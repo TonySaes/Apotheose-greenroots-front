@@ -299,7 +299,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 1000; /* Plus élevé que la navbar (10) */
+    z-index: 1000;
   }
   .modal-backdrop .login-form {
     background: linear-gradient(#f3f3f3, #8BC34A);
