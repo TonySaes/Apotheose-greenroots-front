@@ -119,6 +119,7 @@
           <li><a href="/auth/signup" onclick={closeMenu}>Inscription</a></li>
         {:else}
           <li><a href="/auth/mycount" onclick={closeMenu}>Mon profil</a></li>
+          <li><a href="/wishlist" onclick={closeMenu}>Ma liste d’envies</a></li>
           <li>
             <button
             class="connexion-button" 
