@@ -12,6 +12,13 @@
 
   // progress percentage
   $: progress = treeProgress(stock, quantity);
+
+  function truncate(text, wordsCount = 15) {
+    if (!text) return "";
+    const words = text.split(" ");
+    if (words.length <= wordsCount) return text;
+    return words.slice(0, wordsCount).join(" ") + "…";
+  }
 </script>
 
 
@@ -39,6 +46,12 @@
   />
   <div class="tree-info">
     <h3 class="tree-name" id={`tree-title-${id}`} itemprop="name">{name}</h3>
+     {#if tree?.specie?.description}
+      <p class="tree-description">
+        {truncate(tree.specie.description, 15)}
+        <a href={`/trees/${id}`} class="see-more">Voir plus</a>
+      </p>
+    {/if}
     <ProgressBar
   value={treeProgress(tree.stock, tree.quantity)}
   showPercent={true}
@@ -119,6 +132,26 @@
   justify-content: center;
   text-align: center;
 }
+
+.tree-description {
+  font-size: 0.95rem;
+  color: #1a1a1a;
+  text-align: center;
+  margin: 0.3rem 0 0.5rem;
+  line-height: 1.5;
+}
+.tree-description .see-more {
+  color: #1b5e20;
+  font-weight: 600;
+  text-decoration: none;
+  margin-left: 0.3rem;
+  transition: color 0.2s ease;
+}
+.tree-description .see-more:hover {
+  color: #43a047;
+  text-decoration: underline;
+}
+
 .tree-price {
   font-size: 1.1rem;
   font-weight: 700;

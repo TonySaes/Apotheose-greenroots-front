@@ -46,7 +46,9 @@
       if (!response.ok) throw new Error("Erreur API :" + response.status);
 
       const data = await response.json();
+    
       trees = Array.isArray(data.trees) ? data.trees : data;
+      console.log(data.trees[0]);
 
       // total trees sold
       const total = trees.reduce((sum, t) => sum + (t.stock - t.quantity || 0), 0);
