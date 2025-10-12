@@ -119,11 +119,19 @@
 ================================ -->
 <section class="trees-header">
   <div class="tree-catalog-title">
-    <h1>Nos Arbres</h1>
+    <h1 class="section-title">Nos Arbres</h1>
     <p class="subtitle">Chaque arbre planté contribue à restaurer la planète</p>
   </div>
 
-  <!-- Filtres -->
+  <!-- Statistiques -->
+  <div class="trees-stats">
+    💚 <strong>{displayTotal.toLocaleString('fr-FR')}</strong>
+    arbres déjà plantés grâce à vous
+  </div>
+</section>
+
+<!-- Filtres -->
+ <div class="filters-wrapper">
   <div class="filters">
     <select bind:value={selectedCampaign} on:change={handleFilterChange}>
       <option value="">Toutes les campagnes</option>
@@ -138,13 +146,7 @@
       <option value="desc">Prix décroissant</option>
     </select>
   </div>
-
-  <!-- Statistiques -->
-  <div class="trees-stats">
-    💚 <strong>{displayTotal.toLocaleString('fr-FR')}</strong>
-    arbres déjà plantés grâce à vous
-  </div>
-</section>
+</div>
 
 <!-- Liste des arbres -->
 <div class="tree-catalog-container grid-cards">
@@ -154,9 +156,14 @@
 </div>
 
 <style>
+
+  .tree-catalog-container {
+    display: grid;
+
+  }
   .trees-stats {
     text-align: center;
-    padding: 2rem 0 0;
+    padding: 2rem;
     font-size: 1.4rem;
     color: #2e6b3a;
     font-weight: 500;
@@ -168,38 +175,73 @@
   }
 
   .tree-catalog-title {
-    font-size: 2.5rem;
-    background: linear-gradient(90deg, #36f800, #2e7d32);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    text-align: center;
-    margin: 10vh 0 3rem 0;
-    font-weight: 700;
-    text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.4),
-                 -1px -1px 0 rgba(0, 0, 0, 0.1);
+  font-family: 'Poppins', sans-serif;
+  font-size: 2.8rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  background: linear-gradient(90deg, #2d572c, #4eb64e, #2d572c);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  position: relative;
   }
 
   .tree-catalog-title .subtitle {
     margin-top: 0.5rem;
     font-size: 1.2rem;
-    color: #6b6b6b;
     font-style: italic;
+  }
+
+  .filters-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1rem;
   }
 
   .filters {
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 1rem;
-    margin-bottom: 2rem;
+    width: 100%;
+    max-width: 1500px;
+    box-sizing: border-box;
   }
 
   select {
     padding: 0.5rem 1rem;
     border-radius: 6px;
     border: 1px solid #ccc;
-    background-color: #fff;
+    background-color: #c7c5c5;
     font-size: 1rem;
     cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
+
+  select:hover {
+    border-color: #4caf50;
+    box-shadow: 0 0 4px rgba(76,175,80,0.3);
+  }
+
+  .trees-header {
+  background: linear-gradient(180deg, #bcc4bc 0%, #ffffff 100%);
+}
+
+  @media (max-width: 768px) {
+  .filters {
+    flex-direction: column;       /* l’un en dessous de l’autre */
+    align-items: center;          /* centrés horizontalement */
+    gap: 0.8rem;                  /* petit espace entre eux */
+    padding-left: 0;              /* plus besoin de décalage */
+    padding-right: 0;
+  }
+
+  .filters select {
+    width: 90%;                   /* pleine largeur, mais respirant */
+    font-size: 0.95rem;
+  }
+}
 </style>

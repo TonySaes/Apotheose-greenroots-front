@@ -204,7 +204,7 @@
 <style>
 /* === Tree Card === */
 .tree-card {
-  background: #b3beae;
+  background: linear-gradient(0deg, #cac8c8 25%, #575a58 100%);
   border-radius: 18px;
   overflow: hidden;
   box-shadow:
@@ -221,6 +221,8 @@
   justify-content: space-between;
   margin: 0rem;
   box-sizing: border-box;
+  max-width: 380px;
+
 }
   
 .tree-card:hover {
@@ -253,7 +255,10 @@
 .tree-name {
   font-size: 1.2rem;
   font-weight: 700;
-  color: #2e7d32;
+  background: linear-gradient(90deg, #099b09, #070707);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
   text-align: center;
   margin: 0.5rem 0 1rem;
   letter-spacing: 0.5px;
@@ -368,18 +373,23 @@
   }
 
   .tree-card.expanded .tree-img {
-    height: 250px;
+    height: 100%;
     object-fit: cover;
     border-radius: 12px;
   }
 
+  .tree-card.expanded .tree-price,
+.tree-card.expanded .btn-container {
+  margin-bottom: 3rem; 
+}
+
   .tree-card.expanded .see-toggle {
-    position: sticky;
+    position: static;
     bottom: 0;
     margin-top: 1rem;
     background: rgba(255, 255, 255, 0.9);
     text-align: center;
-    padding: 0.5rem;
+    padding: 1rem;
     border-radius: 10px;
   }
   
@@ -411,7 +421,7 @@
   /* === IMAGE === */
   .tree-img {
     width: 100%;
-    height: 50%;
+    height: 100%;
     object-fit: cover;
     object-position: center;
     border-top-left-radius: 12px;

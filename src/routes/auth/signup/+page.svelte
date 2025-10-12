@@ -129,7 +129,7 @@
     max-width: 400px;
     margin: 2rem auto;
     padding: 2.5rem;
-    background: linear-gradient(#f3f3f3, #47A749);
+    background: linear-gradient(#f3f3f3, #3ba35c);
     border-radius: 20px;
     box-shadow: 
       0 20px 50px rgba(0, 0, 0, 0.15),

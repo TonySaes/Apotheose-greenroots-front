@@ -382,7 +382,7 @@
     z-index: 1000;
   }
   .modal-backdrop .login-form {
-    background: linear-gradient(#f3f3f3, #8BC34A);
+    background: linear-gradient(0deg, #f3f3f3, #3c9749);
     padding: 2rem;
     border-radius: 8px;
     max-width: 400px;

@@ -28,7 +28,7 @@ main {
 
 body {
   line-height: 1.5;
-  background: radial-gradient(circle at 30% 20%, rgba(236, 229, 229, 0.85), rgba(150, 175, 162, 0.8), rgba(105, 156, 140, 0.75));
+  background: rgb(255, 255, 255);
   font-family: 'Inter', sans-serif;
   min-height: 100vh;
   background-attachment: fixed;
@@ -139,4 +139,47 @@ h1, h2, h3, h4, h5, h6 {
     font-size: 0.85rem;
     padding: 0.4rem 0.6rem;
   }
+}
+
+.section-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 2.8rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  padding: 2rem 1rem 2rem 1rem;
+  margin: 0 0 3rem;
+
+  /* Dégradé modernisé — plus doux et plus chaud */
+  background: linear-gradient(90deg, #2d572c, #4eb64e, #2d572c);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+
+  /* Légère ombre portée pour le relief */
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+  margin: 0rem 0 3.5rem;
+  position: relative;
+}
+
+/* Barre décorative organique */
+.section-title::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: -1rem;
+  width: 70px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #2e7d32, #6dd47e);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  transition: all 0.4s ease;
+}
+
+.section-title:hover::after {
+  width: 300px;
+  background: linear-gradient(90deg, #4caf50, #81c784);
 }

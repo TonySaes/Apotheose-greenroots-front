@@ -32,7 +32,8 @@
 </script>
 
 <!-- ======== PAGE CONTENT ======== -->
-<h1 class="campaign-catalog-title">Nos Campagnes</h1>
+ <section class="campaigns-page">
+<h1 class="section-title">Nos Campagnes</h1>
 
 <!-- Campaign grid container -->
 <div class="campaign-catalog-container">
@@ -49,9 +50,17 @@
     />
   {/each}
 </div>
+ </section>
 
 <!-- ======== STYLES ======== -->
 <style>
+
+  .campaigns-page {
+     background: linear-gradient(180deg, #bcc4bc 0%, #ffffff 100%);
+    
+  }
+
+
   .campaign-catalog-container {
     width: 100%;
     display: grid;
@@ -71,17 +80,6 @@
     max-width: 360px;
   }
 
-  /* Title styling */
-  .campaign-catalog-title {
-    font-size: 2.5rem;
-    background: linear-gradient(90deg, #246e15, #000000);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    color: transparent;
-    margin: 15vh 0 3rem 0;
-    text-align: center;
-  }
 
   /* === Responsive grid adjustments === */
   @media (max-width: 1024px) {

@@ -1,7 +1,3 @@
-// =====================================
-// Confirm.svelte
-// Payment confirmation page after Stripe checkout
-// =====================================
 
 <script>
   import "/src/app.css";
