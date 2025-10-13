@@ -32,10 +32,12 @@
   // ======== Lifecycle ========
   onMount(() => {
     fetchCampaign();
-    document.title = "Détails de la campagne";
   });
 </script>
-
+<svelte:head>
+  <title>Détails de la campagne | GreenRoots</title>
+  <meta name="description" content="Détails et description de la campagne de reforestation." />
+</svelte:head>
 <!-- ======== PAGE CONTENT ======== -->
 {#if campaign}
   <article class="campaign-page" style="--sticky-cta-h: 64px;">
@@ -56,6 +58,9 @@
           Campagne {campaign?.country?.name} — jusqu’au {formatDateToDisplay(campaign.end_date, "long")}
           {#if new Date(campaign.begin_date) > new Date()}
             <span class="badge badge-soon">Bientôt</span>
+          {/if}
+          {#if new Date(campaign.end_date) < new Date()}
+            <span class="badge badge-soon">Terminée</span>
           {/if}
         </p>
       </div>

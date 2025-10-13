@@ -8,6 +8,10 @@
   });
 </script>
 
+<svelte:head>
+  <title>Mentions légales | GreenRoots</title>
+  <meta name="description" content="Informations légales de l'association GreenRoots." />
+</svelte:head>
 <section class="legal-notice">
   <div class="legal-header">
     <h1 class="legal-title">Mentions légales</h1>

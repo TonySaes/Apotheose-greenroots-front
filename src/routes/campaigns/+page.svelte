@@ -27,10 +27,12 @@
   // Fetch data when page loads + set page title
   onMount(() => {
     fetchCampaigns();
-    document.title = "Nos Campagnes";
   });
 </script>
-
+<svelte:head>
+  <title>Nos Campagnes | GreenRoots</title>
+  <meta name="description" content="Découvrez nos campagnes de reforestation en cours et à venir. Participez à la protection de l'environnement avec GreenRoots." />
+</svelte:head>
 <!-- ======== PAGE CONTENT ======== -->
 <h1 class="campaign-catalog-title">Nos Campagnes</h1>
 
