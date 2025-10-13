@@ -113,7 +113,10 @@
     document.title = "Nos Arbres";
   });
 </script>
-
+<svelte:head>
+  <title>Nos Arbres | GreenRoots</title>
+  <meta name="description" content="Découvrez notre catalogue d'arbres disponibles pour le financement. Participez à la reforestation avec GreenRoots." />
+</svelte:head>
 <!-- ================================
      SECTION PRINCIPALE
 ================================ -->

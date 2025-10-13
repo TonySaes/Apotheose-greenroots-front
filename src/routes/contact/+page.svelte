@@ -67,12 +67,11 @@
     }
   };
 
-  // ======== Lifecycle ========
-  onMount(() => {
-    document.title = "Contactez-nous - GreenRoots";
-  });
 </script>
-
+<svelte:head>
+  <title>Contactez-nous | GreenRoots</title>
+  <meta name="description" content="Contactez l'équipe de GreenRoots pour toute question ou suggestion. Nous sommes à votre écoute !" />
+</svelte:head>
 <!-- ======== PAGE CONTENT ======== -->
 <section class="contact-wrapper">
   <div class="contact-container">
