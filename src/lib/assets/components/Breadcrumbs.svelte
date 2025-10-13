@@ -1,6 +1,6 @@
 <script>
   import { page } from '$app/stores';
-  import { onMount } from 'svelte';
+
 
   // ===============================
   // CONSTANTS
@@ -23,7 +23,7 @@
     orders: 'Commandes',
     confirm: 'Confirmation',
     legal: 'Mentions légales',
-    wishlist: 'Liste d\'envie'
+    wishlist: 'Liste d\'envies'
   };
 
   // Cache to store previously fetched names (avoids redundant API calls)

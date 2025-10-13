@@ -57,6 +57,9 @@
           {#if new Date(campaign.begin_date) > new Date()}
             <span class="badge badge-soon">Bientôt</span>
           {/if}
+          {#if new Date(campaign.end_date) < new Date()}
+            <span class="badge badge-soon">Terminée</span>
+          {/if}
         </p>
       </div>
     </header>

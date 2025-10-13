@@ -16,7 +16,7 @@
     if (Array.isArray(data.trees)) return data.trees;
     if (Array.isArray(data.data)) return data.data;
     if (Array.isArray(data.rows)) return data.rows;
-    if (data.id && (data.name || data.title)) return [data]; // objet unique
+    if (data.id && (data.name || data.title)) return [data]; 
     return [];
   }
   async function loadTrees(idsToLoad) {
