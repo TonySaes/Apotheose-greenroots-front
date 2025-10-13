@@ -99,7 +99,10 @@
     };
   });
 </script>
-
+<svelte:head>
+  <title>GreenRoots - Accueil</title>
+  <meta name="description" content="Bienvenue sur GreenRoots, l'association dédiée à la reforestation et à la biodiversité. Découvrez nos campagnes et financez des arbres pour un avenir plus vert." />
+</svelte:head>
 <!-- ================================
      PRESENTATION SECTION
 ================================ -->

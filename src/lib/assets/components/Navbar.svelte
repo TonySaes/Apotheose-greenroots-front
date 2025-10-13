@@ -78,10 +78,28 @@
           if (response.status === 401) {
               logout();
               throw new Error('Unauthorized');
-          }
+          }          
           const data = await response.json();
+          // 1. Save token in localStorage and update store
           login({ token: data.token, mail: formData.mail });
-
+    
+          // 2. Recover user ID from token
+          const { payload } = auth.get();
+          const userId = payload?.id;
+          if (!userId) {
+            console.error("Impossible de récupérer l'id utilisateur depuis le token.");
+            return;
+          }
+    
+          // 3. Switch to user:<id> key, then MERGE guest -> user and PUSH to server
+          wishlist.init(`user:${userId}`);
+          await wishlist.mergeGuestAndPush(`user:${userId}`);
+    
+          // 4. UI Feedback
+          formData = { mail: '', password: '' };
+          successMsg = 'Connexion réussie !';
+          setTimeout(() => { successMsg = ''; }, 3000);
+          isConnexionModalOpen = false;
           // Reset form and show success feedback
           formData = { mail: '', password: '' };
           successMsg = 'Connexion réussie !';
@@ -95,27 +113,6 @@
           // Auto-clear error message
           setTimeout(() => { errorMsg = ''; }, 5000);
       }
-      const data = await response.json();
-      // 1. Save token in localStorage and update store
-      login({ token: data.token, mail: formData.mail });
-
-      // 2. Recover user ID from token
-      const { payload } = auth.get();
-      const userId = payload?.id;
-      if (!userId) {
-        console.error("Impossible de récupérer l'id utilisateur depuis le token.");
-        return;
-      }
-
-      // 3. Switch to user:<id> key, then MERGE guest -> user and PUSH to server
-      wishlist.init(`user:${userId}`);
-      await wishlist.mergeGuestAndPush(`user:${userId}`);
-
-      // 4. UI Feedback
-      formData = { mail: '', password: '' };
-      successMsg = 'Connexion réussie !';
-      setTimeout(() => { successMsg = ''; }, 3000);
-      isConnexionModalOpen = false;
     } 
       
   

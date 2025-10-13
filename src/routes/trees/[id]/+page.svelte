@@ -28,10 +28,12 @@
   // ======== Lifecycle ========
   onMount(() => {
     fetchTree();
-    document.title = "Détails de l'arbre - GreenRoots";
   });
 </script>
-
+<svelte:head>
+  <title>Détails de l'arbre | GreenRoots</title>
+  <meta name="description" content="Découvrez les détails de l'arbre que vous souhaitez financer. Participez à la reforestation avec GreenRoots." />
+</svelte:head>
 <!-- ======== PAGE CONTENT ======== -->
 {#if tree}
   <div class="tree-detail-wrapper">
