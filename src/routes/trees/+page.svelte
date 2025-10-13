@@ -109,8 +109,10 @@
   // ================================
   onMount(() => {
     fetchCampaigns();
-    fetchTrees();
-    document.title = "Nos Arbres";
+    const params = new URLSearchParams(window.location.search);
+    const campaign_id = params.get('campaign_id');
+    if (campaign_id) selectedCampaign = campaign_id;
+    fetchTrees(selectedCampaign || null);
   });
 </script>
 <svelte:head>
