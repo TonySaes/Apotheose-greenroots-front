@@ -6,11 +6,11 @@
   // ================================
   // STATE VARIABLES
   // ================================
-  let currentIndex = 0; // (reserved for future carousel/slider use)
-  let campaigns = [];   // List of active campaigns (from API)
-  let trees = [];       // List of highlighted trees (from API)
-  let sectionEl;
-  let rafId= null;
+  let currentIndex = 0; // Reserved for future carousel/slider use
+  let campaigns = [];   // List of active campaigns from API
+  let trees = [];       // List of featured trees from API
+  let sectionEl;        // DOM reference for scroll animation
+  let rafId = null;     // requestAnimationFrame ID
 
   // ================================
   // FETCH ACTIVE CAMPAIGNS
@@ -50,21 +50,20 @@
     }
   }
 
-
-
-
-
-  function clamp01(v){ return Math.max(0, Math.min(1, v)); }
+  // ================================
+  // SCROLL ANIMATION HANDLERS
+  // ================================
+  function clamp01(v) {
+    return Math.max(0, Math.min(1, v));
+  }
 
   function computeProgress() {
     const rect = sectionEl.getBoundingClientRect();
     const vh = window.innerHeight || 1;
 
-    // Progression quand la section entre dans le viewport et jusqu'à ~80% visible
-    // 0 = invisible en bas / 1 = bien au centre de l’écran
+    // Progress from 0 (not visible) to 1 (centered on screen)
     const raw = 1 - (rect.top / (vh * 1));
-    // easing pour un effet plus "franc"
-    const eased = Math.pow(clamp01(raw), 0.65); // 0.65 => plus punchy; mets 0.5 si tu veux encore plus
+    const eased = Math.pow(clamp01(raw), 0.65); // 0.65 gives smoother ease-out
 
     sectionEl.style.setProperty('--scroll', String(eased));
   }
@@ -80,13 +79,12 @@
   // ================================
   // LIFECYCLE — onMount
   // ================================
-  // Fetch both campaigns and trees when the component loads
-   onMount(() => {
+  onMount(() => {
     fetchCampaigns();
     fetchTrees();
     document.title = 'GreenRoots - Accueil';
 
-    // le window ici ne s’exécute que côté client
+    // Scroll tracking only client-side
     if (sectionEl) {
       sectionEl.style.setProperty('--scroll', '0');
       computeProgress();
@@ -100,7 +98,6 @@
       if (rafId) cancelAnimationFrame(rafId);
     };
   });
-
 </script>
 
 <!-- ================================
@@ -108,14 +105,18 @@
 ================================ -->
 <section class="presentation-block" bind:this={sectionEl}>
   <div class="presentation-text">
-    <img src="/greenroots-logo-noir.webp" alt="GreenRoots logo" class="logo-presentation" />
+    <img
+      src="/greenroots-logo-noir.webp"
+      alt="GreenRoots logo"
+      class="logo-presentation"
+    />
     <h1>Qui sommes-nous ?</h1>
     <p>
       GreenRoots est une association à but non lucratif qui œuvre pour la reforestation et la biodiversité.
       Nous plantons des arbres avec des communes, écoles et entreprises pour restaurer les forêts,
-      protéger les sols et améliorer l’air.  
+      protéger les sols et améliorer l’air.
       Chaque geste compte : particuliers, entreprises ou collectivités peuvent soutenir la plantation
-      d’arbres et suivre leur impact.  
+      d’arbres et suivre leur impact.
       Notre vision : un monde plus vert, solidaire et durable 🌍💚.
     </p>
   </div>
@@ -125,7 +126,7 @@
      CAMPAIGNS SECTION
 ================================ -->
 <section class="campaign-block">
-  <h2 class= "section-title">Nos campagnes en cours</h2>
+  <h2 class="section-title">Nos campagnes en cours</h2>
   <div class="card-campaign-container grid-cards">
     {#each campaigns as campaign}
       <CampaignCard
@@ -140,17 +141,23 @@
       />
     {/each}
   </div>
+  <div class="see-more">
+    <a href="/campaigns" class="see-more-link">🌳 Voir toutes nos campagnes...</a>
+  </div>
 </section>
 
 <!-- ================================
      TREES SECTION
 ================================ -->
 <section class="tree-block">
-  <h2 class="section-title">Nos Arbres</h2>
+  <h2 class="section-title">Quelques-uns de nos arbres</h2>
   <div class="tree-card-container grid-cards">
     {#each trees as tree}
       <TreeCard tree={tree} />
     {/each}
+  </div>
+  <div class="see-more">
+    <a href="/trees" class="see-more-link">🌳 Voir tous nos arbres...</a>
   </div>
 </section>
 
@@ -158,13 +165,11 @@
      STYLES
 ================================ -->
 <style>
-
   /* ===== Presentation Section ===== */
   .presentation-block {
     display: flex;
     justify-content: center;
     align-items: center;
-    
   }
 
   .presentation-text {
@@ -186,20 +191,19 @@
     margin: 2rem 0;
   }
 
- .presentation-text p {
-  width: 80%;
-  font-size: 1.5rem;
-  color: #000;
-  line-height: 1.8;
-  margin: 0 2rem;
+  .presentation-text p {
+    width: 80%;
+    font-size: 1.5rem;
+    color: #000;
+    line-height: 1.8;
+    margin: 0 2rem;
 
-  /* Animation au scroll */
-  opacity: calc(var(--scroll, 0));
-  transform: translateY(calc((1 - var(--scroll, 0)) * 80px));
-  transition: opacity 0.3s ease-out, transform 0.3s ease-out;
-
-  will-change: opacity, transform;
-}
+    /* Scroll-based fade-in animation */
+    opacity: calc(var(--scroll, 0));
+    transform: translateY(calc((1 - var(--scroll, 0)) * 80px));
+    transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+    will-change: opacity, transform;
+  }
 
   @keyframes fade-in {
     from {
@@ -224,21 +228,20 @@
 
   /* ===== Campaigns Section ===== */
   .campaign-block,
-  .tree-block{
+  .tree-block {
     background: white;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 0 2rem 3rem; 
-  font-family: 'Inter', sans-serif;
-  box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 2rem 3rem;
+    font-family: 'Inter', sans-serif;
+    box-sizing: border-box;
   }
 
   .campaign-block {
-     background: linear-gradient(180deg, #bcc4bc 0%, #ffffff 100%);
-     margin-top: 1rem;
-  
+    background: linear-gradient(180deg, #dbdfdb 0%, #ffffff 100%);
+    margin-top: 1rem;
   }
 
   .card-campaign-container {
@@ -251,14 +254,9 @@
   }
 
   .logo-presentation:hover {
-    filter : hue-rotate(90deg);
-    filter : saturate(500%);
-    transition : ease-in-out 1s;
+    filter: hue-rotate(90deg) saturate(500%);
+    transition: ease-in-out 1s;
   }
-
-  
-
-
 
   /* ===== Trees Section ===== */
   .tree-card-container {
@@ -270,10 +268,46 @@
     width: 100%;
     max-width: 1600px;
     margin: 2rem auto;
-    padding: 0 1rem 2rem;
+    padding: 0 1rem 0;
     overflow: visible;
   }
+  
+.see-more {
+  width: 100%;                     
+  display: flex;
+  justify-content: flex-end;
+  margin-right: 20vh;
+  margin-top: 1rem;
+}
 
+.see-more-link {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.4rem;
+  font-weight: 600;
+  color: #2e7d32;
+  background: linear-gradient(90deg, #e8f5e9 0%, #dcedc8 100%);
+  padding: 0.9rem 1.8rem;
+  border-radius: 12px;
+  text-decoration: none;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.12);
+  transition: all 0.3s ease;
+}
+
+.see-more-link:hover {
+  background: linear-gradient(90deg, #43a048b9, #76ad78bd);
+  color: #fff;
+  box-shadow: 0 6px 12px rgba(85, 136, 87, 0.25);
+  transform: translateY(-2px);
+}
+
+/* 📱 Centré sur mobile */
+@media (max-width: 768px) {
+  .see-more {
+    justify-content: center;
+    margin-right: 0;
+  }
+}
   /* ===== Responsive Breakpoints ===== */
 
   /* Tablet */

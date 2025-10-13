@@ -56,7 +56,7 @@
 <style>
 
   .campaigns-page {
-     background: linear-gradient(180deg, #bcc4bc 0%, #ffffff 100%);
+    background: linear-gradient(180deg, #dbdfdb 0%, #ffffff 100%);
     
   }
 

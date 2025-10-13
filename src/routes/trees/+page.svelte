@@ -4,25 +4,26 @@
   import TreeCard from "$lib/assets/components/TreeCard.svelte";
 
   // ================================
-  // VARIABLES D'ÉTAT
+  // STATE VARIABLES
   // ================================
-  let trees = [];                // Liste des arbres à afficher
-  let campaigns = [];            // Liste des campagnes disponibles
-  let selectedCampaign = '';     // ID de la campagne sélectionnée
-  let sortOrder = '';            // Ordre de tri (asc, desc ou vide)
-  let displayTotal = 0;          // Total animé d’arbres plantés
-  let _raf;                      // Référence à requestAnimationFrame pour annulation
+  let trees = [];                // List of trees to display
+  let campaigns = [];            // List of available campaigns
+  let selectedCampaign = '';     // Selected campaign ID
+  let sortOrder = '';            // Sort order (asc, desc, or none)
+  let displayTotal = 0;          // Animated total of planted trees
+  let _raf;                      // Reference to requestAnimationFrame for cancellation
 
   // ================================
-  // FONCTION D'ANIMATION DU COMPTEUR
+  // ANIMATED COUNTER FUNCTION
   // ================================
   function animateTo(to, duration = 1000) {
-    if (_raf) cancelAnimationFrame(_raf); // Stoppe une éventuelle animation en cours
+    if (_raf) cancelAnimationFrame(_raf); // Cancel ongoing animation if needed
+
     const from = Number.isFinite(displayTotal) ? displayTotal : 0;
     const start = performance.now();
-    const easeOutCubic = t => 1 - Math.pow(1 - t, 3); // Courbe d'accélération/décélération fluide
+    const easeOutCubic = t => 1 - Math.pow(1 - t, 3); // Smooth easing function
 
-    // Fonction appelée à chaque frame
+    // Called every frame
     function tick(now) {
       const progress = Math.min(1, (now - start) / duration);
       displayTotal = Math.round(from + (to - from) * easeOutCubic(progress));
@@ -33,45 +34,45 @@
   }
 
   // ================================
-  // RÉCUPÉRATION DES ARBRES
+  // FETCH TREES (OPTIONALLY FILTERED BY CAMPAIGN)
   // ================================
   async function fetchTrees(campaign_id = null) {
     try {
-      trees = []; // Réinitialisation avant nouveau fetch
+      trees = []; // Reset before new fetch
 
-      // Création des paramètres dynamiques (campagne + tri)
+      // Build query params dynamically (campaign + sort)
       const params = new URLSearchParams();
       if (campaign_id) params.set('campaign_id', campaign_id);
       if (sortOrder) params.set('sort', sortOrder);
 
-      // Construction de l'URL en fonction des filtres
+      // Construct URL based on filters
       const url = params.toString()
         ? `http://localhost:3000/api/trees?${params.toString()}`
         : "http://localhost:3000/api/trees";
 
-      // Requête API
+      // API request
       const response = await fetch(url, {
         method: "GET",
         headers: { "Content-Type": "application/json" },
       });
-      if (!response.ok) throw new Error("Erreur API :" + response.status);
+      if (!response.ok) throw new Error("API Error: " + response.status);
 
       const data = await response.json();
 
-      // On gère les deux formats possibles de réponse (obj ou array)
+      // Handle possible data structure (object or array)
       trees = Array.isArray(data.trees) ? data.trees : data;
       console.log(data.trees[0]);
 
-      // Calcul du total d'arbres financés (stock - quantité)
+      // Compute total planted trees (stock - quantity)
       const total = trees.reduce((sum, t) => sum + (t.stock - t.quantity || 0), 0);
-      animateTo(total); // Animation du compteur
+      animateTo(total);
     } catch (error) {
-      console.error("Erreur fetchTrees :", error);
+      console.error("fetchTrees error:", error);
     }
   }
 
   // ================================
-  // RÉCUPÉRATION DES CAMPAGNES
+  // FETCH AVAILABLE CAMPAIGNS
   // ================================
   async function fetchCampaigns() {
     try {
@@ -79,20 +80,20 @@
         method: "GET",
         headers: { "Content-Type": "application/json" },
       });
-      if (!response.ok) throw new Error("Erreur API :" + response.status);
+      if (!response.ok) throw new Error("API Error: " + response.status);
 
       const data = await response.json();
       campaigns = data.campaigns || data;
 
-      // Tri des campagnes par ordre alphabétique
+      // Sort campaigns alphabetically by name
       campaigns.sort((a, b) => a.name.localeCompare(b.name));
     } catch (error) {
-      console.error("Erreur fetchCampaigns :", error);
+      console.error("fetchCampaigns error:", error);
     }
   }
 
   // ================================
-  // GESTION DES CHANGEMENTS DE FILTRE / TRI
+  // EVENT HANDLERS FOR FILTER / SORT
   // ================================
   function handleFilterChange(event) {
     selectedCampaign = event.target.value;
@@ -105,7 +106,7 @@
   }
 
   // ================================
-  // INITIALISATION (onMount)
+  // LIFECYCLE — onMount
   // ================================
   onMount(() => {
     fetchCampaigns();
@@ -115,7 +116,7 @@
 </script>
 
 <!-- ================================
-     SECTION PRINCIPALE
+     MAIN SECTION
 ================================ -->
 <section class="trees-header">
   <div class="tree-catalog-title">
@@ -123,15 +124,17 @@
     <p class="subtitle">Chaque arbre planté contribue à restaurer la planète</p>
   </div>
 
-  <!-- Statistiques -->
+  <!-- Animated statistics -->
   <div class="trees-stats">
     💚 <strong>{displayTotal.toLocaleString('fr-FR')}</strong>
     arbres déjà plantés grâce à vous
   </div>
 </section>
 
-<!-- Filtres -->
- <div class="filters-wrapper">
+<!-- ================================
+     FILTERS SECTION
+================================ -->
+<div class="filters-wrapper">
   <div class="filters">
     <select bind:value={selectedCampaign} on:change={handleFilterChange}>
       <option value="">Toutes les campagnes</option>
@@ -148,19 +151,25 @@
   </div>
 </div>
 
-<!-- Liste des arbres -->
+<!-- ================================
+     TREES GRID SECTION
+================================ -->
 <div class="tree-catalog-container grid-cards">
   {#each trees as tree}
     <TreeCard tree={tree}/>
   {/each}
 </div>
 
+<!-- ================================
+     STYLES
+================================ -->
 <style>
-
+  /* ===== Grid Container ===== */
   .tree-catalog-container {
     display: grid;
-
   }
+
+  /* ===== Statistics ===== */
   .trees-stats {
     text-align: center;
     padding: 2rem;
@@ -174,20 +183,20 @@
     color: #1c522a;
   }
 
+  /* ===== Title & Subtitle ===== */
   .tree-catalog-title {
-  font-family: 'Poppins', sans-serif;
-  font-size: 2.8rem;
-  font-weight: 700;
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  background: linear-gradient(90deg, #2d572c, #4eb64e, #2d572c);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  position: relative;
+    font-family: 'Poppins', sans-serif;
+    font-size: 2.8rem;
+    font-weight: 700;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, #2d572c, #4eb64e, #2d572c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    position: relative;
   }
 
   .tree-catalog-title .subtitle {
@@ -196,6 +205,7 @@
     font-style: italic;
   }
 
+  /* ===== Filters ===== */
   .filters-wrapper {
     display: flex;
     justify-content: center;
@@ -223,25 +233,27 @@
 
   select:hover {
     border-color: #4caf50;
-    box-shadow: 0 0 4px rgba(76,175,80,0.3);
+    box-shadow: 0 0 4px rgba(76, 175, 80, 0.3);
   }
 
+  /* ===== Header Section ===== */
   .trees-header {
-  background: linear-gradient(180deg, #bcc4bc 0%, #ffffff 100%);
-}
+    background: linear-gradient(180deg, #dbdfdb 0%, #ffffff 100%);
+  }
 
+  /* ===== Responsive ===== */
   @media (max-width: 768px) {
-  .filters {
-    flex-direction: column;       /* l’un en dessous de l’autre */
-    align-items: center;          /* centrés horizontalement */
-    gap: 0.8rem;                  /* petit espace entre eux */
-    padding-left: 0;              /* plus besoin de décalage */
-    padding-right: 0;
-  }
+    .filters {
+      flex-direction: column;   /* stacked vertically */
+      align-items: center;      /* horizontally centered */
+      gap: 0.8rem;
+      padding-left: 0;
+      padding-right: 0;
+    }
 
-  .filters select {
-    width: 90%;                   /* pleine largeur, mais respirant */
-    font-size: 0.95rem;
+    .filters select {
+      width: 90%;               /* full width on small screens */
+      font-size: 0.95rem;
+    }
   }
-}
 </style>
