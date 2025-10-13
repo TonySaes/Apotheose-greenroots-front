@@ -230,7 +230,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 0 2rem 3rem; /* plus d’air en haut */
+  padding: 0 2rem 3rem; 
   font-family: 'Inter', sans-serif;
   box-sizing: border-box;
   }
