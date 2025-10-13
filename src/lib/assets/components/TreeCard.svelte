@@ -8,19 +8,22 @@
   import { formatPriceToDisplay } from "../../utils/PriceFormatter.js";
   import ProgressBar from "$lib/assets/components/ProgressBar.svelte";
 
-  // Tree data passed from parent component
+  // ===================================
+  // PROPS & INITIAL STATE
+  // ===================================
   export let tree;
   let { id, name, image, price, stock, quantity } = tree;
   const wished = isInWishlist(id);
   let showFullDescription = false;
 
-  // Format price for UI
+  // Computed reactive values
   $: formattedPrice = formatPriceToDisplay(price);
-
-  // Compute progress bar value
   $: progress = treeProgress(stock, quantity);
 
-  // Truncate long descriptions cleanly without cutting words
+  // ===================================
+  // DESCRIPTION HANDLING
+  // ===================================
+  // Cleanly truncate text without cutting words
   function truncate(text, maxLength = 120) {
     if (!text) return "";
     if (text.length <= maxLength) return text;
@@ -33,28 +36,27 @@
     return truncated + " ...";
   }
 
-  // Toggle between preview and full description
+  // Toggle card expanded mode
   function toggleDescription() {
     showFullDescription = !showFullDescription;
     document.body.classList.toggle("expanded-mode", showFullDescription);
 
-    // Lock grid interactions & animations while popup is active
-    const grid = document.querySelector(".trees-grid, .campaigns-grid"); // adapt selector per page layout
+    // Disable grid interactions while popup is active
+    const grid = document.querySelector(".trees-grid, .campaigns-grid");
     if (grid) {
       grid.style.transition = "none";
-
       if (showFullDescription) {
         grid.style.pointerEvents = "none";
       } else {
-        // Wait for transition to end before restoring interaction
-        setTimeout(() => {
-          grid.style.pointerEvents = "auto";
-        }, 300);
+        setTimeout(() => grid.style.pointerEvents = "auto", 300);
       }
     }
   }
 
-  // Close popup on ESC key
+  // ===================================
+  // EVENT HANDLERS
+  // ===================================
+  // Close popup on Escape
   function onKeydown(e) {
     if (e.key === "Escape") {
       showFullDescription = false;
@@ -62,7 +64,7 @@
     }
   }
 
-  // Close popup if clicking outside the expanded card
+  // Close popup when clicking outside expanded card
   function onDocumentClick(e) {
     if (!showFullDescription) return;
     const card = e.target.closest(".tree-card");
@@ -72,12 +74,14 @@
       document.body.classList.remove("expanded-mode");
     }
   }
-  
-  // Clean up when navigating away
+
+  // Reset expanded mode on navigation
   afterNavigate(() => {
     showFullDescription = false;
     document.body.classList.remove("expanded-mode");
   });
+
+  // Wishlist toggle (local or API)
   async function toggleWishlist(e) {
     e.stopPropagation();
     if (!isAuthenticated) {
@@ -91,13 +95,14 @@
     }
   }
 
-  // Set up event listeners
+  // ===================================
+  // LIFECYCLE HOOKS
+  // ===================================
   onMount(() => {
     document.addEventListener("keydown", onKeydown);
     document.addEventListener("click", onDocumentClick, true);
   });
-  
-  // Remove listeners when component unmounts
+
   onDestroy(() => {
     document.removeEventListener("keydown", onKeydown);
     document.removeEventListener("click", onDocumentClick, true);
@@ -105,6 +110,9 @@
   });
 </script>
 
+<!-- ===================================
+     CARD MARKUP
+=================================== -->
 <article
   class="tree-card {showFullDescription ? 'expanded' : ''}"
   itemscope 
@@ -112,12 +120,14 @@
   aria-labelledby={`tree-title-${id}`}
   data-tree-id={id}
 >
-  <!-- SEO metadata for structured data -->
+  <!-- SEO Metadata -->
   <meta itemprop="name" content={name} />
   <meta itemprop="image" content={image} />
   <meta itemprop="price" content={price / 100} />
   <meta itemprop="priceCurrency" content="EUR" />
   <meta itemprop="url" content={`/trees/${id}`} />
+
+  <!-- Image & Wishlist -->
   <div class="media-wrap">
     <img 
       class="tree-img" 
@@ -145,14 +155,13 @@
       <span class="sr-only">Wishlist</span>
     </button>
   </div>
+
+  <!-- Info & Description -->
   <div class="tree-info">
     <h3 class="tree-name" id={`tree-title-${id}`} itemprop="name">{name}</h3>
 
     {#if tree?.specie?.description}
-      <p
-        class="tree-description {showFullDescription ? 'expanded' : ''}"
-        itemprop="description"
-      >
+      <p class="tree-description {showFullDescription ? 'expanded' : ''}" itemprop="description">
         {#if showFullDescription}
           {tree.specie.description}
         {:else}
@@ -176,20 +185,19 @@
   </div>
 
   <!-- Price -->
-  <p
-    class="tree-price"
-    itemprop="offers"
-    itemscope
-    itemtype="http://schema.org/Offer"
-  >
-    Prix unitaire :
-    <span itemprop="price">{formattedPrice}</span>
+  <p class="tree-price" itemprop="offers" itemscope itemtype="http://schema.org/Offer">
+    Prix unitaire : <span itemprop="price">{formattedPrice}</span>
   </p>
 
-  <!-- Actions -->
+  <!-- Action Buttons -->
   <div class="btn-container">
-    <a href={`/trees/${id}`} class="btn btn-outline" onclick={() => document.body.classList.remove("expanded-mode")}>
-      Voir Détails</a>
+    <a 
+      href={`/trees/${id}`} 
+      class="btn btn-outline" 
+      onclick={() => document.body.classList.remove("expanded-mode")}
+    >
+      Voir Détails
+    </a>
     <button 
       onclick={() => addToCart(tree)} 
       type="button" 
@@ -201,191 +209,13 @@
   </div>
 </article>
 
+<!-- ===================================
+     STYLES
+=================================== -->
 <style>
-/* === Tree Card === */
-.tree-card {
-  background: #b3beae;
-  border-radius: 18px;
-  overflow: hidden;
-  box-shadow:
-    0 2px 3px rgba(255, 255, 255, 0.3) inset,
-    0 -2px 4px rgba(0, 0, 0, 0.25) inset,
-    0 10px 18px rgba(0, 0, 0, 0.25),
-    0 5px 10px rgba(0, 0, 0, 0.18),
-    0 0 0 1px rgba(0, 0, 0, 0.1);
-  transition: all 0.25s ease;
-  width: 100%;
-  height: auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  margin: 0rem;
-  box-sizing: border-box;
-}
-  
-.tree-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-}
-.tree-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  border-top-left-radius: 12px;
-  border-top-right-radius: 12px;
-  transition: transform 0.35s ease;
-}
-
-.tree-card:hover .tree-img {
-  transform: scale(1.03);
-}
-.tree-info {
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  flex-grow: 1;
-  flex-shrink: 1;
-  min-height: 120px; 
-}
-.tree-name {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: #2e7d32;
-  text-align: center;
-  margin: 0.5rem 0 1rem;
-  letter-spacing: 0.5px;
-  min-height: 3rem; 
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-.tree-price {
-  font-size: 1.1rem;
-  font-weight: 700;
-  text-align: center;
-  color: #1b5e20;
-  margin-top: 0.5rem;
-}
-.btn-container {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 1rem;
-  gap: 0.5rem;
-  padding: 0.5rem;
-}
-.btn {
-  flex: 1;
-  text-align: center;
-  padding: 0.5rem 0.8rem;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 0.9rem;
-  transition: all 0.25s ease;
-  cursor: pointer;
-}
-.btn-outline {
-  border: 2px solid #2e7d32;
-  color: #63aa67;
-  background: transparent;
-}
-.btn-outline:hover {
-  background: rgba(46, 125, 50, 0.1);
-}
-.btn-fill {
-  border: none;
-  background: linear-gradient(90deg, #43a047, #2e7d32);
-  color: #fff;
-}
-.btn-fill:hover {
-  background: linear-gradient(90deg, #4caf50, #1b5e20);
-}
-
-/* Wishlist UI */
-.media-wrap { position: relative; display: grid; aspect-ratio: 4/3; overflow: hidden; display: block; }
-.wish-btn {
-  position: absolute;
-  top: .6rem; right: .6rem;
-  width: 44px; height: 44px;
-  border: 0; border-radius: 50%;
-  z-index: 2;
-  contain: paint;
-  background: rgba(255,255,255,.85);
-  backdrop-filter: blur(6px);
-  display: grid; place-items: center;
-  cursor: pointer;
-  transition: transform .15s ease, background .2s ease, box-shadow .2s ease;
-  box-shadow: 0 2px 8px rgba(0,0,0,.15);
-}
-.wish-btn:hover { transform: scale(1.06); }
-.wish-btn:active { transform: scale(.98); }
-.wish-btn:focus-visible { outline: 2px solid #2e7d32; outline-offset: 2px; }
-
-.heart { width: 22px; height: 22px; }
-.stroke { fill: none; stroke: #2e7d32; stroke-width: 2; }
-.fill { fill: #e53935; }
-
-.sr-only {
-  position: absolute !important;
-  width: 1px; height: 1px;
-  padding: 0; margin: -1px; overflow: hidden;
-  clip: rect(0,0,0,0); white-space: nowrap; border: 0;
-}
-.see-toggle {
-    align-self: center;
-    margin-top: 0.5rem;
-    background: none;
-    border: none;
-    color: #1b5e20;
-    font-weight: 600;
-    cursor: pointer;
-    transition: color 0.2s ease;
-  }
-
-  .see-toggle:hover {
-    color: #43a047;
-  }
-
-  /* === POPUP MODE === */
-  .tree-card.expanded {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) scale(1.05);
-    width: 90%;
-    max-width: 600px;
-    max-height: 80vh;
-    overflow-y: auto;
-    z-index: 20;
-    background: #f6f8f6;
-    border-radius: 18px;
-    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
-    transition: all 0.4s ease;
-    padding: 1.5rem;
-  }
-
-  .tree-card.expanded .tree-img {
-    height: 250px;
-    object-fit: cover;
-    border-radius: 12px;
-  }
-
-  .tree-card.expanded .see-toggle {
-    position: sticky;
-    bottom: 0;
-    margin-top: 1rem;
-    background: rgba(255, 255, 255, 0.9);
-    text-align: center;
-    padding: 0.5rem;
-    border-radius: 10px;
-  }
-  
-@media (max-width: 768px) {
+  /* === Card Layout === */
   .tree-card {
-    background: #c0c2c0;
+    background: linear-gradient(0deg, #cac8c8 25%, #575a58 100%);
     border-radius: 18px;
     overflow: hidden;
     box-shadow:
@@ -394,13 +224,15 @@
       0 10px 18px rgba(0, 0, 0, 0.25),
       0 5px 10px rgba(0, 0, 0, 0.18),
       0 0 0 1px rgba(0, 0, 0, 0.1);
-    transition: all 0.4s ease;
+    transition: all 0.25s ease;
     width: 100%;
+    height: auto;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    position: relative;
+    margin: 0;
     box-sizing: border-box;
+    max-width: 380px;
   }
 
   .tree-card:hover {
@@ -408,12 +240,11 @@
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
   }
 
-  /* === IMAGE === */
   .tree-img {
+    display: block;
     width: 100%;
-    height: 50%;
+    height: 100%;
     object-fit: cover;
-    object-position: center;
     border-top-left-radius: 12px;
     border-top-right-radius: 12px;
     transition: transform 0.35s ease;
@@ -423,84 +254,32 @@
     transform: scale(1.03);
   }
 
-  /* === CONTENT AREA === */
+  /* === Info Section === */
   .tree-info {
     padding: 1rem;
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
+    justify-content: space-between;
     flex-grow: 1;
-    transition: all 0.4s ease;
+    min-height: 120px;
   }
 
   .tree-name {
     font-size: 1.2rem;
     font-weight: 700;
-    color: #2e7d32;
+    background: linear-gradient(90deg, #099b09, #070707);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
     text-align: center;
     margin: 0.5rem 0 1rem;
     letter-spacing: 0.5px;
+    min-height: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  /* === DESCRIPTION === */
-  .tree-description {
-    font-size: 0.9rem;
-    color: #2c2c2c;
-    text-align: center;
-    margin-top: 0.8rem;
-    padding: 0 0.8rem;
-    line-height: 1.4;
-    max-height: 3.5rem;
-    overflow: hidden;
-    transition: max-height 0.6s ease, padding 0.3s ease;
-  }
-
-  .tree-description.expanded {
-    max-height: 500px;
-    overflow: visible;
-    padding-bottom: 1rem;
-  }
-  
-/* === POPUP MODE === */
-  .tree-card.expanded {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) scale(1.05);
-    width: 90%;
-    max-width: 600px;
-    max-height: 80vh;
-    overflow-y: auto;
-    z-index: 20;
-    background: #f6f8f6;
-    border-radius: 18px;
-    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
-    transition: all 0.4s ease;
-    padding: 1.5rem;
-  }
-
-  .tree-card.expanded .tree-img {
-    height: 250px;
-    object-fit: cover;
-    border-radius: 12px;
-  }
-
-  .tree-card.expanded .see-toggle {
-    position: sticky;
-    bottom: 0;
-    margin-top: 1rem;
-    background: rgba(255, 255, 255, 0.9);
-    text-align: center;
-    padding: 0.5rem;
-    border-radius: 10px;
-  }
-  /* === PROGRESS BAR === */
-  .tree-progress {
-    margin-top: 0.8rem;
-    transition: opacity 0.3s ease, height 0.3s ease;
-  }
-
-  /* === PRICE === */
   .tree-price {
     font-size: 1.1rem;
     font-weight: 700;
@@ -509,7 +288,7 @@
     margin-top: 0.5rem;
   }
 
-  /* === BUTTONS === */
+  /* === Buttons === */
   .btn-container {
     display: flex;
     justify-content: space-between;
@@ -549,23 +328,104 @@
     background: linear-gradient(90deg, #4caf50, #1b5e20);
   }
 
-
-  /* === RESPONSIVE === */
-  @media (max-width: 768px) {
-    .tree-card {
-      height: auto;
-    }
-
-    .tree-description {
-      max-height: 3rem;
-    }
-
-    .tree-description.expanded {
-      max-height: 400px;
-    }
+  /* === Wishlist === */
+  .media-wrap {
+    position: relative;
+    display: grid;
+    aspect-ratio: 4/3;
+    overflow: hidden;
   }
 
-  /* === GLOBAL OVERLAY === */
+  .wish-btn {
+    position: absolute;
+    top: .6rem;
+    right: .6rem;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,.85);
+    backdrop-filter: blur(6px);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: transform .15s ease, background .2s ease, box-shadow .2s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  }
+
+  .wish-btn:hover { transform: scale(1.06); }
+  .wish-btn:active { transform: scale(.98); }
+  .wish-btn:focus-visible { outline: 2px solid #2e7d32; outline-offset: 2px; }
+
+  .heart { width: 22px; height: 22px; }
+  .stroke { fill: none; stroke: #2e7d32; stroke-width: 2; }
+  .fill { fill: #e53935; }
+
+  .see-toggle {
+    align-self: center;
+    margin-top: 0.5rem;
+    background: none;
+    border: none;
+    color: #1b5e20;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+
+  /* === Accessibility helper: hides the "Wishlist" text visually === */
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+  .see-toggle:hover { color: #43a047; }
+
+  /* === Popup Mode === */
+  .tree-card.expanded {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(1.05);
+    width: 90%;
+    max-width: 600px;
+    max-height: 80vh;
+    overflow-y: auto;
+    z-index: 20;
+    background: #f6f8f6;
+    border-radius: 18px;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+    padding: 1.5rem;
+    transition: all 0.4s ease;
+  }
+
+  .tree-card.expanded .tree-img {
+    height: 100%;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+
+  .tree-card.expanded .tree-price,
+  .tree-card.expanded .btn-container {
+    margin-bottom: 3rem;
+  }
+
+  .tree-card.expanded .see-toggle {
+    position: static;
+    margin-top: 1rem;
+    background: rgba(255, 255, 255, 0.9);
+    text-align: center;
+    padding: 1rem;
+    border-radius: 10px;
+  }
+
+  /* === Global Overlay === */
   :global(body.expanded-mode::before) {
     content: "";
     position: fixed;
@@ -574,7 +434,4 @@
     z-index: 5;
     backdrop-filter: blur(3px);
   }
-}
 </style>
-
-

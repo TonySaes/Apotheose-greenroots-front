@@ -89,6 +89,7 @@ function createWishlist() {
         body: JSON.stringify({ tree_ids })
       });
       if (isAuthMissingOrInvalid(response.status)) {
+
         return tree_ids;
       }
       const text = await response.text();

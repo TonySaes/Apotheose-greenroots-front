@@ -213,9 +213,10 @@
     text-transform: uppercase;
     padding: 0.6rem 0;
     margin: 0;
-    background-color: #00533f;
-    border-bottom: 2px solid #00000000;
-  }
+    background: linear-gradient(135deg, #567a6b 0%, #54b461 100%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(2px);
+}
 
   /* ===============================
      DATES

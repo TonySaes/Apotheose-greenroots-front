@@ -1,8 +1,3 @@
-// =====================================
-// Checkout.svelte
-// Checkout page — user billing form + order summary + payment
-// =====================================
-
 <script>
   import "/src/app.css";
   import { onMount } from "svelte";

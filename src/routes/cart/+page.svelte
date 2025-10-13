@@ -1,8 +1,3 @@
-// =====================================
-// Cart.svelte
-// Shopping cart page — allows users to view, update, and remove products from their cart
-// =====================================
-
 <script>
   import "/src/app.css";
   import { cart, removeFromCart, updateQuantity, clearCart } from "$lib/stores/cart";
