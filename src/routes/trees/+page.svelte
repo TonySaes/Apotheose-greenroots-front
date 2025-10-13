@@ -144,7 +144,7 @@
     <select bind:value={selectedCampaign} on:change={handleFilterChange}>
       <option value="">Toutes les campagnes</option>
       {#each campaigns as campaign}
-        <option value={campaign.id}>{campaign.name}</option>
+        <option value={String(campaign.id)}>{campaign.name}</option>
       {/each}
     </select>
 
@@ -171,8 +171,14 @@
 <style>
   /* ===== Grid Container ===== */
   .tree-catalog-container {
-    display: grid;
+  display: grid;
+  grid-template-columns: repeat(auto-fill);
+  gap: 1rem;
+  justify-items: center;
+  align-items: start;
+  padding: 2rem;
   }
+
 
   /* ===== Statistics ===== */
   .trees-stats {

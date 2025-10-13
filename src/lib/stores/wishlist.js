@@ -137,23 +137,31 @@ function createWishlist() {
       const userSet = readKey(currentKey);
       const merged = new Set([...userSet, ...guest]);
 
+      // optimistic UI
+      const prevKey = key;
+      const prevSet = readKey(prevKey);
       key = currentKey;
       inner.set(merged); write(merged);
-      // empty guest
-      writeKey("wishlist:guest", new Set());
 
       // sync server
-      const response = await fetch("http://localhost:3000/api/wishlists", {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
-        },
-        body: JSON.stringify({ tree_ids: [...merged] })
-      });
-      if (response.status === 401) return merged;
-      if (!response.ok) throw new Error('Failed to update wishlist');
-      return merged;
+      try {
+        const response = await fetch("http://localhost:3000/api/wishlists", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({ tree_ids: [...merged] })
+        });
+        if (response.status === 401) return merged;
+        if (!response.ok) throw new Error('Failed to update wishlist');
+        writeKey("wishlist:guest", new Set());
+        return merged;
+      } catch (e) {
+        console.warn("Failed to merge wishlist:", e);
+        inner.set(prevSet); key = prevKey; write(prevSet);
+        return merged;
+      }
     }
   };
 }
